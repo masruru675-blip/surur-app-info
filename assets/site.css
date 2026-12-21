@@ -371,3 +371,8 @@ section + section { border-top: 1px solid var(--divider); }
   .story-figure .next-ref { font-size: 1rem; }
   .story-figure .example { margin-top: .5rem; }
 }
+
+/* Two phones side by side (recording, then saved) */
+.phone-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.75rem, 3vw, 1.5rem); justify-self: center; width: min(100%, 34rem); }
+.phone-pair .phone { width: 100%; }
+.phone-pair .phone:last-child { margin-top: 2.5rem; }
