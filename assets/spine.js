@@ -1,0 +1,164 @@
+// The whole-Qur'an spine, drawn to scale as in the app: every ayah from al-Fātiḥah to an-Nās.
+// Ayah counts per surah are from Tanzil's metadata (114 surahs, 6,236 ayahs).
+// The records shown are an example, and the page says so.
+(function () {
+  'use strict';
+  document.documentElement.classList.add('js');
+
+  var COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+  // First ayah of each juz as [surah, ayah], from Tanzil.
+  var JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+  var TOTAL = 6236;
+  var START = [0];
+  for (var i = 0; i < COUNTS.length; i++) START.push(START[i] + COUNTS[i]);
+  function id(surah, ayah) { return START[surah - 1] + ayah; } // 1-based ayah id
+  if (START[114] !== TOTAL) return;
+
+  var juzStart = JUZ.map(function (j) { return id(j[0], j[1]); });
+  function juzRange(n) { return [juzStart[n - 1], n < 30 ? juzStart[n] - 1 : TOTAL]; }
+
+  // Example record.
+  var known = [[id(1, 1), id(1, 7)], juzRange(29), juzRange(30)];
+  var recorded = [id(36, 1), id(36, 12)];
+  var due = juzRange(29);
+
+  var W = 1000, BAR = 56, NS = 'http://www.w3.org/2000/svg';
+  function x(a) { return ((a - 1) / TOTAL) * W; }
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function seg(r, cls, parent, minW) {
+    var w = Math.max(x(r[1] + 1) - x(r[0]), minW || 0);
+    return el('rect', { x: x(r[0]).toFixed(2), y: 0, width: w.toFixed(2), height: BAR, class: cls }, parent);
+  }
+  function count(ranges) {
+    return ranges.reduce(function (s, r) { return s + (r[1] - r[0] + 1); }, 0);
+  }
+
+  function build(host) {
+    var svg = el('svg', { viewBox: '0 -22 ' + W + ' 98', role: 'img', 'aria-labelledby': host.id + '-title' });
+    el('title', { id: host.id + '-title' }, svg).textContent =
+      'The whole Qur’an as one line, 6,236 ayahs drawn to scale, with an example record.';
+    var clip = el('clipPath', { id: host.id + '-clip' }, el('defs', {}, svg));
+    el('rect', { x: 0, y: 0, width: W, height: BAR, rx: 5 }, clip);
+    var bar = el('g', { 'clip-path': 'url(#' + host.id + '-clip)' }, svg);
+    el('rect', { x: 0, y: 0, width: W, height: BAR, class: 'track' }, bar);
+    var memLayer = el('g', { class: 'layer' }, bar);
+    known.forEach(function (r) { seg(r, 'mem', memLayer); });
+    var newMem = el('g', { class: 'layer', 'data-layer': 'kept' }, bar);
+    seg(recorded, 'mem', newMem, 3);
+    var gold = el('g', { class: 'layer', 'data-layer': 'recorded' }, bar);
+    seg(recorded, 'gold', gold, 3);
+
+    // Juz ticks beneath the bar.
+    juzStart.forEach(function (a, n) {
+      var tx = x(a).toFixed(2);
+      el('line', { x1: tx, x2: tx, y1: BAR + 4, y2: BAR + (n % 10 === 0 ? 16 : 10), class: 'tick' }, svg);
+    });
+    // Marker for the passage just recorded.
+    var mark = el('g', { class: 'layer', 'data-layer': 'recorded' }, svg);
+    var mx = x(recorded[0]) + 1.5;
+    el('path', { d: 'M' + mx + ' -6 l-9 -13 h18 z', class: 'gold' }, mark);
+
+    // Revision due on juz 29.
+    var dueG = el('g', { class: 'layer', 'data-layer': 'due' }, svg);
+    var dx = x(due[0]), dw = x(due[1] + 1) - dx;
+    el('rect', { x: dx - 2, y: -5, width: dw + 4, height: BAR + 10, rx: 7, class: 'due' }, dueG);
+
+    host.appendChild(svg);
+
+    // Labels are HTML so they stay readable on a phone.
+    function label(text, at, cls, layer, align) {
+      var span = document.createElement('span');
+      span.className = 'spine-label ' + cls + (align ? ' ' + align : '');
+      span.style.left = (x(at) / W * 100).toFixed(2) + '%';
+      if (layer) { span.setAttribute('data-layer', layer); span.classList.add('layer'); }
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = text;
+      host.appendChild(span);
+    }
+    label('Juz 1', juzStart[0], 'juz', null, 'start');
+    label('Juz 10', juzStart[9], 'juz');
+    label('Juz 20', juzStart[19], 'juz');
+    label('Juz 30', juzStart[29], 'juz', null, 'end');
+    label('Yā Sīn 1–12', recorded[0], 'above', 'recorded');
+    label('Due', due[0] + (due[1] - due[0]) / 2, 'above', 'due');
+  }
+
+  var base = count(known), after = base + (recorded[1] - recorded[0] + 1);
+  var nf = new Intl.NumberFormat('en-GB');
+  var pf = new Intl.NumberFormat('en-GB', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setFigure(panel, value) {
+    var fig = panel.querySelector('[data-figure]'), share = panel.querySelector('[data-share]');
+    if (!fig) return;
+    var from = Number(fig.getAttribute('data-value') || value);
+    fig.setAttribute('data-value', value);
+    if (share) share.textContent = pf.format(value / TOTAL) + ' of the Qur’an';
+    if (reduce.matches || from === value) { fig.textContent = nf.format(value); return; }
+    var t0 = performance.now(), dur = 600;
+    (function tick(now) {
+      var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      fig.textContent = nf.format(Math.round(from + (value - from) * e));
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  // Which layers each story step shows.
+  var STATES = {
+    known: { recorded: 0, kept: 0, due: 0, value: base },
+    recorded: { recorded: 1, kept: 0, due: 0, value: base },
+    kept: { recorded: 0, kept: 1, due: 0, value: after },
+    due: { recorded: 0, kept: 1, due: 1, value: after }
+  };
+  function show(panel, name) {
+    var s = STATES[name] || STATES.due;
+    panel.querySelectorAll('[data-layer]').forEach(function (g) {
+      g.style.opacity = s[g.getAttribute('data-layer')] ? 1 : 0;
+    });
+    setFigure(panel, s.value);
+  }
+
+  document.querySelectorAll('[data-spine]').forEach(function (host) {
+    build(host);
+    var panel = host.closest('.spine-panel');
+    show(panel, host.getAttribute('data-state') || 'due');
+  });
+
+  // Scroll story: the step nearest the middle of the screen sets the spine.
+  var steps = Array.prototype.slice.call(document.querySelectorAll('[data-step]'));
+  var storyPanel = document.querySelector('.story-figure .spine-panel');
+  if (steps.length && storyPanel) {
+    // The step nearest the middle of the screen sets the spine.
+    var current = null, queued = false;
+    var update = function () {
+      queued = false;
+      var mid = window.innerHeight / 2, best = steps[0], bestD = Infinity;
+      steps.forEach(function (st) {
+        var r = st.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < bestD) { bestD = d; best = st; }
+      });
+      var name = best.getAttribute('data-step');
+      if (name === current) return;
+      current = name;
+      steps.forEach(function (st) { st.classList.toggle('active', st === best); });
+      show(storyPanel, name);
+    };
+    var onMove = function () { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    update();
+  }
+
+  // Header rule once the page has scrolled.
+  var header = document.querySelector('.site-header');
+  if (header) {
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+})();

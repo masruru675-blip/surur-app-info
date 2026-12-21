@@ -1,0 +1,2 @@
+# GitHub Pages: publish only the built pages and assets.
+exclude: [pages, tools, README.md]
