@@ -20,18 +20,20 @@ FOOT = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing
         ("delete-account.html", "Delete account")]
 
 
-def stars(seed=7, n=34, w=1200, h=700):
-    """A sparse field of eight-point stars, as on Qiyam's deep panels."""
+def stars(seed=7, n=34, w=1200, h=700, cls="stars", twinkle=0):
+    """A sparse field of eight-point stars, as on Qiyam's deep panels.
+    With twinkle, that many stars get a slow, staggered fade (off under Reduce Motion)."""
     rnd = random.Random(seed)
     out = []
-    for _ in range(n):
+    for i in range(n):
         x, y = rnd.uniform(0, w), rnd.uniform(0, h)
         r = rnd.choice([2.2, 2.6, 3.2, 4.4, 6])
         o = rnd.choice([0.35, 0.5, 0.7, 0.9])
-        out.append(f'<g transform="translate({x:.0f} {y:.0f})" opacity="{o}">'
+        tw = f' class="tw" style="animation-delay:-{rnd.uniform(0, 6):.1f}s"' if i < twinkle else ""
+        out.append(f'<g transform="translate({x:.0f} {y:.0f})" opacity="{o}"><g{tw}>'
                    f'<rect x="{-r:.1f}" y="{-r:.1f}" width="{2*r:.1f}" height="{2*r:.1f}"/>'
-                   f'<rect x="{-r:.1f}" y="{-r:.1f}" width="{2*r:.1f}" height="{2*r:.1f}" transform="rotate(45)"/></g>')
-    return (f'<svg class="stars" viewBox="0 0 {w} {h}" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false">'
+                   f'<rect x="{-r:.1f}" y="{-r:.1f}" width="{2*r:.1f}" height="{2*r:.1f}" transform="rotate(45)"/></g></g>')
+    return (f'<svg class="{cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="{"xMidYMid" if cls == "sky" else "xMaxYMin"} slice" aria-hidden="true" focusable="false">'
             f'<g fill="currentColor">{"".join(out)}</g></svg>')
 
 
@@ -46,8 +48,9 @@ def page(name, meta, body):
     schema = ""
     for block in meta.get("schema", []):
         schema += '<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False) + "</script>\n"
-    script = '<script src="assets/spine.js?v=5" defer></script>\n' if meta.get("spine") else '<script src="assets/site.js?v=5" defer></script>\n'
-    body = body.replace("{{STARS}}", stars())
+    script = '<script src="assets/spine.js?v=12" defer></script>\n' if meta.get("spine") else '<script src="assets/site.js?v=12" defer></script>\n'
+    body = body.replace("{{STARS}}", stars()).replace("{{SKY}}", stars(seed=11, n=64, w=1600, h=900, cls="sky", twinkle=14))
+    body_cls = f' class="{meta["body_class"]}"' if meta.get("body_class") else ""
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -72,9 +75,9 @@ def page(name, meta, body):
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=5">
+<link rel="stylesheet" href="assets/site.css?v=12">
 {schema}{script}</head>
-<body>
+<body{body_cls}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">

@@ -68,6 +68,8 @@
     var dx = x(due[0]), dw = x(due[1] + 1) - dx;
     el('rect', { x: dx - 2, y: -5, width: dw + 4, height: BAR + 10, rx: 7, class: 'due' }, dueG);
 
+    // On the home page's opening the line is drawn thinner than the story's, stretched to the full width.
+    if (host.id === 'spine-hero') svg.setAttribute('preserveAspectRatio', 'none');
     host.appendChild(svg);
 
     // Labels are HTML so they stay readable on a phone.
@@ -154,11 +156,38 @@
     update();
   }
 
-  // Header rule once the page has scrolled.
+  // Header: a rule once the page has scrolled; on the home page it stays midnight until the opening has passed.
   var header = document.querySelector('.site-header');
-  if (header) {
-    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+  var opening = document.querySelector('.opening');
+  var device = document.querySelector('[data-tilt]');
+  var pointerX = 0, pointerY = 0, frame = false;
+  function paint() {
+    frame = false;
+    var y = window.scrollY;
+    if (header) {
+      header.classList.toggle('scrolled', y > 8);
+      if (opening) header.classList.toggle('past', opening.getBoundingClientRect().bottom <= header.offsetHeight);
+    }
+    // The phone leans back a little as the opening scrolls away, and follows the pointer slightly.
+    if (device && !reduce.matches) {
+      var h = opening ? opening.offsetHeight : window.innerHeight;
+      var p = Math.max(0, Math.min(1, y / h));
+      device.style.setProperty('--rx', (p * 10 + pointerY * -4).toFixed(2) + 'deg');
+      device.style.setProperty('--ry', (-8 + pointerX * 6).toFixed(2) + 'deg');
+      device.style.setProperty('--ty', (p * -30).toFixed(1) + 'px');
+    }
   }
+  function queue() { if (!frame) { frame = true; requestAnimationFrame(paint); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  if (device && opening && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    opening.addEventListener('pointermove', function (e) {
+      var r = opening.getBoundingClientRect();
+      pointerX = (e.clientX - r.left) / r.width - 0.5;
+      pointerY = (e.clientY - r.top) / r.height - 0.5;
+      queue();
+    });
+    opening.addEventListener('pointerleave', function () { pointerX = pointerY = 0; queue(); });
+  }
+  paint();
 })();
