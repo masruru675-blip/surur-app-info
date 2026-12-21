@@ -22,7 +22,9 @@
   var recorded = [id(36, 1), id(36, 12)];
   var due = juzRange(29);
 
-  var W = 1000, BAR = 56, NS = 'http://www.w3.org/2000/svg';
+  // Drawn as the app's QuranSpine (src/components/QuranSpine.tsx): juz marks inside the track,
+  // memorised ayahs in cream, and the passage just recorded in gold, pulsing three times.
+  var W = 1000, BAR = 60, NS = 'http://www.w3.org/2000/svg';
   function x(a) { return ((a - 1) / TOTAL) * W; }
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
@@ -30,75 +32,58 @@
     if (parent) parent.appendChild(e);
     return e;
   }
-  function seg(r, cls, parent, minW) {
-    var w = Math.max(x(r[1] + 1) - x(r[0]), minW || 0);
-    return el('rect', { x: x(r[0]).toFixed(2), y: 0, width: w.toFixed(2), height: BAR, class: cls }, parent);
+  function seg(r, cls, parent, minW, pad) {
+    pad = pad || 0;
+    var w = Math.max(x(r[1] + 1) - x(r[0]), minW || 0) + pad * 2;
+    return el('rect', { x: (x(r[0]) - pad).toFixed(2), y: 0, width: w.toFixed(2), height: BAR, class: cls }, parent);
   }
   function count(ranges) {
     return ranges.reduce(function (s, r) { return s + (r[1] - r[0] + 1); }, 0);
   }
 
   function build(host) {
-    var svg = el('svg', { viewBox: '0 -22 ' + W + ' 98', role: 'img', 'aria-labelledby': host.id + '-title' });
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + BAR, preserveAspectRatio: 'none', role: 'img', 'aria-labelledby': host.id + '-title' });
     el('title', { id: host.id + '-title' }, svg).textContent =
       'The whole Qur’an as one line, 6,236 ayahs drawn to scale, with an example record.';
     var clip = el('clipPath', { id: host.id + '-clip' }, el('defs', {}, svg));
-    el('rect', { x: 0, y: 0, width: W, height: BAR, rx: 5 }, clip);
+    el('rect', { x: 0, y: 0, width: W, height: BAR, rx: 12 }, clip);
     var bar = el('g', { 'clip-path': 'url(#' + host.id + '-clip)' }, svg);
     el('rect', { x: 0, y: 0, width: W, height: BAR, class: 'track' }, bar);
-    var memLayer = el('g', { class: 'layer' }, bar);
-    known.forEach(function (r) { seg(r, 'mem', memLayer); });
-    var newMem = el('g', { class: 'layer', 'data-layer': 'kept' }, bar);
-    seg(recorded, 'mem', newMem, 3);
-    var gold = el('g', { class: 'layer', 'data-layer': 'recorded' }, bar);
-    seg(recorded, 'gold', gold, 3);
-
-    // Juz ticks beneath the bar.
-    juzStart.forEach(function (a, n) {
+    juzStart.slice(1).forEach(function (a) {
       var tx = x(a).toFixed(2);
-      el('line', { x1: tx, x2: tx, y1: BAR + 4, y2: BAR + (n % 10 === 0 ? 16 : 10), class: 'tick' }, svg);
+      el('line', { x1: tx, x2: tx, y1: BAR * 0.2, y2: BAR * 0.8, class: 'tick' }, bar);
     });
-    // Marker for the passage just recorded.
-    var mark = el('g', { class: 'layer', 'data-layer': 'recorded' }, svg);
-    var mx = x(recorded[0]) + 1.5;
-    el('path', { d: 'M' + mx + ' -6 l-9 -13 h18 z', class: 'gold' }, mark);
-
-    // Revision due on juz 29.
-    var dueG = el('g', { class: 'layer', 'data-layer': 'due' }, svg);
-    var dx = x(due[0]), dw = x(due[1] + 1) - dx;
-    el('rect', { x: dx - 2, y: -5, width: dw + 4, height: BAR + 10, rx: 7, class: 'due' }, dueG);
-
+    var memLayer = el('g', {}, bar);
+    known.forEach(function (r) { seg(r, 'mem', memLayer, 2); });
+    var newMem = el('g', { class: 'layer', 'data-layer': 'kept' }, bar);
+    seg(recorded, 'mem', newMem, 2);
+    var gold = el('g', { class: 'layer gold-layer', 'data-layer': 'gold' }, bar);
+    seg(recorded, 'gold', gold, 6, 1);
     host.appendChild(svg);
-
-    // Labels are HTML so they stay readable on a phone.
-    function label(text, at, cls, layer, align) {
-      var span = document.createElement('span');
-      span.className = 'spine-label ' + cls + (align ? ' ' + align : '');
-      span.style.left = (x(at) / W * 100).toFixed(2) + '%';
-      if (layer) { span.setAttribute('data-layer', layer); span.classList.add('layer'); }
-      span.setAttribute('aria-hidden', 'true');
-      span.textContent = text;
-      host.appendChild(span);
-    }
-    label('Juz 1', juzStart[0], 'juz', null, 'start');
-    label('Juz 10', juzStart[9], 'juz');
-    label('Juz 20', juzStart[19], 'juz');
-    label('Juz 30', juzStart[29], 'juz', null, 'end');
-    label('Yā Sīn 1–12', recorded[0], 'above', 'recorded');
-    label('Due', due[0] + (due[1] - due[0]) / 2, 'above', 'due');
   }
 
   var base = count(known), after = base + (recorded[1] - recorded[0] + 1);
   var nf = new Intl.NumberFormat('en-GB');
-  var pf = new Intl.NumberFormat('en-GB', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Whole juz memorised, and the share worded as Progress words it.
+  var wholeJuz = 0;
+  for (var n = 1; n <= 30; n++) {
+    var jr = juzRange(n), covered = 0;
+    known.forEach(function (r) { covered += Math.max(0, Math.min(r[1], jr[1]) - Math.max(r[0], jr[0]) + 1); });
+    if (covered === jr[1] - jr[0] + 1) wholeJuz++;
+  }
+  function shareText(value) {
+    var share = value / TOTAL * 100;
+    return (share < 10 ? share.toFixed(1) : Math.round(share)) + '% of the Qur’an' +
+      (wholeJuz > 0 ? ', ' + wholeJuz + ' whole juz' : '');
+  }
 
   function setFigure(panel, value) {
     var fig = panel.querySelector('[data-figure]'), share = panel.querySelector('[data-share]');
     if (!fig) return;
     var from = Number(fig.getAttribute('data-value') || value);
     fig.setAttribute('data-value', value);
-    if (share) share.textContent = pf.format(value / TOTAL) + ' of the Qur’an';
+    if (share) share.textContent = shareText(value);
     if (reduce.matches || from === value) { fig.textContent = nf.format(value); return; }
     var t0 = performance.now(), dur = 600;
     (function tick(now) {
@@ -108,18 +93,28 @@
     })(t0);
   }
 
-  // Which layers each story step shows.
+  // Which layers each story step shows. Keys are the app's: "Just recorded" after saving, "New" on Progress.
   var STATES = {
-    known: { recorded: 0, kept: 0, due: 0, value: base },
-    recorded: { recorded: 1, kept: 0, due: 0, value: base },
-    kept: { recorded: 0, kept: 1, due: 0, value: after },
-    due: { recorded: 0, kept: 1, due: 1, value: after }
+    known: { kept: 0, gold: 0, due: 0, key: '', value: base },
+    recorded: { kept: 0, gold: 1, due: 0, key: 'Just recorded', value: base },
+    kept: { kept: 1, gold: 1, due: 0, key: 'New', value: after },
+    due: { kept: 1, gold: 0, due: 1, key: '', value: after }
   };
   function show(panel, name) {
     var s = STATES[name] || STATES.due;
     panel.querySelectorAll('[data-layer]').forEach(function (g) {
-      g.style.opacity = s[g.getAttribute('data-layer')] ? 1 : 0;
+      var on = !!s[g.getAttribute('data-layer')];
+      var was = g.style.opacity === '1';
+      g.style.opacity = on ? 1 : 0;
+      if (g.classList.contains('gold-layer') && on && !was && !reduce.matches) {
+        g.classList.remove('pulse'); void g.getBoundingClientRect(); g.classList.add('pulse');
+      }
     });
+    var key = panel.querySelector('[data-key]');
+    if (key) {
+      if (s.key) key.querySelector('span:last-child').textContent = s.key;
+      key.style.opacity = s.key ? 1 : 0;
+    }
     setFigure(panel, s.value);
   }
 
@@ -146,7 +141,12 @@
     var current = null, queued = false;
     var update = function () {
       queued = false;
+      // On a phone the panel sits stuck at the top, so the reading point is a third of the way down the space below it.
       var mid = window.innerHeight / 2, best = steps[0], bestD = Infinity;
+      if (window.innerWidth < 960) {
+        var pb = storyPanel.getBoundingClientRect().bottom;
+        if (pb > 0 && pb < window.innerHeight) mid = pb + (window.innerHeight - pb) / 3;
+      }
       steps.forEach(function (st) {
         var r = st.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
         if (d < bestD) { bestD = d; best = st; }
