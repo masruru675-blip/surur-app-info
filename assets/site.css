@@ -48,6 +48,7 @@
     --link: #AFC0F0;
     --deep: #1E2A4A;
     --deep-night: #141C33;
+    --opening-end: var(--canvas);
   }
 }
 
@@ -133,8 +134,8 @@ section + section { border-top: 1px solid var(--divider); }
   /* Eased gradients: several stops so the light falls off softly, with no banding. */
   background:
     radial-gradient(60% 55% at 76% 42%, rgb(61 80 144 / .55) 0%, rgb(61 80 144 / .32) 30%, rgb(61 80 144 / .12) 60%, rgb(61 80 144 / 0) 100%),
-    radial-gradient(70% 40% at 50% 100%, rgb(216 180 101 / .16) 0%, rgb(216 180 101 / .07) 45%, rgb(216 180 101 / 0) 100%),
-    linear-gradient(180deg, var(--deep-night) 0%, #172242 55%, var(--deep) 100%);
+    radial-gradient(55% 35% at 76% 88%, rgb(216 180 101 / .12) 0%, rgb(216 180 101 / .05) 45%, rgb(216 180 101 / 0) 100%),
+    linear-gradient(180deg, var(--deep-night) 0%, #172242 50%, #182344 78%, var(--opening-end, var(--deep)) 100%);
 }
 @media (min-width: 60rem) { .opening { min-height: calc(100svh - 4rem); display: flex; flex-direction: column; justify-content: center; } }
 .opening .sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; color: var(--spine-gold); pointer-events: none;
@@ -190,19 +191,20 @@ section + section { border-top: 1px solid var(--divider); }
 @media (max-width: 59.99rem) { .device { width: min(62vw, 16rem); } }
 .opening-copy > * + * { margin-top: 1.4rem; }
 
-/* The whole Qur'an drawing itself in */
-.spine-hero { padding: clamp(1.5rem, 3vw, 2.25rem) 0 0; position: relative; }
-.spine-hero .spine-ends { align-items: center; gap: 1rem; }
-.spine-hero .example { margin: 0; text-align: center; font-size: .85rem; }
-@media (max-width: 40rem) { .spine-hero .example { display: none; } }
-.spine-hero svg { animation: draw 2.2s cubic-bezier(.65, 0, .25, 1) .9s both; }
-.spine-hero .spine-label.juz { animation: rise .6s ease 2.6s both; }
-.spine-hero .spine svg { height: clamp(2.6rem, 5vw, 3.4rem); }
-.spine-hero .spine::after { content: ""; position: absolute; top: 1.2rem; bottom: 1rem; width: 3px; border-radius: 2px; left: 0; pointer-events: none;
-  background: var(--spine-gold); box-shadow: 0 0 18px 6px rgb(216 180 101 / .55); opacity: 0;
-  animation: glint 2.2s cubic-bezier(.65, 0, .25, 1) .9s both; }
+/* The story's line draws itself in gold the first time it comes into view */
 @keyframes draw { from { clip-path: inset(-40px 100% -40px 0); } to { clip-path: inset(-40px 0 -40px 0); } }
 @keyframes glint { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .story-figure .spine:not(.drawn) svg { clip-path: inset(-40px 100% -40px 0); }
+  .js .story-figure .spine:not(.drawn) .spine-label.juz { opacity: 0; }
+  .story-figure .spine.drawn svg { animation: draw 1.8s cubic-bezier(.65, 0, .25, 1) both; }
+  .story-figure .spine.drawn .spine-label.juz { animation: rise .6s ease 1.6s both; }
+  .story-figure .spine.drawn::after { content: ""; position: absolute; top: 1.4rem; bottom: 1.6rem; width: 3px; border-radius: 2px; pointer-events: none;
+    background: var(--spine-gold); box-shadow: 0 0 18px 6px rgb(216 180 101 / .55); animation: glint 1.8s cubic-bezier(.65, 0, .25, 1) both; }
+}
+
+/* Story after the opening */
+.story-section { border-top: 0 !important; }
 
 /* Deep panel, as on Today */
 .deep {
@@ -356,8 +358,6 @@ section + section { border-top: 1px solid var(--divider); }
 .flow li { counter-increment: flow; display: grid; grid-template-columns: 2rem 1fr; gap: .25rem; color: var(--on-deep-2); }
 .flow li::before { content: counter(flow); font: 600 1.1rem/1.5 var(--display); color: var(--spine-gold); font-variant-numeric: lining-nums; }
 
-/* On narrow screens the opening ends with the phone; the line follows straight after in the story. */
-@media (max-width: 59.99rem) { .spine-hero { display: none; } }
 @media (max-width: 59.99rem) {
   .opening .sky { -webkit-mask-image: radial-gradient(90% 45% at 50% 78%, #000 0%, rgb(0 0 0 / .4) 60%, transparent 100%);
                           mask-image: radial-gradient(90% 45% at 50% 78%, #000 0%, rgb(0 0 0 / .4) 60%, transparent 100%); }

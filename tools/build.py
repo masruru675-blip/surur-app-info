@@ -48,7 +48,7 @@ def page(name, meta, body):
     schema = ""
     for block in meta.get("schema", []):
         schema += '<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False) + "</script>\n"
-    script = '<script src="assets/spine.js?v=12" defer></script>\n' if meta.get("spine") else '<script src="assets/site.js?v=12" defer></script>\n'
+    script = '<script src="assets/spine.js?v=15" defer></script>\n' if meta.get("spine") else '<script src="assets/site.js?v=15" defer></script>\n'
     body = body.replace("{{STARS}}", stars()).replace("{{SKY}}", stars(seed=11, n=64, w=1600, h=900, cls="sky", twinkle=14))
     body_cls = f' class="{meta["body_class"]}"' if meta.get("body_class") else ""
     return f"""<!doctype html>
@@ -75,7 +75,7 @@ def page(name, meta, body):
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=15">
 {schema}{script}</head>
 <body{body_cls}>
 <a class="skip" href="#main">Skip to content</a>
