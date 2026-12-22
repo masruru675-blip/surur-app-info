@@ -739,7 +739,14 @@
   if (pageBtn) pageBtn.addEventListener('click', leaveWander);
 
   window.addEventListener('resize', function () { resize(); layoutStory(); if (!free && mode === 'wander') go(lv, true); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
+  // If the browser takes the 3D view away, the words carry on over a plain night.
+  var lost = false;
+  cv.addEventListener('webglcontextlost', function (e) {
+    e.preventDefault(); lost = true; cancelAnimationFrame(raf); raf = 0; endOpening(false);
+    if (mode === 'wander') leaveWander();
+    document.documentElement.classList.add('no-webgl');
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf && !lost) { last = performance.now(); raf = requestAnimationFrame(frame); } });
   resize();
   if (mode === 'story') { layoutStory(); storyGoal(); KEYS.forEach(function (k) { cam[k] = goal[k]; }); if (!reduced.matches) cam.dist *= 1.12; }
   else { go({ k: 'whole' }, true); if (!reduced.matches) { cam.dist *= 1.18; cam.ty = 30; glide = 0.32; } }

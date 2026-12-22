@@ -32,6 +32,14 @@
 .gs-card p { margin: 0; font-size: 1.08rem; line-height: 1.55; color: #D6DAE8; }
 .gs-card p + p { margin-top: .6rem; }
 
+.gs-card .gs-small { font-size: .95rem; color: #AEB4CC; }
+
+/* A real screen from the app, beside its card on wide screens and above it on phones. */
+.gs-app { justify-content: space-between; gap: 2rem; }
+.gs-phone { flex: none; margin: 0 clamp(0rem, 10vw, 11rem) 0 0; height: min(76vh, 42rem); aspect-ratio: 603 / 1311; border-radius: 34px; overflow: hidden;
+  border: 6px solid #05070F; box-shadow: 0 0 0 1px rgb(244 238 221 / .22), 0 30px 80px rgb(0 0 0 / .55); }
+.gs-phone img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 .gs-act { margin-top: 1.1rem; display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.15rem; border-radius: 999px; border: 1px solid rgb(216 180 101 / .6);
   background: none; color: #F0D79C; font: 600 1rem/1 var(--sans); cursor: pointer; }
 .gs-act[hidden], .no-webgl .gs-act { display: none; }
@@ -52,7 +60,7 @@
 .gs-end h2 { margin: 0 0 .5rem; font: 600 clamp(2.2rem, 5vw, 3.2rem)/1.1 var(--display); color: #F4EEDD; }
 .gs-end p { margin: 0 0 1.5rem; font-size: 1.12rem; color: #D6DAE8; }
 .gs-acts { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; justify-content: center; align-items: center; }
-.gs-foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.4rem; padding: 0 1rem max(2rem, env(safe-area-inset-bottom)); margin-top: -7rem; }
+.gs-foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.4rem; padding: 0 1rem max(2rem, env(safe-area-inset-bottom)); margin-top: -7rem; background: linear-gradient(transparent, rgb(7 10 20 / .8) 45%); padding-top: 2.5rem; }
 .gs-foot a { text-shadow: 0 1px 10px rgb(0 0 0 / .9); color: #C9CEDF; font-size: .95rem; text-decoration: none; padding: .4rem 0; }
 .gs-foot a:hover { color: #F4EEDD; }
 .is-wander .gs-foot { display: none; }
@@ -67,13 +75,15 @@
 #glback { right: max(1rem, env(safe-area-inset-right)); }
 
 .gl-note { display: none; }
-.no-webgl .gl-note { display: block; position: fixed; z-index: 2; inset: auto 1rem 1rem; text-align: center; color: #AEB4CC; font-size: .95rem; }
+.no-webgl .gl-note { display: block; position: relative; z-index: 1; margin: 0; padding: 0 1rem 2rem; text-align: center; color: #AEB4CC; font-size: .95rem; }
 .no-webgl body, .no-webgl .gl-page { background: #0B1024 radial-gradient(ellipse at 50% 120%, #1B2550 0%, #0B1024 60%) fixed; }
-.no-webgl .gs-wander { display: none; }
+.no-webgl .gs-wander, .no-webgl #gl { display: none; }
 
 @media (max-width: 700px) {
   .gs-sec:not(.gs-hero):not(.gs-end) { align-items: flex-end; padding: 5rem 1rem max(1.5rem, env(safe-area-inset-bottom)); }
   .gs-card { max-width: none; width: 100%; padding: 1.3rem 1.35rem 1.4rem; }
   .gs-card p { font-size: 1.02rem; }
+  .gs-app { flex-direction: column-reverse; justify-content: flex-start; align-items: center !important; gap: 1.25rem; }
+  .gs-phone { margin: 0; height: min(58vh, 30rem); height: min(58svh, 30rem); border-radius: 28px; border-width: 5px; }
 }
 @media (prefers-reduced-motion: reduce) { .gs-bar, .gs-bar .gs-join { transition: none; } }

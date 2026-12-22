@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surūr: the garden (preview)</title>
-<meta name="description" content="A private hifdh tracker. Every ayah you memorise grows in your garden.">
+<meta name="description" content="Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation, in beta on iPhone.">
 <link rel="canonical" href="https://masruru675-blip.github.io/surur-app-info/garden-gl.html">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EEF0F5" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="Surūr: the garden (preview)">
-<meta property="og:description" content="A private hifdh tracker. Every ayah you memorise grows in your garden.">
+<meta property="og:description" content="Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation, in beta on iPhone.">
 <meta property="og:url" content="https://masruru675-blip.github.io/surur-app-info/garden-gl.html">
 <meta property="og:image" content="https://masruru675-blip.github.io/surur-app-info/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -24,10 +24,10 @@
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=19">
-<link rel="stylesheet" href="assets/story.css?v=4">
+<link rel="stylesheet" href="assets/story.css?v=6">
 <script src="assets/site.js?v=18" defer></script>
 <script src="assets/garden-core.js?v=1" defer></script>
-<script src="assets/garden-gl.js?v=31" defer></script>
+<script src="assets/garden-gl.js?v=32" defer></script>
 </head>
 <body class="gl-page">
 <main id="main">
@@ -42,24 +42,18 @@
   <section class="gs-sec gs-hero" id="top" data-stop="sky">
     <div class="gs-in">
       <h1>Surūr</h1>
-      <p>A private hifdh tracker. Every ayah you memorise grows in your garden.</p>
+      <p>Record your hifdh.<br>Know what to revise next.</p>
       <a class="gs-join" href="about.html" data-beta data-hero-join>Join the beta</a>
       <p class="gs-note">In beta on iPhone.</p>
     </div>
-    <a class="gs-cue" href="#ayahs">See how it works</a>
+    <a class="gs-cue" href="#start">See how it works</a>
   </section>
 
-  <section class="gs-sec" id="ayahs" data-stop="whole">
-    <div class="gs-card">
-      <h2>6,236 ayahs, one plant each</h2>
-      <p>A bed for each of the 114 surahs, in muṣḥaf order. Al‑Baqara fills a corner. Al‑Kawthar has three plants.</p>
-    </div>
-  </section>
-
-  <section class="gs-sec" data-stop="whole" data-demo="know">
+  <section class="gs-sec" id="start" data-stop="whole" data-demo="know">
     <div class="gs-card">
       <h2>Start with what you already know</h2>
-      <p>Add it by surah, juz or page, or the whole Qur’an. It shows as grown, with no invented history.</p>
+      <p>Add it by surah, juz or page. In the garden, each surah has a bed and each of the 6,236 ayahs has a plant.</p>
+      <p class="gs-small">The garden is part of Premium. Recording is free.</p>
       <button type="button" class="gs-act" data-act="more" hidden>Add Juz 1–5</button>
     </div>
   </section>
@@ -80,11 +74,12 @@
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="quarter:0">
+  <section class="gs-sec gs-app" data-stop="quarter:3">
     <div class="gs-card">
-      <h2>Three kinds of practice, kept apart</h2>
-      <p>Memorisation, revision and recitation each have their own progress. There is no combined score.</p>
+      <h2>Know what to revise next</h2>
+      <p>Today shows the next passage, worked out from your own records.</p>
     </div>
+    <figure class="gs-phone"><img src="assets/img/app-today.jpg" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, with a Record revision button."></figure>
   </section>
 
   <section class="gs-sec" data-stop="quarter:3" data-demo="plan">
@@ -94,17 +89,17 @@
     </div>
   </section>
 
+  <section class="gs-sec" data-stop="quarter:0">
+    <div class="gs-card">
+      <h2>Three kinds of practice, kept apart</h2>
+      <p>Memorisation, revision and recitation each have their own progress. No streaks, points or rankings.</p>
+    </div>
+  </section>
+
   <section class="gs-sec" data-stop="gate">
     <div class="gs-card">
       <h2>With a buddy or a class</h2>
       <p>Share totals or sessions with a buddy, or join your teacher’s class. They see only what you allow. Notes stay private.</p>
-    </div>
-  </section>
-
-  <section class="gs-sec" data-stop="ground:2">
-    <div class="gs-card">
-      <h2>Yours alone</h2>
-      <p>No streaks, points or rankings. Works offline.</p>
     </div>
   </section>
 
@@ -126,12 +121,13 @@
   <a href="pricing.html">Pricing</a>
   <a href="faq.html">Questions</a>
   <a href="support.html">Support</a>
+  <a href="privacy.html">Privacy</a>
 </nav>
 
 <button type="button" class="gl-back" id="glpage" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to the page</button>
 <button type="button" class="gl-back" id="glback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Whole garden</button>
 <p class="sr-only" id="gllive" aria-live="polite"></p>
-<p class="gl-note">The moving garden needs WebGL 2. Everything else on this page works without it.</p>
+<p class="gl-note">This browser can’t show the 3D garden.</p>
 </main>
 </body>
 </html>
