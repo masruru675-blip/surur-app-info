@@ -42,6 +42,7 @@ def page(name, meta, body):
     desc = meta["description"]
     url = BASE + ("" if name == "index.html" else name)
     bare = meta.get("bare")
+    robots = '\n<meta name="robots" content="noindex">' if meta.get("noindex") else ""
     nav = "".join(
         f'<li><a href="{href}"{" aria-current=\"page\"" if href == name else ""}{f" class=\"{cls}\"" if cls else ""}>{label}</a></li>'
         for href, label, cls in NAV)
@@ -78,7 +79,7 @@ def page(name, meta, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{robots}
 <meta name="theme-color" content="#EEF0F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C0F1A" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">

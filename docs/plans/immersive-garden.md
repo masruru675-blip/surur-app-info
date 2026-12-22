@@ -73,6 +73,7 @@ Still to fetch and check before use: sajdah positions (Tanzil `QuranData.Sajda`)
 Each phase ends with a look in the built-in browser at desktop and phone sizes, no console errors, and a commit on `website-redesign`. Nothing is pushed without the owner’s approval.
 
 1. **Renderer.** WebGL2 set-up, instanced plants in all 114 beds, walls, channels, night sky with stars and moon phase, bloom. Check: whole Qur’an at 60 fps on desktop, smooth on the phone preset.
+   Done 22 Dec 2026: preview at `garden-gl.html` (not linked, `noindex`; `?debug` adds `__gardenBench`). About 3.5–4 ms a frame at 2× resolution in the built-in browser, desktop and phone preset. Shared data and layout are in `assets/garden-core.js`; the live garden still uses its own copy until phase 8.
 2. **Camera rail.** Stops (gate, ground, quarter, bed, whole, sky) with settle, wheel, pinch, drag and keys. Check: never lost; always one gesture back.
 3. **Opening.** Lamp, line, 6,236 seeds, the walk through the gate. Check: about 8 s, skippable by any touch, still version under Reduce Motion.
 4. **Wander and learn.** Lantern, names rising, revelation-order reflow, juz lanterns, Meccan and Medinan. Check: every fact traced to Tanzil.

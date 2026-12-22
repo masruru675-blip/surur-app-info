@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surūr: the garden (preview)</title>
+<meta name="description" content="A preview of the new garden renderer.">
+<link rel="canonical" href="https://masruru675-blip.github.io/surur-app-info/garden-gl.html">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EEF0F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0F1A" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surūr">
+<meta property="og:title" content="Surūr: the garden (preview)">
+<meta property="og:description" content="A preview of the new garden renderer.">
+<meta property="og:url" content="https://masruru675-blip.github.io/surur-app-info/garden-gl.html">
+<meta property="og:image" content="https://masruru675-blip.github.io/surur-app-info/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Surūr: a truthful record of your hifdh.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=19">
+<script src="assets/site.js?v=18" defer></script>
+<script src="assets/garden-core.js?v=1" defer></script>
+<script src="assets/garden-gl.js?v=9" defer></script>
+</head>
+<body class="gl-page">
+<main id="main">
+<style>
+  .gl-page { margin: 0; overflow: hidden; background: #070A14; overscroll-behavior: none; }
+  .gl-page main { position: fixed; inset: 0; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .gl-note { position: absolute; inset: auto 1rem 1.5rem; margin: 0; text-align: center; color: #F4EEDD; font: 500 1rem/1.4 var(--sans); display: none; }
+  .no-webgl .gl-note { display: block; }
+</style>
+<canvas id="gl" role="img" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+<p class="gl-note">This preview needs WebGL 2. <a href="index.html" style="color:#D8B465">Open the garden</a></p>
+</main>
+</body>
+</html>

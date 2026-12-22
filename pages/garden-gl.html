@@ -1,0 +1,11 @@
+{"title": "Surūr: the garden (preview)", "description": "A preview of the new garden renderer.", "bare": true, "noindex": true, "body_class": "gl-page", "scripts": ["garden-core.js?v=1", "garden-gl.js?v=9"]}
+---
+<style>
+  .gl-page { margin: 0; overflow: hidden; background: #070A14; overscroll-behavior: none; }
+  .gl-page main { position: fixed; inset: 0; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .gl-note { position: absolute; inset: auto 1rem 1.5rem; margin: 0; text-align: center; color: #F4EEDD; font: 500 1rem/1.4 var(--sans); display: none; }
+  .no-webgl .gl-note { display: block; }
+</style>
+<canvas id="gl" role="img" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+<p class="gl-note">This preview needs WebGL 2. <a href="index.html" style="color:#D8B465">Open the garden</a></p>
