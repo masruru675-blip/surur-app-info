@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 46
+V = 47
 BASE = "https://masruru675-blip.github.io/surur-app-info/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -24,7 +24,7 @@ GARDEN_SHOT = '''    <figure class="gs-phone"><img src="assets/img/app-garden.jp
 GARDEN_SECTION = '''  <section class="gs-sec gs-app" data-stop="quarter:3" data-demo="hold">
     <div class="gs-card">
       <h2>Your own garden, in the app</h2>
-      <p>It grows from your records. The garden is part of Premium.</p>
+      <p>It grows from your records.</p>
     </div>
 {{GARDEN_PHONE}}  </section>
 
@@ -33,7 +33,7 @@ GARDEN_SECTION = '''  <section class="gs-sec gs-app" data-stop="quarter:3" data-
 
 def store():
     """The download buttons. The home page marks each with data-store, so the bar never repeats one already on screen."""
-    def link(cls, attrs="", label="Download on the App Store"):
+    def link(cls, attrs="", label="Download for free"):
         return f'<a class="{cls}" href="{html.escape(STORE_URL)}"{attrs}>{label}</a>'
     return {"{{STORE_BAR}}": link("gs-join", ' tabindex="-1"', "Download"), "{{STORE_JOIN}}": link("gs-join", " data-store"),
             "{{STORE_URL}}": html.escape(STORE_URL)}

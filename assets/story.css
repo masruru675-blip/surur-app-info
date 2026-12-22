@@ -189,6 +189,11 @@
   .gs-phone { margin: 0; height: min(58vh, 30rem); height: min(58svh, 30rem); border-radius: 28px; border-width: 5px; }
 }
 
+.gs-end h2 + .gs-join { margin-top: 1.5rem; }
+.gs-terms { width: fit-content; margin-inline: auto; }
+.gs-sec.gs-short { min-height: 0; padding-bottom: 0; }
+.gs-short + .gs-sec { padding-top: 2.5rem; min-height: 0; }
+
 /* The home page with the garden running: every card in one place, changing where it is as the page scrolls under it. */
 .gs-scene { display: contents; }
 .is-staged .gs-story .gs-sec { display: block; min-height: 0; height: 85vh; height: 85svh; padding: 0; }

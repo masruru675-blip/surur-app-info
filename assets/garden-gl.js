@@ -734,16 +734,21 @@
   // memorised before joining = 7 growth days and no light; growth counts distinct revision days; full light for
   // 3 days, gone by 30; a revision cycle splits what is known into equal portions.
   var nearSec = 0, shownSec = -1, demo = '', begun = false, entered = 0, known = false, more = false, saved = false, lampTill = 0;
-  var KNOWN = [C.juzRange(29)[0], C.juzRange(30)[1]], MULK = [C.START[66], C.START[67] - 1];
+  var KNOWN = [C.juzRange(28)[0], C.juzRange(30)[1]], MULK = [C.START[66], C.START[67] - 1];
   function wave(a, b, at, ms, fn) { var n = b - a + 1; for (var i = a; i <= b; i++) fn(i, reduced.matches ? at : at + (i - a) / n * ms); }
-  function knowSome(at) { if (known) return; known = true; wave(KNOWN[0], KNOWN[1], at, 1600, function (i, t) { grow(i, 7, t); }); wave(C.START[35], C.START[35] + 11, at, 600, function (i, t) { grow(i, 0, t); }); }
-  function knowMore(at) { if (more) return; more = true; wave(0, C.juzRange(5)[1], at, 2200, function (i, t) { grow(i, 7, t); }); }
+  // The visitor adds the last three juz with a button. Further on, the garden has them either way, so every scene makes sense.
+  var addBtn = document.querySelector('[data-act="more"]');
+  function addKnown(at) {
+    if (known) return; known = true; wave(KNOWN[0], KNOWN[1], at, 2000, function (i, t) { grow(i, 7, t); });
+    if (addBtn) { addBtn.textContent = 'Juz 28–30 added'; addBtn.setAttribute('aria-disabled', 'true'); }
+  }
+  function knowSome(at) { addKnown(at); if (more) return; more = true; wave(C.START[35], C.START[35] + 11, at, 600, function (i, t) { grow(i, 0, t); }); }
   // Light: revised at a time, lit in muṣḥaf order, held, then thirty days pass by the app's own rule.
   var revisedAt = 0, mulkDays = 0, WAVE = 900, HOLD = 2300, MONTH = 5000;
   function reviseMulk(at) { revisedAt = at; mulkDays++; wave(MULK[0], MULK[1], at, WAVE, function (i, t) { grow(i, 7 + mulkDays, t); }); }
   function daysSince(now) { return !revisedAt ? 30 : reduced.matches ? 0 : Math.min(30, Math.max(0, (now - revisedAt - HOLD) / MONTH * 30)); }
-  // The cycle: a day's portion lights in turn. Juz 29 and 30 are 549 lines of the 15-line Madani muṣḥaf, as the app measures them.
-  var cycle = 7, played = 0, PAGES = 549 / 15, LEAD = 700, ROUND = 4600;
+  // The cycle: a day's portion lights in turn. Juz 28 to 30 are 831 lines of the 15-line Madani muṣḥaf, as the app measures them.
+  var cycle = 7, played = 0, PAGES = 831 / 15, LEAD = 700, ROUND = 4600;
   function litAt(i) { var f = (i - KNOWN[0]) / (KNOWN[1] - KNOWN[0] + 1) * cycle, d = Math.floor(f); return played + LEAD + (d + (f - d) * 0.7) * ROUND / cycle; }
   function playCycle(at) { played = at; for (var i = KNOWN[0]; i <= KNOWN[1]; i++) grow(i, 8, reduced.matches ? at : litAt(i)); }
   // How lit an ayah should be now. Scenes without a demonstration leave the garden as it is.
@@ -778,7 +783,7 @@
       if (staged) showScene(nearSec);
     }
     if (open.on && open.t < 3.6) return;
-    if (demo) knowSome(now);
+    if (demo && !(demo === 'know' && addBtn)) knowSome(now);
     if (!begun && (arrived() || now - entered > 1600)) begin(now);
     if (demo === 'light') sayLight(now); else if (demo === 'plan') sayCycle(now);
   }
@@ -789,7 +794,7 @@
     btn.hidden = false;
     btn.addEventListener('click', function () {
       var now = performance.now(), act = btn.getAttribute('data-act'), say = '';
-      if (act === 'more') { if (more) return; knowSome(now); knowMore(now); btn.textContent = say = 'Juz 1–5 added'; btn.setAttribute('aria-disabled', 'true'); }
+      if (act === 'more') { if (known) return; addKnown(now); say = 'Juz 28–30 added'; }
       else if (act === 'save') {
         if (saved) return; saved = true; btn.closest('.gs-sec').classList.add('is-saved');
         wave(C.START[35] + 12, C.START[35] + 23, now + 500, 1400, function (i, t) { grow(i, 0, t); });
