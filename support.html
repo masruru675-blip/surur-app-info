@@ -2,12 +2,11 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Surūr support</title>
 <meta name="description" content="Get help with your Surūr account, records, syncing or a class.">
 <link rel="canonical" href="https://masruru675-blip.github.io/surur-app-info/support.html">
-<meta name="theme-color" content="#EEF0F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0F1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B0F20">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="Surūr support">
@@ -22,36 +21,52 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20">
-<script src="assets/site.js?v=18" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=42">
+<link rel="stylesheet" href="assets/story.css?v=42">
+<script src="assets/site.js?v=42" defer></script>
+<script src="assets/garden-core.js?v=42" defer></script>
+<script src="assets/garden-gl.js?v=42" defer></script>
 </head>
-<body>
+<body class="gl-page gl-sub">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html" translate="no"><svg viewBox="263 343 497 337" aria-hidden="true" focusable="false"><path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg><span>Surūr</span></a>
-    <nav aria-label="Main"><ul class="nav"><li><a href="index.html" class="hide-sm">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html" class="hide-sm">Questions</a></li><li><a href="support.html" aria-current="page" class="hide-sm">Support</a></li></ul></nav>
-  </div>
+<canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+
+<header class="gs-bar" data-bar>
+  <a class="gs-mark" href="index.html">Surūr</a>
+  <span class="gs-top"><nav class="gs-nav" aria-label="Main"><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a></nav><a class="gs-join" href="https://apps.apple.com/app/id6842627742" tabindex="-1">Download</a></span>
 </header>
-<main id="main">
-<div class="doc"><div class="wrap">
-<h1>Surūr support</h1>
-<p>Need help with your account, a practice record, syncing or a class? Contact the person operating Surūr.</p>
-<p>Email: <a href="mailto:support.surur@gmail.com">support.surur@gmail.com</a></p>
-<p>Operator: Masrur</p>
-<h2>What to include</h2>
-<p>Tell us what you were doing, what happened, your device type and the app version if you know it. You can include your account email so we can identify your account. Please do not send your password or private Qur’an notes.</p>
-<h2>Sync and offline use</h2>
-<p>Some personal records can be saved on your device while offline and uploaded later. Open <strong>You → Saved on this device</strong> to check work still waiting to upload. Signing out removes that account’s copies from the phone. If work is still waiting, upload it first, or choose <strong>Sign out with pending work</strong> to keep it on the phone until you sign in again.</p>
-<h2>Privacy and deletion</h2>
-<p>Read our <a href="privacy.html">privacy policy</a> or see <a href="delete-account.html">how to request account deletion</a>.</p>
-</div></div>
+
+<main id="main" class="gs-story" data-story data-still data-quiet>
+<section class="gs-sec gs-hero gs-short" id="top" data-stop="gate" data-bloom=".6">
+    <div class="gs-in">
+      <h1>Support</h1>
+      <p>Help with your account, a record, syncing or a class.</p>
+      <a class="gs-join" href="mailto:support.surur@gmail.com">Email support</a>
+      <p class="gs-note">support.surur@gmail.com</p>
+    </div>
+  </section>
+
+  <section class="gs-sec gs-help" data-stop="ground:67" data-bloom=".7" aria-label="Before you write">
+    <div class="gs-panel">
+      <h2>What to include</h2>
+      <p>What you were doing, what happened, your device, and the app version if you know it. Your account email helps us find your account.</p>
+      <p>Please do not send your password or private Qur’an notes.</p>
+    </div>
+    <div class="gs-panel">
+      <h2>Waiting to upload</h2>
+      <p>Open <strong>You → Saved on this device</strong> to see records that have not uploaded yet.</p>
+      <p>Signing out removes that account’s copies from the phone. If work is still waiting, upload it first, or choose <strong>Sign out with pending work</strong> to keep it until you sign in again.</p>
+    </div>
+    <div class="gs-panel">
+      <h2>Your data</h2>
+      <p>Read the <a href="privacy.html">privacy policy</a>, or see <a href="delete-account.html">how to delete your account</a>.</p>
+      <p>Surūr is operated by Masrur.</p>
+    </div>
+  </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <nav aria-label="Footer"><ul><li><a href="index.html">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">Questions</a></li><li><a href="support.html">Support</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="delete-account.html">Delete account</a></li></ul></nav>
-    <p>Surūr is a private Qur’an hifdh journal for iPhone. It is in beta and not yet on the App Store.</p>
-  </div>
-</footer>
+
+<nav class="gs-foot" aria-label="More about Surūr"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="support.html" aria-current="page">Support</a><a href="privacy.html">Privacy</a><a href="delete-account.html">Delete account</a></nav>
+
+<p class="sr-only" id="gllive" aria-live="polite"></p>
 </body>
 </html>

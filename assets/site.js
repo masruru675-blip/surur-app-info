@@ -1,8 +1,14 @@
+// The bar at the top of every page. It works without the 3D garden.
 (function () {
   'use strict';
-  var header = document.querySelector('.site-header');
-  if (!header) return;
-  var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  var bar = document.querySelector('[data-bar]');
+  if (!bar) return;
+  var solid = function () { bar.classList.toggle('is-solid', window.scrollY > 40); };
+  window.addEventListener('scroll', solid, { passive: true }); solid();
+  // Download shows in the bar only while no other download button is on screen.
+  var others = [].slice.call(document.querySelectorAll('[data-store]')), join = bar.querySelector('.gs-join'), seen = new Set();
+  function show() { var on = seen.size === 0; bar.classList.toggle('has-join', on); join.tabIndex = on ? 0 : -1; }
+  if (!others.length || !('IntersectionObserver' in window)) { show(); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); show(); });
+  others.forEach(function (o) { io.observe(o); });
 })();

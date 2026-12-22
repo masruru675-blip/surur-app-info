@@ -2,12 +2,11 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How Surūr works: recording, revision, progress and classes</title>
 <meta name="description" content="How Surūr records Qur’an memorisation, revision and recitation, plans revision, measures progress in your own muṣḥaf, and shares with a buddy or a class.">
 <link rel="canonical" href="https://masruru675-blip.github.io/surur-app-info/how-it-works.html">
-<meta name="theme-color" content="#EEF0F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0F1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B0F20">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="How Surūr works: recording, revision, progress and classes">
@@ -22,156 +21,167 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20">
-<script src="assets/site.js?v=18" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=42">
+<link rel="stylesheet" href="assets/story.css?v=42">
+<script src="assets/site.js?v=42" defer></script>
+<script src="assets/garden-core.js?v=42" defer></script>
+<script src="assets/garden-gl.js?v=42" defer></script>
 </head>
-<body>
+<body class="gl-page gl-sub">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html" translate="no"><svg viewBox="263 343 497 337" aria-hidden="true" focusable="false"><path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg><span>Surūr</span></a>
-    <nav aria-label="Main"><ul class="nav"><li><a href="index.html" class="hide-sm">Home</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html" class="hide-sm">Questions</a></li><li><a href="support.html" class="hide-sm">Support</a></li></ul></nav>
-  </div>
+<canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+
+<header class="gs-bar" data-bar>
+  <a class="gs-mark" href="index.html">Surūr</a>
+  <span class="gs-top"><nav class="gs-nav" aria-label="Main"><a href="how-it-works.html" aria-current="page">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a></nav><a class="gs-join" href="https://apps.apple.com/app/id6842627742" tabindex="-1">Download</a></span>
 </header>
-<main id="main">
-<section class="hero">
-  <div class="wrap stack-lg measure">
-    <h1>How Surūr works</h1>
-    <p class="lede">You read from your own muṣḥaf or with your teacher. Surūr keeps the record and turns it into the next step. It does not show the Qur’an’s text or listen to you recite.</p>
-  </div>
-</section>
 
-<section aria-labelledby="kinds">
-  <div class="wrap">
-    <div class="section-head measure"><h2 id="kinds">Three kinds of practice, kept apart</h2></div>
-    <div class="kinds">
-      <div class="kind">
-        <h3>Memorisation</h3>
-        <p>New ayahs you have learned. They join your revision plan.</p>
-      </div>
-      <div class="kind">
-        <h3>Revision</h3>
-        <p>What you have gone over again. It moves what is due.</p>
-      </div>
-      <div class="kind">
-        <h3>Recitation</h3>
-        <p>Reading, with its own range and minutes. It never changes your memorisation or revision figures.</p>
-      </div>
+<main id="main" class="gs-story" data-story data-still>
+<section class="gs-sec gs-hero" id="top" data-stop="hero" data-bloom=".5">
+    <div class="gs-in">
+      <h1>How Surūr works</h1>
+      <p>You read from your own muṣḥaf or with your teacher. Surūr keeps the record and turns it into the next step.</p>
     </div>
-  </div>
-</section>
+    <a class="gs-cue" href="#kinds">Take a look</a>
+  </section>
 
-<section aria-labelledby="record">
-  <div class="wrap feature">
-    <div class="stack measure">
-      <h2 id="record">Recording</h2>
-      <p>Tap the record button, choose <strong>Memorised</strong>, <strong>Revision</strong> or <strong>Recitation</strong>, then the passage.</p>
-      <ul class="facts">
-        <li>Take a suggestion: continue from where you stopped, today’s plan, due revision or last time.</li>
-        <li>Or find the place by surah, juz or page, then tap the first and last ayah. A place alone never means all of it.</li>
-        <li>Check the passage and its ayah count, then save.</li>
-        <li>Record work from earlier by tapping a day and a time. Future times are refused.</li>
-        <li>Undo keeps the original, marked corrected, and recalculates everything it affected.</li>
+  <section class="gs-sec" id="kinds" data-demo="know" data-stop="quarter:3">
+    <div class="gs-card">
+      <h2>Three kinds of practice, kept apart</h2>
+      <dl class="gs-kinds">
+        <dt>Memorisation</dt><dd>New ayahs you have learned. They join your revision plan.</dd>
+        <dt>Revision</dt><dd>What you have gone over again. It moves what is due.</dd>
+        <dt>Recitation</dt><dd>Reading, with its own range and minutes. It never changes the other two.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="gs-sec gs-app gs-record" id="record" data-demo="record" data-stop="bed:36">
+    <div class="gs-card">
+      <h2>Recording</h2>
+      <p>Tap record, choose the kind of practice, then the passage.</p>
+      <button type="button" class="gs-act" data-act="save" hidden>Save Yaseen 1–12</button>
+      <details class="gs-more">
+        <summary>Details</summary>
+        <ul class="facts">
+          <li>Take a suggestion: continue from where you stopped, today’s plan, due revision or last time.</li>
+          <li>Or find the place by surah, juz or page, then tap the first and last ayah. A place alone never means all of it.</li>
+          <li>Record work from earlier by tapping a day and a time. Future times are refused.</li>
+          <li>Undo keeps the original, marked corrected, and recalculates everything it affected.</li>
+        </ul>
+      </details>
+    </div>
+    <figure class="gs-phone">
+      <img src="assets/img/app-record-2.jpg" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? From 36:1 to 36:12 in Yaseen, 12 ayahs.">
+      <img class="gs-after" src="assets/img/app-saved.jpg" width="603" height="1311" loading="lazy" alt="Saved. Memorisation recorded, Yaseen 1–12, 12 ayahs, added to your revision plan.">
+    </figure>
+  </section>
+
+  <section class="gs-sec gs-app" id="today" data-demo="plan" data-stop="quarter:3">
+    <div class="gs-card">
+      <h2>Today and your plan</h2>
+      <p>Today shows the next memorisation or revision first, then what is due, this week and your goals.</p>
+      <details class="gs-more">
+        <summary>Details</summary>
+        <ul class="facts">
+          <li>Choose your days and, if you want one, a daily amount in pages, lines or ayahs.</li>
+          <li>Phone reminders are off by default. Gentle, Steady or Firm send one to three a day, only on your days, never in quiet hours, and none once you have recorded that day.</li>
+          <li>Goals track themselves from your records. There is no separate checklist to keep.</li>
+        </ul>
+      </details>
+    </div>
+    <figure class="gs-phone"><img src="assets/img/app-today.jpg" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, with a Record revision button."></figure>
+  </section>
+
+  <section class="gs-sec gs-app" id="progress" data-stop="quarter:1" data-bloom=".5">
+    <div class="gs-card">
+      <h2>Progress</h2>
+      <p>What you have memorised, what is due, and the 30 juz by what you hold and how fresh it is.</p>
+      <details class="gs-more">
+        <summary>Details</summary>
+        <ul class="facts">
+          <li>Measure in ayahs, lines or pages. Lines and pages come from your printed layout, never estimated.</li>
+          <li>Memorisation added without a date is never called overdue until you revise it.</li>
+          <li>The Journal keeps every month of your records, and each passage has its own history.</li>
+          <li>Three months of charts free; a year with Premium.</li>
+        </ul>
+      </details>
+    </div>
+    <figure class="gs-phone"><img src="assets/img/app-progress.jpg" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 1.7 new pages memorised in the last year, the whole-Qur’an line with new memorisation in gold, and tiles for due now, new in 30 days, revised in 30 days and 2 whole juz."></figure>
+  </section>
+
+  <section class="gs-sec" id="people" data-stop="gate" data-bloom=".6">
+    <div class="gs-card">
+      <h2>Qur’an buddies</h2>
+      <p>Invite someone by their exact username. Each of you decides what the other sees.</p>
+      <details class="gs-more">
+        <summary>Details</summary>
+        <ul class="facts">
+          <li>Share totals, or dated sessions as well.</li>
+          <li>Choose a buddy to check your new memorisation, and one for revision.</li>
+          <li>Record a session for each other; the other person accepts or declines it.</li>
+          <li>They also see your emblem, a motif you pick. There are no photos and no public directory.</li>
+          <li>Notes, settings and goal details stay private. End or block a connection at any time.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="gs-sec" id="classes" data-stop="quarter:2" data-bloom=".65">
+    <div class="gs-card">
+      <h2>Classes</h2>
+      <p>Invitation-only and free at any size. Students keep their personal account.</p>
+      <details class="gs-more">
+        <summary>Details</summary>
+        <ul class="facts">
+          <li>Teachers open each learner and move between them without going back.</li>
+          <li>The owner can turn on teacher approval. Students agree first; teachers then see the date, kind of work and passage, and approve or decline it for class figures only.</li>
+          <li>Students never see another student’s records.</li>
+          <li>Owners manage members, groups, notes, reports and a spreadsheet export.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="gs-sec" id="offline" data-stop="whole" data-bloom=".8">
+    <div class="gs-card">
+      <h2>Offline and your data</h2>
+      <p>After one signed-in sync, everyday use works offline. Records upload later with their original time.</p>
+      <details class="gs-more">
+        <summary>Details</summary>
+        <ul class="facts">
+          <li>Private data on the phone is encrypted and removed when you sign out, except unsent records you choose to keep.</li>
+          <li>Export a readable spreadsheet or a full copy of your data at any time.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="gs-sec" id="look" data-stop="ground:67" data-bloom=".9">
+    <div class="gs-card">
+      <h2>Appearance</h2>
+      <p>Five skins, each with morning, day and night colours.</p>
+      <ul class="gs-skins">
+        <li><span style="background:linear-gradient(135deg,#1E2A4A 55%,#EEF0F5 55%)"></span>Qiyam<em>Free</em></li>
+        <li><span style="background:linear-gradient(135deg,#4A2338 55%,#F7EEF0 55%)"></span>Ward<em>Free</em></li>
+        <li><span style="background:linear-gradient(135deg,#3B2A22 55%,#F4EFE6 55%)"></span>Riwaya<em>Premium</em></li>
+        <li><span style="background:linear-gradient(135deg,#23272B 55%,#ECECEA 55%)"></span>Hajar<em>Premium</em></li>
+        <li><span style="background:linear-gradient(135deg,#123F4A 55%,#EDF3F3 55%)"></span>Bahr<em>Premium</em></li>
       </ul>
     </div>
-    <div class="phone-pair">
-      <figure class="phone">
-        <img src="assets/img/app-record-2.jpg" width="603" height="1311" loading="lazy" alt="Recording in Surūr: What did you memorise? Suggestions to continue from Al-Baqara 1 or repeat Al-Faatiha, then From 36:1 To 36:12 in Yaseen, chosen with buttons.">
-      </figure>
-      <figure class="phone">
-        <img src="assets/img/app-saved.jpg" width="603" height="1311" loading="lazy" alt="After saving: Memorisation recorded, Yaseen 1–12, 12 ayahs, with the passage shown in gold on the whole-Qur’an line, marked Just recorded.">
-      </figure>
+  </section>
+
+  <section class="gs-sec gs-end" data-stop="hero" data-bloom="1">
+    <div class="gs-in">
+      <h2>Start your record</h2>
+      <p>Free on iPhone, in English.</p>
+      <a class="gs-join" href="https://apps.apple.com/app/id6842627742" data-store>Download on the App Store</a>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="today">
-  <div class="wrap stack measure">
-    <h2 id="today">Today and your plan</h2>
-    <p>Today shows the next memorisation or revision first, then due revision, this week, your goals and the rest of the plan. Recitation continues on its own line beneath.</p>
-    <ul class="facts">
-      <li>Choose your days and, if you want one, a daily amount in pages, lines or ayahs.</li>
-      <li>Phone reminders are off by default. Gentle, Steady or Firm send one to three a day, only on your days, never in quiet hours, and none once you have recorded that day.</li>
-      <li>Goals track themselves from your records. There is no separate checklist to keep.</li>
-    </ul>
-  </div>
-</section>
-
-<section aria-labelledby="progress">
-  <div class="wrap feature">
-    <div class="stack measure">
-    <h2 id="progress">Progress and revision</h2>
-    <p>Progress opens on what you have memorised, what is due and your new work in the last 30 days, then the 30 juz by what you hold and how fresh it is.</p>
-    <ul class="facts">
-      <li>Measure in ayahs, lines or pages. Lines and pages come from your printed layout, never estimated.</li>
-      <li>Memorisation added without a date is never called overdue until you revise it.</li>
-      <li>The Journal keeps every month of your records, and each passage has its own history.</li>
-      <li>Three months of charts free; a year with Premium.</li>
-    </ul>
-    </div>
-    <figure class="phone">
-      <img src="assets/img/app-progress.jpg" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 1.7 new pages memorised in the last year, the whole-Qur’an line with new memorisation in gold, and tiles for due now, new in 30 days, revised in 30 days and 2 whole juz.">
-    </figure>
-  </div>
-</section>
-
-<section aria-labelledby="people">
-  <div class="wrap stack measure">
-    <h2 id="people">Qur’an buddies</h2>
-    <p>Invite someone by their exact username. Each of you decides what the other sees.</p>
-    <ul class="facts">
-      <li>Share totals, or dated sessions as well.</li>
-      <li>Choose a buddy to check your new memorisation, and one for revision.</li>
-      <li>Record a session for each other; the other person accepts or declines it.</li>
-      <li>They also see your emblem, a motif you pick. There are no photos and no public directory.</li>
-      <li>Notes, settings and goal details stay private. End or block a connection at any time.</li>
-    </ul>
-  </div>
-</section>
-
-<section aria-labelledby="classes" id="classes">
-  <div class="wrap stack measure">
-    <h2>Classes</h2>
-    <p>Classes are invitation-only and free at any size. Students keep their personal account.</p>
-    <ul class="facts">
-      <li>Teachers open each learner and move between them without going back.</li>
-      <li>The owner can turn on teacher approval. Students agree first; teachers then see the date, kind of work and passage, and approve or decline it for class figures only.</li>
-      <li>Students never see another student’s records.</li>
-      <li>Owners manage members, groups, notes, reports and a spreadsheet export.</li>
-    </ul>
-  </div>
-</section>
-
-<section aria-labelledby="offline">
-  <div class="wrap stack measure">
-    <h2 id="offline">Offline and your data</h2>
-    <ul class="facts">
-      <li>After one signed-in sync, everyday use works offline. Records wait on the phone and upload with their original time.</li>
-      <li>Private data on the phone is encrypted and removed when you sign out.</li>
-      <li>Export a readable spreadsheet or a full copy of your data at any time.</li>
-    </ul>
-  </div>
-</section>
-
-<section aria-labelledby="look">
-  <div class="wrap stack measure">
-    <h2 id="look">Appearance</h2>
-    <p>Five skins, each with morning, day and night colours: Qiyam and Ward are free; Riwaya, Hajar and Bahr come with Premium. They can follow the time of day. They are never earned and never shown to others.</p>
-  </div>
-</section>
-
-<section aria-labelledby="later">
-  <div class="wrap stack measure note">
-    <h2 id="later">Not yet</h2>
-    <p>Surūr is in beta on iPhone and in English. Android, other languages and Home Screen widgets are not available.</p>
-  </div>
-</section>
+  </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <nav aria-label="Footer"><ul><li><a href="index.html">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">Questions</a></li><li><a href="support.html">Support</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="delete-account.html">Delete account</a></li></ul></nav>
-    <p>Surūr is a private Qur’an hifdh journal for iPhone. It is in beta and not yet on the App Store.</p>
-  </div>
-</footer>
+
+<nav class="gs-foot" aria-label="More about Surūr"><a href="index.html">Home</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="delete-account.html">Delete account</a></nav>
+
+<p class="sr-only" id="gllive" aria-live="polite"></p>
 </body>
 </html>

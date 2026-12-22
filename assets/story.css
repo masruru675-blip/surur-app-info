@@ -4,7 +4,7 @@
 .is-wander #gl { pointer-events: auto; touch-action: none; }
 .is-wander { overflow: hidden; }
 
-/* The bar: the name, and Join the beta once the first screen's button has scrolled away. */
+/* The bar: the name, and Download in place of How it works once the first screen's button has scrolled away. */
 .gs-bar { position: fixed; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
   padding: max(.7rem, env(safe-area-inset-top)) max(1.1rem, env(safe-area-inset-right)) .7rem max(1.1rem, env(safe-area-inset-left));
   transition: background-color .3s ease, backdrop-filter .3s ease; }
@@ -13,7 +13,10 @@
 .gs-bar .gs-join { min-height: 40px; padding: 0 1.05rem; font-size: .95rem; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
 .gs-bar.has-join .gs-join { opacity: 1; transform: none; pointer-events: auto; }
 .is-wander .gs-bar { display: none; }
-.gs-how { color: #DDE0EC; font-size: 1rem; text-decoration: none; padding: .7rem 0; }
+.gs-top { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; }
+.gs-top .gs-join { position: absolute; right: 0; }
+.gs-bar.has-join .gs-how { visibility: hidden; }
+.gs-how { white-space: nowrap; color: #DDE0EC; font-size: 1rem; text-decoration: none; padding: .7rem 0; }
 .gs-how:hover { color: #F4EEDD; }
 
 .gs-join { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.5rem; border-radius: 999px;
@@ -23,7 +26,6 @@
 
 /* The story. */
 .gs-story { position: relative; z-index: 1; }
-html:has(.gl-page) { scroll-padding-top: 0; }
 .is-wander .gs-story { display: none; }
 .gs-sec { border: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 6rem max(1.25rem, 6vw); box-sizing: border-box; }
 .gs-card { max-width: 25rem; padding: 1.6rem 1.7rem 1.7rem; border-radius: 22px; background: rgb(8 11 26 / .6); border: 1px solid rgb(244 238 221 / .1);
@@ -38,6 +40,10 @@ html:has(.gl-page) { scroll-padding-top: 0; }
 .gs-app { justify-content: space-between; gap: 2rem; }
 .gs-phone { flex: none; margin: 0 clamp(0rem, 10vw, 11rem) 0 0; height: min(76vh, 42rem); aspect-ratio: 603 / 1311; border-radius: 34px; overflow: hidden;
   border: 6px solid #05070F; box-shadow: 0 0 0 1px rgb(244 238 221 / .22), 0 30px 80px rgb(0 0 0 / .55); }
+/* Recording: the choice, then Saved over it. On phones it sits to one side so the bed shows beside it. */
+.gs-record .gs-phone { position: relative; }
+.gs-phone .gs-after { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; }
+.gs-record.is-saved .gs-after { opacity: 1; visibility: visible; }
 .gs-phone img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .gs-act { margin-top: 1.1rem; display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.15rem; border-radius: 999px; border: 1px solid rgb(216 180 101 / .6);
@@ -73,16 +79,91 @@ html:has(.gl-page) { scroll-padding-top: 0; }
 #glpage { left: max(1rem, env(safe-area-inset-left)); }
 #glback { right: max(1rem, env(safe-area-inset-right)); }
 
-.gl-note { display: none; }
-.no-webgl .gl-note { display: block; position: relative; z-index: 1; margin: 0; padding: 0 1rem 2rem; text-align: center; color: #AEB4CC; font-size: .95rem; }
 .no-webgl body, .no-webgl .gl-page { background: #0B1024 radial-gradient(ellipse at 50% 120%, #1B2550 0%, #0B1024 60%) fixed; }
 .no-webgl .gs-wander, .no-webgl .gs-full, .no-webgl #gl { display: none; }
 
+/* ---------- The other pages ---------- */
+.gs-nav { display: flex; gap: 1.5rem; margin-right: 8rem; }
+.gs-nav a { color: #C9CEDF; font-size: 1rem; text-decoration: none; padding: .7rem 0; white-space: nowrap; }
+.gs-nav a:hover, .gs-nav a[aria-current] { color: #F4EEDD; }
+.gs-nav a[aria-current] { box-shadow: inset 0 -2px #D8B465; }
+.gs-foot a[aria-current] { color: #F4EEDD; }
+.gl-sub .gs-foot { margin-top: 0; }
+.gl-sub .gs-end + .gs-foot, .gl-sub .gs-story:has(.gs-end) + .gs-foot { margin-top: -7rem; }
+
+/* Details, opened by choice, so each scene starts with one thought. */
+.gs-more { margin-top: 1rem; }
+.gs-more summary, .gs-panel summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; }
+.gs-more summary { justify-content: flex-start; gap: .6rem; color: #F0D79C; font-weight: 600; font-size: 1rem; }
+.gs-more summary::-webkit-details-marker, .gs-panel summary::-webkit-details-marker { display: none; }
+.gs-more summary::after, .gs-panel summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
+.gs-more[open] summary::after, .gs-panel details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.gs-more .facts { margin-top: .4rem; font-size: 1rem; line-height: 1.5; }
+.gs-act + .gs-more { margin-top: .5rem; }
+.gs-kinds { margin: .4rem 0 0; }
+.gs-kinds dt { font: 600 1.15rem/1.3 var(--display); color: #F0D79C; margin-top: .9rem; }
+.gs-kinds dd { margin: .15rem 0 0; font-size: 1.05rem; line-height: 1.5; color: #D6DAE8; }
+.gs-skins { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.gs-skins li { display: flex; align-items: center; gap: .8rem; color: #F4EEDD; }
+.gs-skins span { width: 44px; height: 30px; border-radius: 9px; box-shadow: 0 0 0 1px rgb(244 238 221 / .25); }
+.gs-skins em { margin-left: auto; font-style: normal; font-size: .95rem; color: #AEB4CC; }
+
+/* Pricing: the two plans side by side over the garden. */
+.gs-plans { justify-content: center; align-items: stretch; gap: 1.5rem; padding-block: 7rem; align-content: center; }
+.gs-plan { flex: 1 1 0; max-width: 29rem; align-self: center; padding: 1.8rem 1.9rem 2rem; border-radius: 22px; background: rgb(8 11 26 / .72); border: 1px solid rgb(244 238 221 / .12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.gs-plan.is-premium { border-color: rgb(216 180 101 / .65); }
+.gs-plan h2 { font-size: 1.5rem; }
+.gs-price { font: 600 2.6rem/1.2 var(--display); color: #F4EEDD; margin: .3rem 0 0; font-variant-numeric: lining-nums; }
+.gs-price span { font-size: 1.2rem; color: #D6DAE8; }
+.gs-plan .gs-small { font-size: 1rem; color: #AEB4CC; margin-bottom: 1rem; }
+.gs-plan .facts { font-size: 1.05rem; line-height: 1.45; }
+.gs-end .gs-terms { display: inline-block; margin-top: 1.2rem; max-width: 30rem; }
+.gs-terms summary { justify-content: center; }
+.gs-terms[open] { padding: .3rem 1.4rem 1.3rem; border-radius: 18px; background: rgb(8 11 26 / .8); text-align: left; }
+
+/* Panels for reading: nearly solid, so long text stays easy to read. */
+.gs-panel { background: rgb(9 12 28 / .9); border: 1px solid rgb(244 238 221 / .1); border-radius: 22px; padding: 1.7rem 1.9rem; }
+.gs-panel h2 { font-size: 1.5rem; margin-bottom: .7rem; }
+.gs-panel p + p { margin-top: .8rem; }
+.gs-short { min-height: 62vh; min-height: 62svh; }
+.gs-asks { align-items: flex-start; padding-top: 2rem; }
+.gs-asks .gs-panel { width: min(100%, 38rem); padding-block: .6rem 1.4rem; }
+.gs-asks details { border-bottom: 1px solid rgb(244 238 221 / .12); }
+.gs-asks summary { padding: .95rem 0; font: 600 1.15rem/1.35 var(--sans); color: #F4EEDD; }
+.gs-asks .answer { padding-bottom: 1.2rem; }
+.gs-else { margin-top: 1.2rem; }
+.gs-help { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; align-content: center; max-width: 80rem; margin-inline: auto; }
+.gs-help .gs-panel { font-size: 1.05rem; }
+.gs-read { align-items: flex-start; justify-content: center; gap: 3rem; padding-top: 2rem; }
+.gs-doc { width: min(100%, 44rem); padding: 2.2rem 2.5rem 2.6rem; }
+.gs-doc h2 { margin-top: 2.4rem; scroll-margin-top: 6rem; }
+.gs-doc > h2:first-child { margin-top: 0; }
+.gs-toc { position: sticky; top: 6rem; width: 17rem; flex: none; padding: 1rem 1.3rem; border-radius: 18px; background: rgb(9 12 28 / .9); border: 1px solid rgb(244 238 221 / .1); }
+.gs-toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.gs-toc a { display: block; padding: .4rem 0; color: #C9CEDF; font-size: 1rem; line-height: 1.35; text-decoration: none; text-shadow: 0 1px 10px rgb(0 0 0 / .9); }
+.gs-toc a:hover { color: #F4EEDD; }
+.gs-steps { list-style: none; counter-reset: s; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 1.2rem; }
+.gs-steps li { counter-increment: s; display: block; position: relative; padding-left: 3.4rem; min-height: 2.4rem; }
+.gs-steps li::before { content: counter(s); position: absolute; left: 0; top: -.15rem; width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 1px solid rgb(216 180 101 / .7); display: grid; place-items: center; font: 600 1.1rem/1 var(--display); color: #F0D79C; font-variant-numeric: lining-nums; }
+.gs-steps li:not(:last-child)::after { content: ""; position: absolute; left: 1.15rem; top: 2.4rem; bottom: -1rem; width: 1px; background: rgb(216 180 101 / .35); }
+@media (max-width: 1000px) {
+  .gs-help { grid-template-columns: 1fr; }
+  .gs-read { flex-direction: column; align-items: center; gap: 1.5rem; }
+  .gs-toc { position: static; width: min(100%, 44rem); }
+}
+
 @media (max-width: 700px) {
+  .gs-nav { display: none; }
+  .gs-sec.gs-plans { flex-direction: column; align-items: stretch; }
+  .gs-plan { max-width: none; align-self: stretch; }
+  .gs-panel { padding: 1.3rem 1.35rem; }
+  .gs-doc { padding: 1.6rem 1.4rem 1.8rem; }
+  .gs-asks .gs-panel { padding-block: .3rem 1.2rem; }
   .gs-sec:not(.gs-hero):not(.gs-end) { align-items: flex-end; padding: 5rem 1rem max(1.5rem, env(safe-area-inset-bottom)); }
   .gs-card { max-width: none; width: 100%; padding: 1.3rem 1.35rem 1.4rem; }
   .gs-card p { font-size: 1.02rem; }
   .gs-app { flex-direction: column-reverse; justify-content: flex-start; align-items: center !important; gap: 1.25rem; }
+  .gs-record .gs-phone.gs-phone { align-self: flex-start; height: min(50vh, 26rem); height: min(50svh, 26rem); }
   .gs-phone { margin: 0; height: min(58vh, 30rem); height: min(58svh, 30rem); border-radius: 28px; border-width: 5px; }
 }
-@media (prefers-reduced-motion: reduce) { .gs-bar, .gs-bar .gs-join { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gs-bar, .gs-bar .gs-join, .gs-phone .gs-after { transition: none; } }

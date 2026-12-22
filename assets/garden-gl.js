@@ -84,10 +84,10 @@
     '  vec2 p=vW.xz; vec2 uv=p/vec2(390.,492.); bool inG=all(greaterThan(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.)));',
     '  vec4 m=texture(uMap,clamp(uv,0.,1.)); if(!inG) m=vec4(0.);',
     '  bool gatePath=p.x>172.&&p.x<218.&&p.y>476.;',
-    '  vec3 col=(inG||gatePath)?vec3(.15,.18,.31):vec3(.07,.095,.175);',
+    '  vec3 col=(inG||gatePath)?vec3(.15,.18,.31):mix(vec3(.07,.095,.175),vec3(.075,.12,.17),uFar);',
     '  if(gatePath&&abs(p.x-195.)<3.) m.g=1.;',
     '  col=mix(col,vec3(.21,.25,.41),m.b*(1.-m.r));',
-    '  col=mix(col,vec3(.085,.085,.15),m.r);',
+    '  col=mix(col,vec3(.15,.13,.165),m.r);',
     '  if(m.g>.5){',
     '    float wv=sin(p.y*.35+p.x*.25+uTime*.6)*.7+.5*sin(p.y*.9-uTime*.9+p.x*.6)+.45*sin(p.x*1.1-p.y*.23+uTime*.4);',
     '    col=vec3(.085,.14,.29)+vec3(.02,.035,.06)*smoothstep(.6,1.3,wv);',
@@ -96,7 +96,9 @@
     '  vec3 lit=col*(vec3(.92,.96,1.08)+min(lampLight(vW+vec3(0.,1.,0.)),vec3(1.4))*.85);',
     // From above: each bed drawn in a thin gold line, a pixel wide whatever the distance.
     '  float fw=fwidth(m.r); float line=fw>.002?1.-clamp(abs(m.r-.5)/fw-.5,0.,1.):0.;',
-    '  lit=mix(lit,vec3(.78,.63,.34),line*uFar*.75);',
+    '  lit=mix(lit,vec3(.78,.63,.34),line*uFar*.3);',
+    // From above, moonlight pools over the garden and lifts it from the dark around it.
+    '  vec2 mp=p-vec2(195.,240.); lit*=1.+uFar*(.15+.75*exp(-dot(mp,mp)/60000.));',
     // The chosen passage: a gold line around its bed.
     '  vec2 pq=abs(p-uPick.xy)-uPick.zw; float pd=abs(length(max(pq,0.))+min(max(pq.x,pq.y),0.)); float pw=max(fwidth(pd),.001);',
     '  lit=mix(lit,vec3(1.,.8,.42),(1.-smoothstep(.12,.12+pw,pd))*uPickA);',
@@ -119,6 +121,9 @@
     '  float ap=aId<6236.?clamp((uOpenT-(4.6+aId/6236.*2.8))/.45,0.,1.):clamp((uOpenT-5.)/2.,0.,1.);',
     '  if(ap<=0.||uMeshFade<=0.){ gl_Position=vec4(2.,2.,2.,1.); return; }',
     '  float kind=aB.x, g=max(aB.y,bloom(aA,aId).x)*aB.w*ap, s=.3+.7*g, pr=aA.z*1.35*(kind>2.5?1.:.25+.75*ap);',
+    '  float g0=max(aB.y,bloom(aA,aId).x); if(aId<6236.&&g0<.004){ gl_Position=vec4(2.,2.,2.,1.); return; }',
+    // From above, plants are drawn larger so a planted bed reads as planted.
+    '  pr*=aId<6236.?smoothstep(0.,.1,g0)*(1.+.7*uFar):1.;',
     '  float h=kind>2.5?pr:kind>1.5?pr*3.*s:kind>.5?pr*2.3*s:pr*3.*s;',
     '  float a=aA.w*6.2832, c=cos(a), sn=sin(a);',
     '  vec3 q=aP*vec3(.88+.24*fract(aA.w*7.),.92+.16*fract(aA.w*3.),.88+.24*fract(aA.w*13.));',
@@ -160,7 +165,7 @@
   var DOT_FS = '#version 300 es\nprecision highp float; uniform float uFar; uniform float uReveal; in float vSize; in float vCore; in float vLight; in float vG; out vec4 o;' +
     'void main(){ float d=length(gl_PointCoord-.5)*vSize, r=vCore*.5; float a=clamp(r-d+.5,0.,1.); float halo=vLight*.3*exp(-pow(d/(r*2.4),2.)*2.)*(1.-a);' +
     ' vec3 dim=mix(vec3(.19,.26,.32),vec3(.62,.9,.72),smoothstep(.1,.5,vG)), gold=vec3(1.,.8,.46)*(.75+.5*vLight); vec3 col=mix(dim,gold,vLight);' +
-    ' o=vec4((col*a+vec3(1.,.78,.42)*halo)*uFar*uReveal,1.); }';
+    ' o=vec4((col*a*mix(.45,.3,step(.05,vG))+vec3(1.,.78,.42)*halo*.7)*uFar*uReveal,1.); }';
 
   // Lamps and fireflies: small crisp lights.
   var POINT_VS = '#version 300 es\n' + COMMON + [
@@ -357,7 +362,11 @@
 
   // ---------- The garden's state: growth only ever rises; light may dim and return ----------
   // Every ayah moves towards a target from a set time, so a bed can fill in muṣḥaf order.
-  if (!/[?&]sample/.test(location.search)) growth.fill(0.1);
+  if (!/[?&]sample/.test(location.search)) { // bare soil until an ayah is memorised, as in the app
+    growth.fill(0); light.fill(0);
+    for (var z = 0; z < TOTAL; z++) instB[slotOf[z] * 4 + 1] = instB[slotOf[z] * 4 + 2] = 0;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, instB);
+  }
   var gTo = growth.slice(), lTo = light.slice(), gAt = new Float64Array(TOTAL), lAt = new Float64Array(TOTAL), busyTill = 0, fade = null;
   var pick = { x: 0, z: 0, w: 1, h: 1, a: 0, to: 0, at: 0 };
   function grow(i, days, at) { gTo[i] = Math.max(gTo[i], C.ayahGrowth(days)); gAt[i] = at; busyTill = Math.max(busyTill, at + 2500); }
@@ -398,7 +407,8 @@
   var VP, INVVP, EYE, KEYS = ['tx', 'ty', 'tz', 'dist', 'pitch', 'yaw'];
   // Lens shift: while the story's words cover part of the screen, the garden is framed in the part they leave free.
   var lensX = 0, lensY = 0, lensMix = 1;
-  function freeBox(b) { return [Math.max(b[0], -1 + 2 * lensX + 0.04), Math.max(b[1], -1 + 2 * lensY + 0.04), b[2], b[3]]; }
+  var gap = null; // the free strip beside a phone screenshot, when a section has one
+  function freeBox(b) { return [Math.max(b[0], (gap ? gap[0] : -1 + 2 * lensX) + 0.04), Math.max(b[1], -1 + 2 * lensY + 0.04), gap ? gap[1] - 0.04 : b[2], b[3]]; }
   function mul4(m, v) { var o = [0, 0, 0, 0]; for (var r = 0; r < 4; r++) for (var k = 0; k < 4; k++) o[r] += m[k * 4 + r] * v[k]; return o; }
   function mats(c) {
     var cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
@@ -430,7 +440,7 @@
   function narrow() { return W / H < 0.75; }
   function stopView(l) {
     var b;
-    if (l.k === 'whole') return fitRect(0, 0, 390, 490, narrow() ? 1.0 : 0.7, freeBox([-0.94, -0.92, 0.94, 0.74]), 0);
+    if (l.k === 'whole') return fitRect(0, 0, 390, 490, narrow() ? 0.72 : 0.4, freeBox([-1.02, -1.06, 1.02, 0.66]), 0);
     if (l.k === 'sky') return { tx: 195, ty: 246, tz: -193, dist: 1200, pitch: -0.105, yaw: 0 };
     // The first and last screens: just inside the gate, a little above the plants, looking down the water.
     if (l.k === 'hero') return { tx: narrow() ? 236 : 195, ty: 40, tz: 262, dist: 200, pitch: -0.03, yaw: 0 };
@@ -519,8 +529,8 @@
   function tickOpening(now) {
     if (!open.on) return;
     var t = open.frozen !== null ? open.frozen : (now - open.t0) / 1000;
-    if (reduced.matches) {
-      open.t = 1e4; open.reveal = Math.min(1, Math.max(0, (t - 0.3) / 1.2));
+    if (reduced.matches || still) {
+      open.t = 1e4; open.reveal = Math.min(1, Math.max(0, (t - (still ? 0 : 0.3)) / (still ? 0.7 : 1.2)));
       if (lineEl) lineEl.classList.toggle('on', t > 0.3 && t < 3.2);
       if (t > 3.4) endOpening(false);
       return;
@@ -539,7 +549,7 @@
   }
 
   // ---------- Frame ----------
-  var bloom = 0, bloomTo = 0, lantern = { x: -999, z: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, last = t0, frames = [];
+  var bloom = 0, bloomTo = 0, lantern = { x: -999, z: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, slow = 0, last = t0, frames = [];
   function setCommon(pr, t) {
     var u = pr.u; gl.useProgram(pr.p);
     if (u.uTime) gl.uniform1f(u.uTime, t); if (u.uCam) gl.uniform3fv(u.uCam, EYE); if (u.uFog) gl.uniform3f(u.uFog, 0.085, 0.11, 0.23);
@@ -549,7 +559,7 @@
   }
   function render(now) {
     var t = reduced.matches ? 0 : (now - t0) / 1000;
-    var far = Math.min(1, Math.max(0, (cam.dist - 260) / 220)), meshFade = 1 - Math.min(1, Math.max(0, (cam.dist - 300) / 220));
+    var far = Math.min(1, Math.max(0, (cam.dist - 260) / 220)), meshFade = 1;
     far = far * far * (3 - 2 * far); uFarNow = far;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
@@ -598,7 +608,10 @@
     lantern.s += ((lantern.on ? 1 : 0) - lantern.s) * (1 - Math.exp(-dt * 5));
     matrices(); render(now);
     if (debug) { frames.push(dt); if (frames.length > 60) frames.shift(); }
-    raf = requestAnimationFrame(frame);
+    // A reading page settles to about ten frames a second, to spare the battery.
+    var moving = open.on || now < busyTill || Math.abs(bloomTo - bloom) > 0.01 || lantern.s > 0.02 || Math.abs(goal.dist - cam.dist) + Math.abs(goal.tx - cam.tx) + Math.abs(goal.tz - cam.tz) > 0.3;
+    if (quiet && !moving) { raf = -1; slow = setTimeout(function () { last = performance.now(); raf = requestAnimationFrame(frame); }, 100); }
+    else raf = requestAnimationFrame(frame);
   }
 
   // ---------- Gestures ----------
@@ -683,26 +696,40 @@
   // ---------- The story: scrolling moves the camera ----------
   // Each section names a stop. Between two sections the camera blends from one stop to the next as the page
   // scrolls, so scrolling back plays it back. With Reduce Motion it moves straight to the nearer section's stop.
+  // data-bloom on a section previews that much of a grown garden there; it never touches the visitor's own growth.
+  // data-still on the story skips the opening's flight of seeds; data-quiet draws fewer frames once the view has settled.
+  var blooms = [], still = !!(storyEl && storyEl.hasAttribute('data-still')), quiet = !!(storyEl && storyEl.hasAttribute('data-quiet')), look = null;
   var secs = storyEl ? [].slice.call(storyEl.querySelectorAll('[data-stop]')) : [], anchors = [], views = [], hasCard = [];
   function parseStop(s) { var a = s.split(':'), k = a[0]; return k === 'bed' || k === 'ground' ? { k: k, n: +a[1] } : k === 'quarter' ? { k: k, q: +a[1] } : { k: k }; }
   function layoutStory() {
     if (!secs.length || mode !== 'story') return;
-    var cards = [].slice.call(storyEl.querySelectorAll('.gs-card')), wide = window.innerWidth > 700;
+    var cards = [].slice.call(storyEl.querySelectorAll('.gs-card, [data-lens]')), wide = window.innerWidth > 700;
     lensX = 0; lensY = 0;
     if (cards.length && wide) lensX = Math.max.apply(null, cards.map(function (c) { return c.getBoundingClientRect().right; })) / W * 0.5 + 0.02;
     else if (cards.length) lensY = (Math.max.apply(null, cards.map(function (c) { return c.offsetHeight; })) + 36) / H * 0.5;
     anchors = secs.map(function (el) { return el.offsetTop + el.offsetHeight / 2 - window.innerHeight / 2; }); anchors[0] = 0;
-    lensMix = 1; views = secs.map(function (el) { return stopView(parseStop(el.getAttribute('data-stop'))); });
-    hasCard = secs.map(function (el) { return el.querySelector('.gs-card') ? 1 : 0; });
+    lensMix = 1; views = secs.map(function (el) {
+      var fig = el.classList.contains('gs-record') && el.querySelector('.gs-phone'), stop = parseStop(el.getAttribute('data-stop'));
+      if (!fig) return stopView(stop);
+      // Frame the bed in the strip the phone leaves free, then slide the camera so it lands there.
+      var r = fig.getBoundingClientRect(), keep = lensX, v;
+      gap = wide ? [el.querySelector('.gs-card').getBoundingClientRect().right / W * 2 - 1, r.left / W * 2 - 1] : [r.right / W * 2 - 1, 1];
+      lensX = (gap[0] + gap[1]) / 2; v = stopView(stop); v.tx += (keep - lensX) * v.dist * Math.tan(0.31) * W / H;
+      lensX = keep; gap = null; return v;
+    });
+    lensY = Math.min(lensY, 0.3); blooms = secs.map(function (el) { return +(el.getAttribute('data-bloom') || 0); });
+    hasCard = secs.map(function (el) { return el.querySelector('.gs-card, [data-lens]') ? 1 : 0; });
   }
   function storyGoal() {
     if (!anchors.length) return;
+    if (anchors.length === 1) { anchors.push(1e9); views.push(views[0]); hasCard.push(hasCard[0]); blooms.push(blooms[0]); } // a page of one section
     var y = window.scrollY, i = 0; while (i < anchors.length - 2 && y > anchors[i + 1]) i++;
     var a = anchors[i], b = anchors[i + 1], t = b > a ? Math.min(1, Math.max(0, (y - a) / (b - a))) : 0;
     nearSec = t < 0.5 ? i : i + 1;
     t = reduced.matches ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t);
-    // The first screen grows the beds by the gate; the last grows the whole garden. In between it is the visitor's own.
-    bloomTo = i === anchors.length - 2 ? t : i === 0 && t < 0.8 && !(open.on && open.t < 6.6) ? 0.5 : 0;
+    // Where the next section has less, hold until the camera is well away, so nothing is seen to shrink.
+    var ba = blooms[i], bb = blooms[i + 1]; bloomTo = open.on && open.t < 6.6 ? 0 : bb < ba ? (t < 0.8 ? ba : bb) : ba + (bb - ba) * t;
+    if (look) { KEYS.forEach(function (k) { goal[k] = look[k]; }); lensMix = 1; return; }
     var A = views[i], B = views[i + 1]; lensMix = hasCard[i] + (hasCard[i + 1] - hasCard[i]) * t;
     KEYS.forEach(function (k) { goal[k] = k === 'dist' ? Math.exp(Math.log(A.dist) + (Math.log(B.dist) - Math.log(A.dist)) * t) : A[k] + (B[k] - A[k]) * t; });
   }
@@ -710,24 +737,23 @@
   // Each plays by itself when its section is the nearest one; one button carries it on. They use the app's rules:
   // memorised before joining = 7 growth days and no light; growth counts distinct revision days; full light for
   // 3 days, gone by 30; a revision cycle splits what is known into equal portions.
-  var nearSec = 0, shownSec = -1, demo = '', known = false, more = false, mulkDays = 0, J30 = C.juzRange(30), MULK = [C.START[66], C.START[67] - 1];
+  var nearSec = 0, shownSec = -1, demo = '', known = false, more = false, mulkDays = 0, KNOWN = [C.juzRange(29)[0], C.juzRange(30)[1]], saved = false, MULK = [C.START[66], C.START[67] - 1];
   function wave(a, b, at, ms, fn) { var n = b - a + 1; for (var i = a; i <= b; i++) fn(i, reduced.matches ? at : at + (i - a) / n * ms); }
-  function knowJuz30(at) { if (known) return; known = true; wave(J30[0], J30[1], at, 1600, function (i, t) { grow(i, 7, t); }); }
+  function knowSome(at) { if (known) return; known = true; wave(KNOWN[0], KNOWN[1], at, 1600, function (i, t) { grow(i, 7, t); }); }
   function knowMore(at) { if (more) return; more = true; wave(0, C.juzRange(5)[1], at, 2200, function (i, t) { grow(i, 7, t); }); }
-  function reviseMulk(at) { mulkDays++; fade = null; wave(MULK[0], MULK[1], at, 700, function (i, t) { grow(i, mulkDays, t); lightTo(i, 1, t); }); }
+  function reviseMulk(at) { mulkDays++; fade = null; wave(MULK[0], MULK[1], at, 700, function (i, t) { grow(i, 7 + mulkDays, t); lightTo(i, 1, t); }); }
   function fadeMulk(at) { fade = { a: MULK[0], b: MULK[1], at: at, ms: 3200 }; busyTill = Math.max(busyTill, at + 100); }
   function playWeek(at) {
-    var n = J30[1] - J30[0] + 1;
-    for (var i = J30[0]; i <= J30[1]; i++) lightTo(i, 0, at);
-    for (var d = 0; d < 7; d++) wave(J30[0] + Math.round(n * d / 7), J30[0] + Math.round(n * (d + 1) / 7) - 1, at + 900 + d * 480, 420, function (i, t) { lightTo(i, 1, t); grow(i, 8, t); });
+    var n = KNOWN[1] - KNOWN[0] + 1;
+    for (var i = KNOWN[0]; i <= KNOWN[1]; i++) lightTo(i, 0, at);
+    for (var d = 0; d < 7; d++) wave(KNOWN[0] + Math.round(n * d / 7), KNOWN[0] + Math.round(n * (d + 1) / 7) - 1, at + 900 + d * 480, 420, function (i, t) { lightTo(i, 1, t); grow(i, 8, t); });
   }
   function tickDemo(now) {
     if (mode !== 'story' || nearSec === shownSec || (open.on && open.t < 7.4)) return;
     shownSec = nearSec; demo = secs[nearSec].getAttribute('data-demo') || ''; fade = null; pick.to = 0;
-    if (demo) knowJuz30(now);
+    if (demo) knowSome(now);
     if (demo === 'record') {
-      var b = BEDS[67]; pick.x = b.x + b.w / 2; pick.z = b.y + b.h / 2; pick.w = b.w / 2 + 0.6; pick.h = b.h / 2 + 0.6; pick.to = 1; pick.at = now + 400;
-      if (!mulkDays) reviseMulk(now + 1300);
+      var b = BEDS[36]; pick.x = b.x + b.w / 2; pick.z = b.y + b.h / 2; pick.w = b.w / 2 + 0.6; pick.h = b.h / 2 + 0.6; pick.to = 1; pick.at = now + 400;
     }
     if (demo === 'light') { if (!mulkDays) reviseMulk(now); else wave(MULK[0], MULK[1], now, 1, function (i, t) { lightTo(i, 1, t); }); fadeMulk(now + 1400); }
     if (demo === 'plan') playWeek(now);
@@ -736,24 +762,26 @@
     btn.hidden = false;
     btn.addEventListener('click', function () {
       var now = performance.now(), act = btn.getAttribute('data-act'), say = '';
-      if (act === 'more') { if (more) return; knowJuz30(now); knowMore(now); btn.textContent = say = 'Juz 1–5 added'; btn.setAttribute('aria-disabled', 'true'); }
+      if (act === 'more') { if (more) return; knowSome(now); knowMore(now); btn.textContent = say = 'Juz 1–5 added'; btn.setAttribute('aria-disabled', 'true'); }
+      else if (act === 'save') {
+        if (saved) return; saved = true; btn.closest('.gs-sec').classList.add('is-saved');
+        wave(C.START[35], C.START[35] + 11, now + 500, 1400, function (i, t) { grow(i, 0, t); });
+        var y = BEDS[36]; lantern.on = true; lantern.x = y.x + y.w / 2; lantern.z = y.y + 5;
+        btn.textContent = 'Saved'; say = 'Saved. Yaseen 1–12, 12 ayahs, planted.'; btn.setAttribute('aria-disabled', 'true');
+      }
       else { reviseMulk(now); if (act === 'revise') fadeMulk(now + 3200); say = 'Al-Mulk, revised on ' + C.plural(mulkDays, 'day') + '.'; }
       if (live) live.textContent = say;
     });
   });
 
-  // The bar gains its Join the beta once the first screen's button has scrolled away.
-  // It hides again whenever another Join the beta is on screen, so there is never more than one.
-  var bar = document.querySelector('[data-bar]'), joins = storyEl ? [].slice.call(storyEl.querySelectorAll('[data-beta]')) : [];
-  if (bar && joins.length && 'IntersectionObserver' in window) {
-    var barJoin = bar.querySelector('.gs-join'), seen = new Set();
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
-      var show = seen.size === 0; bar.classList.toggle('has-join', show); barJoin.tabIndex = show ? 0 : -1;
+  // Opening a question walks the garden to another bed; opening any detail changes the page's height.
+  [].forEach.call(document.querySelectorAll('.gs-story details'), function (d) {
+    d.addEventListener('toggle', function () {
+      layoutStory();
+      if (d.open && d.dataset.look) look = stopView(parseStop(d.dataset.look));
+      else if (d.dataset.look && !document.querySelector('details[data-look][open]')) look = null;
     });
-    joins.forEach(function (j) { io.observe(j); });
-  }
-  if (bar) window.addEventListener('scroll', function () { bar.classList.toggle('is-solid', window.scrollY > 40); }, { passive: true });
+  });
   // The cursor is a lantern even while reading.
   window.addEventListener('mousemove', function (e) { if (mode !== 'story') return; var g = groundAt(e.clientX, e.clientY); lantern.on = !!g; if (g) { lantern.x = g[0]; lantern.z = g[1]; } }, { passive: true });
   document.addEventListener('mouseleave', function () { if (mode === 'story') lantern.on = false; });
@@ -783,11 +811,11 @@
   // If the browser takes the 3D view away, the words carry on over a plain night.
   var lost = false;
   cv.addEventListener('webglcontextlost', function (e) {
-    e.preventDefault(); lost = true; cancelAnimationFrame(raf); raf = 0; endOpening(false);
+    e.preventDefault(); lost = true; cancelAnimationFrame(raf); clearTimeout(slow); raf = 0; endOpening(false);
     if (mode === 'wander') leaveWander();
     document.documentElement.classList.add('no-webgl');
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf && !lost) { last = performance.now(); raf = requestAnimationFrame(frame); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); clearTimeout(slow); raf = 0; } else if (!raf && !lost) { last = performance.now(); raf = requestAnimationFrame(frame); } });
   resize();
   if (mode === 'story') { layoutStory(); storyGoal(); KEYS.forEach(function (k) { cam[k] = goal[k]; }); if (!reduced.matches) cam.dist *= 1.12; }
   else { go({ k: 'whole' }, true); if (!reduced.matches) { cam.dist *= 1.18; cam.ty = 30; glide = 0.32; } }

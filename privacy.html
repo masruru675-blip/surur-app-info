@@ -2,12 +2,11 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Surūr privacy policy</title>
 <meta name="description" content="How Surūr handles account information, practice records, sharing, purchases and deletion.">
 <link rel="canonical" href="https://masruru675-blip.github.io/surur-app-info/privacy.html">
-<meta name="theme-color" content="#EEF0F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0F1A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B0F20">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="Surūr privacy policy">
@@ -22,46 +21,56 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20">
-<script src="assets/site.js?v=18" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=42">
+<link rel="stylesheet" href="assets/story.css?v=42">
+<script src="assets/site.js?v=42" defer></script>
+<script src="assets/garden-core.js?v=42" defer></script>
+<script src="assets/garden-gl.js?v=42" defer></script>
 </head>
-<body>
+<body class="gl-page gl-sub">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html" translate="no"><svg viewBox="263 343 497 337" aria-hidden="true" focusable="false"><path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg><span>Surūr</span></a>
-    <nav aria-label="Main"><ul class="nav"><li><a href="index.html" class="hide-sm">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html" class="hide-sm">Questions</a></li><li><a href="support.html" class="hide-sm">Support</a></li></ul></nav>
-  </div>
+<canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+
+<header class="gs-bar" data-bar>
+  <a class="gs-mark" href="index.html">Surūr</a>
+  <span class="gs-top"><nav class="gs-nav" aria-label="Main"><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a></nav><a class="gs-join" href="https://apps.apple.com/app/id6842627742" tabindex="-1">Download</a></span>
 </header>
-<main id="main">
-<div class="doc"><div class="wrap">
-<h1>Surūr privacy policy</h1>
-<p>Last updated: 22 December 2026 · Operator: Masrur · Contact: support.surur@gmail.com</p>
+
+<main id="main" class="gs-story" data-story data-still data-quiet>
+<section class="gs-sec gs-hero gs-short" id="top" data-stop="hero" data-bloom=".4">
+    <div class="gs-in">
+      <h1>Privacy policy</h1>
+      <p>Last updated: 22 December 2026 · Operator: Masrur · Contact: support.surur@gmail.com</p>
+    </div>
+  </section>
+
+  <section class="gs-sec gs-read" data-stop="gate" data-bloom=".5" aria-label="Policy">
+    <nav class="gs-toc" aria-label="Contents"><ul><li><a href="#information-you-provide-and-create">Information you provide and create</a></li><li><a href="#how-the-information-is-used">How the information is used</a></li><li><a href="#optional-premium-subscription">Optional Premium subscription</a></li><li><a href="#what-other-people-can-see">What other people can see</a></li><li><a href="#information-on-your-device">Information on your device</a></li><li><a href="#reminders-and-other-services">Reminders and other services</a></li><li><a href="#retention-export-and-deletion">Retention, export and deletion</a></li><li><a href="#contact-and-changes">Contact and changes</a></li></ul></nav>
+    <div class="gs-panel gs-doc">
 <p>Surūr helps people record Qur’an memorisation, revision and recitation, set goals and, if they choose, connect with Qur’an buddies, teachers or classes. This policy explains the information used to provide those features.</p>
-<h2>Information you provide and create</h2>
+<h2 id="information-you-provide-and-create">Information you provide and create</h2>
 <p>When you make an account, Surūr uses your email address and sign-in credentials through its authentication provider. If you sign in with Apple or Google, we receive your email address (or Apple’s private relay address) and, if provided, your name. You choose a name and username, and may pick an emblem; there are no photos. If you change your username, the old one is held for you for 14 days. Surūr stores your setup choices, settings, muṣḥaf layout, practice and recitation history (including ayahs, dates, durations, and any strengths or notes from earlier versions), goals, notifications and account deletion requests. If you use buddies or classes, it also stores invitations, blocks, sharing choices, approvals, sessions recorded for each other, class roles, notes, groups and attendance. Assessments and assignments made in earlier versions are kept. When you contact support, we receive the information you send.</p>
-<h2>How the information is used</h2>
+<h2 id="how-the-information-is-used">How the information is used</h2>
 <p>We use this information to sign you in, keep your practice record, calculate progress and revision suggestions, sync records, provide optional buddy and class features, answer support requests, and handle privacy and deletion requests. Surūr uses Supabase for account authentication and hosted app data. Necessary service and security logs may be processed by the hosting provider.</p>
-<h2>Optional Premium subscription</h2>
-<p>If you choose to subscribe to Premium when it becomes available, Apple handles the payment. RevenueCat keeps track of who has Premium. When you are signed in on iPhone, the app checks this with RevenueCat using a pseudonymous identifier derived from your Surūr account ID, whether or not you subscribe. If you subscribe, RevenueCat also receives the product and transaction information needed to provide access. RevenueCat may also work out your country from your internet address. It does not receive your precise location. Your practice records are not sent to RevenueCat. Surūr and RevenueCat do not receive your payment card details from the app. Premium is optional; recording, core progress, sharing, classes and data export remain free.</p>
-<h2>What other people can see</h2>
+<h2 id="optional-premium-subscription">Optional Premium subscription</h2>
+<p>If you subscribe to Premium, Apple handles the payment. RevenueCat keeps track of who has Premium. When you are signed in on iPhone, the app checks this with RevenueCat using a pseudonymous identifier derived from your Surūr account ID, whether or not you subscribe. If you subscribe, RevenueCat also receives the product and transaction information needed to provide access. RevenueCat may also work out your country from your internet address. It does not receive your precise location. Your practice records are not sent to RevenueCat. Surūr and RevenueCat do not receive your payment card details from the app. Premium is optional; recording, core progress, sharing, classes and data export remain free.</p>
+<h2 id="what-other-people-can-see">What other people can see</h2>
 <p>Your notes, settings and goal details are not shown to buddies or teachers. You choose what each buddy sees: nothing, your totals, or your sessions (date, kind of work and passage). If you choose a buddy to check your work, or agree to your class reviewing it, they can see the date, kind of work and passage of each new record. Class staff can also see student summaries and class records such as attendance. Students see their own class records, never another student’s. Someone needs your exact username to invite you, and sees no progress before you accept.</p>
-<h2>Information on your device</h2>
+<h2 id="information-on-your-device">Information on your device</h2>
 <p>Surūr keeps account-specific copies of recently used information and work awaiting sync so some features continue offline. On supported native devices, private snapshots and pending observations are encrypted using a key held by the device keystore. Signing out removes that account’s local copies. If work is still waiting to upload, the app asks you to upload or resolve it first, or you can keep it on the device until you sign in to that account again. Public Qur’an reference information, such as surah names, may remain on the device. A data export you save or share is under your control; remove copies from other apps or locations yourself.</p>
-<h2>Reminders and other services</h2>
+<h2 id="reminders-and-other-services">Reminders and other services</h2>
 <p>Reminders are off until you turn them on. They are scheduled on your device, and their timing can follow the times you usually record. This version does not use push notifications sent from a server. In-app notifications, such as invitations and approvals, are stored with your account. Surūr does not use advertising or third-party behavioural analytics SDKs. Premium access is checked with RevenueCat, as described above.</p>
-<h2>Retention, export and deletion</h2>
+<h2 id="retention-export-and-deletion">Retention, export and deletion</h2>
 <p>Account and practice records are kept while your account is active and as needed to operate Surūr. You can export a spreadsheet or a detailed JSON copy in <strong>You → Export your data</strong>, and delete your practice history, goals or connections separately in <strong>You → Reset data</strong>. To request account deletion, use <strong>You → Delete account</strong> and follow the steps on the <a href="delete-account.html">deletion help page</a>. A request is recorded but is not an immediate deletion, and you can cancel it until it is completed. The operator processes deletion of your account and associated personal data, while handling shared class records and any information that must be retained under applicable law. If you need an update or wish to ask about access, correction or deletion, contact us.</p>
-<h2>Contact and changes</h2>
+<h2 id="contact-and-changes">Contact and changes</h2>
 <p>For privacy questions, email support.surur@gmail.com. If the app or its data practices change, this policy will be updated with a new date.</p>
-<p>Surūr · <a href="support.html">Support</a> · <a href="index.html">Home</a></p>
-</div></div>
+
+    </div>
+  </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <nav aria-label="Footer"><ul><li><a href="index.html">Home</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">Questions</a></li><li><a href="support.html">Support</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="delete-account.html">Delete account</a></li></ul></nav>
-    <p>Surūr is a private Qur’an hifdh journal for iPhone. It is in beta and not yet on the App Store.</p>
-  </div>
-</footer>
+
+<nav class="gs-foot" aria-label="More about Surūr"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="support.html">Support</a><a href="privacy.html" aria-current="page">Privacy</a><a href="delete-account.html">Delete account</a></nav>
+
+<p class="sr-only" id="gllive" aria-live="polite"></p>
 </body>
 </html>

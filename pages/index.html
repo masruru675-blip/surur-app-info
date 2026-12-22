@@ -1,22 +1,13 @@
-{"title": "Surūr: a private hifdh tracker for iPhone", "description": "Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation, in beta on iPhone.", "bare": true, "body_class": "gl-page", "styles": ["story.css?v=11"], "scripts": ["garden-core.js?v=1", "garden-gl.js?v=36"],
- "schema": [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationApplication", "operatingSystem": "iOS", "description": "A private journal for Qur’an memorisation (hifdh), revision and recitation, with revision guidance and optional sharing with a Qur’an buddy or a class.", "url": "https://masruru675-blip.github.io/surur-app-info/"}]}
+{"title": "Surūr: a private hifdh tracker for iPhone", "description": "Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation on iPhone.", "schema": [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationApplication", "operatingSystem": "iOS", "description": "A private journal for Qur’an memorisation (hifdh), revision and recitation, with revision guidance and optional sharing with a Qur’an buddy or a class.", "url": "https://masruru675-blip.github.io/surur-app-info/", "installUrl": "{{STORE_URL}}", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}
 ---
-<canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
-
-<header class="gs-bar" data-bar>
-  <a class="gs-mark" href="#top">Surūr</a>
-  {{BETA_BAR}}
-</header>
-
-<main id="main" class="gs-story" data-story>
-  <section class="gs-sec gs-hero" id="top" data-stop="hero">
+  <section class="gs-sec gs-hero" id="top" data-stop="hero" data-bloom=".5">
     <div class="gs-in">
       <h1>Record your hifdh.<br>Know what to revise next.</h1>
       <p>Surūr is a private tracker for memorisation, revision and recitation.</p>
-      {{BETA_HERO}}
-      <p class="gs-note">{{BETA_NOTE}}</p>
+      {{STORE_JOIN}}
+      <p class="gs-note">Free on iPhone. Premium is optional.</p>
     </div>
-    {{BETA_CUE}}
+    <a class="gs-cue" href="#start">See it grow</a>
   </section>
 
   <section class="gs-sec" id="start" data-stop="whole" data-demo="know">
@@ -28,18 +19,22 @@
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="bed:67" data-demo="record">
+  <section class="gs-sec gs-app gs-record" data-stop="bed:36" data-demo="record">
     <div class="gs-card">
       <h2>Record in two steps</h2>
-      <p>Choose the passage, then save. Growth counts the days you revise, not how many times you save.</p>
-      <button type="button" class="gs-act" data-act="record" hidden>Record the next day</button>
+      <p>Choose the passage, then save. It joins your revision plan.</p>
+      <button type="button" class="gs-act" data-act="save" hidden>Save Yaseen 1–12</button>
     </div>
+    <figure class="gs-phone">
+      <img src="assets/img/app-record-2.jpg" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? From 36:1 to 36:12 in Yaseen, 12 ayahs.">
+      <img class="gs-after" src="assets/img/app-saved.jpg" width="603" height="1311" loading="lazy" alt="Saved. Memorisation recorded, Yaseen 1–12, 12 ayahs, added to your revision plan.">
+    </figure>
   </section>
 
   <section class="gs-sec" data-stop="ground:67" data-demo="light">
     <div class="gs-card">
       <h2>Revision keeps it lit</h2>
-      <p>Light shows how recently you revised, and fades over weeks. Growth never goes back. No streaks, points or rankings.</p>
+      <p>Each day you revise, it grows. Light shows how recently, and fades over weeks. Growth never goes back. No streaks, points or rankings.</p>
       <button type="button" class="gs-act" data-act="revise" hidden>Revise Al‑Mulk</button>
     </div>
   </section>
@@ -55,37 +50,21 @@
   <section class="gs-sec" data-stop="quarter:3" data-demo="plan">
     <div class="gs-card">
       <h2>A revision plan you can follow</h2>
-      <p>Premium splits what you know into equal daily portions. Here, Juz 30 over seven days.</p>
+      <p>Premium splits what you know into equal daily portions. Here, Juz 29 and 30 over seven days.</p>
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="gate">
+  <section class="gs-sec" data-stop="gate" data-bloom=".45">
     <div class="gs-card">
       <h2>With a buddy or a class</h2>
       <p>Share totals or sessions with a buddy, or join your teacher’s class. They see only what you allow. Notes stay private.</p>
     </div>
   </section>
 
-  <section class="gs-sec gs-end" data-stop="hero">
+  <section class="gs-sec gs-end" data-stop="hero" data-bloom="1">
     <div class="gs-in">
       <h2>Keep it growing</h2>
       <p class="gs-full">A full garden, with every surah revised over months.</p>
-      {{BETA_END}}
-      <p class="gs-note">{{BETA_NOTE}}</p>
+      {{STORE_JOIN}}
     </div>
   </section>
-</main>
-
-<nav class="gs-foot" aria-label="More about Surūr">
-  <a href="how-it-works.html">How it works</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="faq.html">Questions</a>
-  <a href="support.html">Support</a>
-  <a href="privacy.html">Privacy</a>
-  <button type="button" class="gs-wander" data-wander>Wander the garden</button>
-</nav>
-
-<button type="button" class="gl-back" id="glpage" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to the page</button>
-<button type="button" class="gl-back" id="glback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Whole garden</button>
-<p class="sr-only" id="gllive" aria-live="polite"></p>
-<p class="gl-note">This browser can’t show the 3D garden.</p>
