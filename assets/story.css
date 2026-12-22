@@ -194,8 +194,11 @@
 .is-staged .gs-story .gs-sec { display: block; min-height: 0; height: 85vh; height: 85svh; padding: 0; }
 .is-staged .gs-story .gs-end { height: 100vh; height: 100svh; }
 .is-staged .gs-scene { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100svh; box-sizing: border-box; display: flex; align-items: flex-start;
-  padding: max(5rem, calc(50vh - 11rem)) max(1.25rem, 6vw) 1rem; pointer-events: none; opacity: 0; transition: opacity .22s ease; }
-.is-staged .gs-scene.is-on { opacity: 1; transition: opacity .4s ease .12s; }
+  padding: max(5rem, calc(50vh - 11rem)) max(1.25rem, 6vw) 1rem; pointer-events: none; opacity: 0; }
+.is-staged .gs-scene.is-on { opacity: 1; }
+/* Fades only once the page has settled, so the cards don't all fade out on top of each other as it loads. */
+.is-staged.is-live .gs-scene { transition: opacity .22s ease; }
+.is-staged.is-live .gs-scene.is-on { transition: opacity .4s ease .12s; }
 .is-staged .gs-scene.is-on > * { pointer-events: auto; }
 .is-staged .gs-hero .gs-scene { justify-content: center; padding-top: max(12vh, 5.5rem); }
 .is-staged .gs-end .gs-scene { justify-content: center; padding-top: max(16vh, 6.5rem); }
@@ -208,6 +211,6 @@
   .is-staged .gs-scene .gs-phone, .is-staged .gs-record .gs-scene .gs-phone.gs-phone { top: 4.75rem; right: auto; left: 50%; transform: translateX(-50%); height: var(--ph, 26rem); }
   .is-staged .gs-record .gs-scene .gs-phone.gs-phone { left: 1rem; transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .is-staged .gs-scene, .is-staged .gs-scene.is-on { transition: none; }
+@media (prefers-reduced-motion: reduce) { .is-staged.is-live .gs-scene, .is-staged.is-live .gs-scene.is-on { transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gs-bar, .gs-bar .gs-join, .gs-phone .gs-after { transition: none; } }

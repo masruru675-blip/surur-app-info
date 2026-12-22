@@ -139,3 +139,7 @@ Each phase ends with a look in the built-in browser at desktop and phone sizes, 
 - The home page (`data-stage`) keeps every card in one fixed place and changes it as the page scrolls; the camera rests on each scene. If a card doesn't fit the screen, or 3D is lost, it falls back to ordinary scrolling.
 - `lightWanted(i, now)` says how lit an ayah should be at a given time, and the light follows it. Don't schedule light changes per ayah: a later one overwrote an earlier one, so replaying the cycle showed nothing.
 - A demonstration starts once the camera has arrived.
+
+## Opening without seeds, 22 December 2026
+
+The owner found the flying seeds off-putting, so they are gone (this replaces the seeds described above). The garden comes up out of the dark, the lamps light from the gate to the far wall and the plants rise behind them, in about four seconds. Reduce Motion and the other pages only fade in.

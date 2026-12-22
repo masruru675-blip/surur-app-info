@@ -44,8 +44,10 @@
     'float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
     // The ending: the whole garden fills in from the gate to the far wall as the page scrolls. x is growth, y is light.
     'vec2 bloom(vec4 a, float id){ if(id>=6236.) return vec2(0.); float k=smoothstep(0.,1.,clamp(uBloom*1.6-(1.-a.y/490.)*.6,0.,1.)); return k*vec2(.62+.38*hash(a.xy*.37),step(.45,hash(floor(a.xy/30.)+2.))); }',
+    // The opening runs from the gate to the far wall: how far along it is at a depth z, starting at t0 and lasting len.
+    'float dawn(float z, float t0, float len){ return smoothstep(0.,1.,clamp((uOpenT-t0-clamp((490.-z)/490.,0.,1.)*1.7)/len,0.,1.)); }',
     // Warm light from the lamps and the visitor's lantern at a point.
-    'vec3 lampLight(vec3 p){ vec3 s=vec3(0.); for(int i=0;i<10;i++){ vec3 d=uLamps[i]-p; float q=dot(d,d); s+=vec3(1.,.72,.42)*(240./(q+140.)); }',
+    'vec3 lampLight(vec3 p){ vec3 s=vec3(0.); for(int i=0;i<10;i++){ vec3 d=uLamps[i]-p; float q=dot(d,d); s+=vec3(1.,.72,.42)*(240./(q+140.))*dawn(uLamps[i].z,.5,.7); }',
     '  vec2 dl=p.xz-uLantern.xy; s+=vec3(1.,.8,.5)*uLantern.z*(1000./(dot(dl,dl)+380.)); return s; }',
     // Moonlit facets: a cool ambient that is brighter on top, the moon, and the lamps.
     'vec3 shade(vec3 n, vec3 p){ return vec3(.6,.66,.9)*(.5+.3*n.y)+vec3(.42,.45,.58)*max(dot(n,uMoonDir),0.)+min(lampLight(p+n*1.5),vec3(1.9))*.6; }',
@@ -118,7 +120,7 @@
     'layout(location=0) in vec3 aP; layout(location=1) in vec2 aF; layout(location=2) in vec4 aA; layout(location=3) in vec4 aB; layout(location=4) in float aId;',
     'uniform mat4 uVP; uniform float uMeshFade; out vec3 vW; flat out float vPart; flat out float vFace; flat out float vSeed; flat out float vLight; flat out float vG; flat out float vKind;',
     'void main(){',
-    '  float ap=aId<6236.?clamp((uOpenT-(4.6+aId/6236.*2.8))/.45,0.,1.):clamp((uOpenT-5.)/2.,0.,1.);',
+    '  float ap=aId<6236.?dawn(aA.y,1.1,1.1):1.;',
     '  if(ap<=0.||uMeshFade<=0.){ gl_Position=vec4(2.,2.,2.,1.); return; }',
     '  float kind=aB.x, g=max(aB.y,bloom(aA,aId).x)*aB.w*ap, s=.3+.7*g, pr=aA.z*1.35*(kind>2.5?1.:.25+.75*ap);',
     '  float g0=max(aB.y,bloom(aA,aId).x); if(aId<6236.&&g0<.004){ gl_Position=vec4(2.,2.,2.,1.); return; }',
@@ -156,7 +158,7 @@
     'layout(location=2) in vec4 aA; layout(location=3) in vec4 aB; layout(location=4) in float aId;',
     'uniform mat4 uVP; uniform float uPx; uniform float uDpr; out float vSize; out float vCore; out float vLight; out float vG;',
     'void main(){',
-    '  float ap=clamp((uOpenT-(4.6+aId/6236.*2.8))/.3,0.,1.);',
+    '  float ap=dawn(aA.y,1.1,1.1);',
     '  if(ap<=0.||uFar<=0.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; return; }',
     '  vec2 bm=bloom(aA,aId); vG=max(aB.y,bm.x)*aB.w; vLight=max(aB.z,bm.y)*aB.w;',
     '  vec4 c=uVP*vec4(aA.x,.4,aA.y,1.); gl_Position=c;',
@@ -175,26 +177,12 @@
     '  if(k>.5){ float ph=hash(p.xz)*6.283, t=uTime;',
     '    p+=vec3(sin(t*.31+ph)*9.+sin(t*.73+ph*2.)*3.,2.5+sin(t*.5+ph)*2.,cos(t*.27+ph)*9.);',
     '    vB=pow(max(0.,sin(t*(.6+hash(p.zx))+ph*3.)),6.)*(1.-uFar); }',
-    '  else vB=1.;',
+    '  else vB=dawn(p.z,.5,.5);',
     '  vec4 c=uVP*vec4(p,1.); gl_Position=c; gl_PointSize=k>.5?clamp(2.*uPx/c.w,1.5,5.):clamp(9.*uPx/c.w,3.,48.);',
     '}'].join('\n');
   var POINT_FS = '#version 300 es\nprecision highp float; uniform float uReveal; in float vB; in float vK; out vec4 o;' +
     'void main(){ float d=length(gl_PointCoord-.5)*2.; float core=1.-smoothstep(.34,.42,d); float halo=vK>.5?0.:.22*exp(-d*d*5.)*(1.-core);' +
     ' o=vec4((vec3(1.,.88,.66)*core+vec3(1.,.75,.4)*halo)*vB*uReveal,1.); }';
-
-  // The opening: one light, then a seed for every ayah, each flying to its place in muṣḥaf order.
-  var SEED_VS = '#version 300 es\n' + COMMON + [
-    'layout(location=1) in vec4 aA; uniform mat4 uVP; uniform float uPx; uniform int uMode; uniform vec3 uL; out float vB;',
-    'void main(){',
-    '  if(uMode==1){ vec4 c=uVP*vec4(uL,1.); gl_Position=c; float f=smoothstep(1.,2.2,uOpenT)*(1.-smoothstep(4.,6.4,uOpenT));',
-    '    gl_PointSize=(26.+2.*sin(uOpenT*3.))*uPx/c.w*(.5+.5*f); vB=f*1.4; return; }',
-    '  float id=float(gl_InstanceID); float k=(uOpenT-(3.6+id/6236.*2.8+hash(vec2(id,1.7))*.15));',
-    '  if(k<0.||k>1.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; vB=0.; return; }',
-    '  float ee=k*k*(3.-2.*k); vec3 end=vec3(aA.x,.4,aA.y);',
-    '  vec3 p=mix(uL,end,ee)+vec3(0.,sin(3.1416*k)*(8.+hash(vec2(id,4.1))*20.),0.);',
-    '  vec4 c=uVP*vec4(p,1.); gl_Position=c; gl_PointSize=max(4.,7.*uPx/c.w); vB=1.;',
-    '}'].join('\n');
-  var SEED_FS = '#version 300 es\nprecision highp float; in float vB; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; float core=1.-smoothstep(.3,.42,d); float halo=.25*exp(-d*d*5.)*(1.-core); o=vec4((vec3(1.,.86,.58)*core+vec3(1.,.75,.4)*halo)*vB,1.); }';
 
   function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src.split('\n').map(function (l, i) { return (i + 1) + ': ' + l; }).join('\n')); return s; }
   function program(vs, fs) {
@@ -206,7 +194,7 @@
   }
   var P = {
     sky: program(SKY_VS, SKY_FS), ground: program(GROUND_VS, GROUND_FS), box: program(BOX_VS, BOX_FS), plant: program(PLANT_VS, PLANT_FS),
-    point: program(POINT_VS, POINT_FS), seed: program(SEED_VS, SEED_FS), dot: program(DOT_VS, DOT_FS)
+    point: program(POINT_VS, POINT_FS), dot: program(DOT_VS, DOT_FS)
   };
 
   // ---------- Geometry ----------
@@ -317,10 +305,6 @@
   function instAttrs(from) { attr(2, bufA, 4, 0, from * 16, 1); attr(3, bufB, 4, 0, from * 16, 1); attr(4, bufId, 1, 0, from * 4, 1); }
   var plantVaos = [0, 1, 2, 3].map(function (k) { return vao(function () { attr(0, meshBuf, 3, 20, 0); attr(1, meshBuf, 2, 20, 12); instAttrs(kFirst[k]); }); });
   var dotVao = vao(function () { instAttrs(0); });
-  // The opening's seeds fly in muṣḥaf order, so they keep their own list in that order.
-  var seedA = new Float32Array(TOTAL * 4); for (var si = 0; si < TOTAL; si++) seedA.set([POS[si * 3], POS[si * 3 + 1], 0, 0], si * 4);
-  var seedVao = vao(function () { attr(1, buffer(seedA), 4, 0, 0, 1); }), emptyVao = vao(function () {});
-
   // Lamps and fireflies.
   var pts = []; LAMPS.forEach(function (l) { pts.push(l[0], l[1], l[2], 0); });
   var R = C.rng(77); for (var f = 0; f < 90; f++) pts.push(20 + R() * 350, 0, 30 + R() * 430, 1);
@@ -520,37 +504,22 @@
   var MOON = norm([-0.36, 0.23, -1]);
 
   // ---------- The opening ----------
-  // Darkness; one light; “The Qur’an has 6,236 ayahs.”; the light breaks into a seed for every ayah, each flying to
-  // its bed in muṣḥaf order as the garden brightens; then the camera comes down to the gate. About 12 s; any touch,
-  // key or scroll ends it at once. With Reduce Motion the line shows over a still garden that fades in.
-  var lineEl = document.getElementById('glline');
-  var open = { t: 0, t0: performance.now(), on: true, reveal: 0, frozen: null, walked: false };
+  // The night garden comes up out of the dark, the lamps light one after another from the gate to the far wall, and
+  // the plants rise behind them. About four seconds; with Reduce Motion, and on the other pages, it only fades in.
+  var OPEN_FOR = 4.2, open = { t: 0, t0: 0, on: true, reveal: 0, frozen: null };
   function endOpening(toWhole) {
     if (!open.on) return false;
-    open.on = false; open.t = 1e4; open.reveal = 1; glide = 3.2; if (lineEl) lineEl.classList.remove('on');
+    open.on = false; open.t = 1e4; open.reveal = 1; glide = 3.2;
     if (toWhole) go({ k: 'whole' });
     return true;
   }
   function tickOpening(now) {
     if (!open.on) return;
-    var t = open.frozen !== null ? open.frozen : (now - open.t0) / 1000;
-    if (reduced.matches || still) {
-      open.t = 1e4; open.reveal = Math.min(1, Math.max(0, (t - (still ? 0 : 0.3)) / (still ? 0.7 : 1.2)));
-      if (lineEl) lineEl.classList.toggle('on', t > 0.3 && t < 3.2);
-      if (t > 3.4) endOpening(false);
-      return;
-    }
-    open.t = t;
-    if (mode === 'story' || open.story) {
-      t = open.t = t * 1.35 + 1.4;
-      open.story = true; var q = Math.min(1, Math.max(0, (t - 1.4) / 1.8)); open.reveal = q * q * (3 - 2 * q);
-      if (t > 9) endOpening(false);
-      return;
-    }
-    var r = Math.min(1, Math.max(0, (t - 3.9) / 3.4)); open.reveal = r * r * (3 - 2 * r);
-    if (lineEl) lineEl.classList.toggle('on', t > 2.2 && t < 6.8);
-    if (t > 8.2 && !open.walked) { open.walked = true; glide = 0.75; go({ k: 'gate' }); }
-    if (t > 12.5) endOpening(false);
+    open.t0 = open.t0 || now; // from the first frame drawn, however long loading took
+    var t = open.frozen !== null ? open.frozen : (now - open.t0) / 1000, fast = reduced.matches || still;
+    var q = Math.min(1, t / (fast ? 0.7 : 1.5)); open.reveal = q * q * (3 - 2 * q); open.t = fast ? 1e4 : t;
+    if (window.scrollY > 40) glide = 3.2;
+    if (t > (fast ? 0.7 : OPEN_FOR)) endOpening(false);
   }
 
   // ---------- Frame ----------
@@ -583,17 +552,12 @@
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     if (far > 0) { setCommon(P.dot, t); gl.uniform1f(P.dot.u.uPx, cv.height * 0.9); gl.uniform1f(P.dot.u.uDpr, DPR); gl.bindVertexArray(dotVao); gl.drawArraysInstanced(gl.POINTS, 0, 1, TOTAL); }
     setCommon(P.point, t); gl.uniform1f(P.point.u.uPx, cv.height * 0.9); gl.bindVertexArray(pointVao); gl.drawArrays(gl.POINTS, 0, NPTS);
-    if (open.t < 8.5) {
-      setCommon(P.seed, t); gl.uniform1f(P.seed.u.uPx, cv.height * 0.9); gl.uniform3f(P.seed.u.uL, 195, 38, 245);
-      gl.uniform1i(P.seed.u.uMode, 1); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, 1);
-      gl.uniform1i(P.seed.u.uMode, 0); gl.bindVertexArray(seedVao); gl.drawArraysInstanced(gl.POINTS, 0, 1, TOTAL);
-    }
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   }
   // If this device can't keep up, draw with fewer pixels, at most twice, and only again if the first time helped.
   var pace = { n: 0, ms: 0, was: 0, steps: 0 };
   function keepPace(ms) {
-    if (pace.steps > 1 || ms > 120 || (open.on && open.t < 6)) return;
+    if (pace.steps > 1 || ms > 120 || open.on) return;
     pace.ms += ms; if (++pace.n < 90) return;
     var avg = pace.ms / pace.n; pace.n = pace.ms = 0;
     if (avg < 24) return;
@@ -703,7 +667,7 @@
   // Each section names a stop. Between two sections the camera blends from one stop to the next as the page
   // scrolls, so scrolling back plays it back. With Reduce Motion it moves straight to the nearer section's stop.
   // data-bloom on a section previews that much of a grown garden there; it never touches the visitor's own growth.
-  // data-still on the story skips the opening's flight of seeds; data-quiet draws fewer frames once the view has settled.
+  // data-still on the story only fades the garden in; data-quiet draws fewer frames once the view has settled.
   var blooms = [], still = !!(storyEl && storyEl.hasAttribute('data-still')), quiet = !!(storyEl && storyEl.hasAttribute('data-quiet')), look = null;
   var secs = storyEl ? [].slice.call(storyEl.querySelectorAll('[data-stop]')) : [], anchors = [], views = [], hasCard = [];
   function parseStop(s) { var a = s.split(':'), k = a[0]; return k === 'bed' || k === 'ground' ? { k: k, n: +a[1] } : k === 'quarter' ? { k: k, q: +a[1] } : { k: k }; }
@@ -727,6 +691,7 @@
   }
   function showScene(i) {
     scenes.forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+    if (!root.classList.contains('is-live')) setTimeout(function () { root.classList.add('is-live'); }, 200);
     document.dispatchEvent(new Event('gs-scene'));
   }
   function layoutStory() {
@@ -759,7 +724,7 @@
     var rest = staged ? 0.26 : 0.1; t = Math.min(1, Math.max(0, (t - rest) / (1 - 2 * rest)));
     t = reduced.matches ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t);
     // Where the next section has less, hold until the camera is well away, so nothing is seen to shrink.
-    var ba = blooms[i], bb = blooms[i + 1]; bloomTo = open.on && open.t < 6.6 ? 0 : bb < ba ? (t < 0.8 ? ba : bb) : ba + (bb - ba) * t;
+    var ba = blooms[i], bb = blooms[i + 1]; bloomTo = bb < ba ? (t < 0.8 ? ba : bb) : ba + (bb - ba) * t;
     if (look) { KEYS.forEach(function (k) { goal[k] = look[k]; }); lensMix = 1; return; }
     var A = views[i], B = views[i + 1]; lensMix = hasCard[i] + (hasCard[i + 1] - hasCard[i]) * t;
     KEYS.forEach(function (k) { goal[k] = k === 'dist' ? Math.exp(Math.log(A.dist) + (Math.log(B.dist) - Math.log(A.dist)) * t) : A[k] + (B[k] - A[k]) * t; });
@@ -812,7 +777,7 @@
       shownSec = nearSec; demo = secs[nearSec].getAttribute('data-demo') || ''; begun = false; entered = now; pick.to = 0; revisedAt = 0; if (demo) played = 0;
       if (staged) showScene(nearSec);
     }
-    if (open.on && open.t < 7.4) return;
+    if (open.on && open.t < 3.6) return;
     if (demo) knowSome(now);
     if (!begun && (arrived() || now - entered > 1600)) begin(now);
     if (demo === 'light') sayLight(now); else if (demo === 'plan') sayCycle(now);
@@ -879,7 +844,7 @@
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); clearTimeout(slow); raf = 0; } else if (!raf && !lost) { last = performance.now(); raf = requestAnimationFrame(frame); } });
   resize();
-  if (mode === 'story') { layoutStory(); storyGoal(); KEYS.forEach(function (k) { cam[k] = goal[k]; }); if (!reduced.matches) cam.dist *= 1.12; }
+  if (mode === 'story') { layoutStory(); storyGoal(); KEYS.forEach(function (k) { cam[k] = goal[k]; }); if (!reduced.matches && !still) { cam.dist *= 1.1; glide = 0.9; } }
   else { go({ k: 'whole' }, true); if (!reduced.matches) { cam.dist *= 1.18; cam.ty = 30; glide = 0.32; } }
   window.addEventListener('load', layoutStory);
   if (debug) {
@@ -887,7 +852,7 @@
     window.__gardenBench = function (n) { n = n || 30; matrices(); var a = performance.now(); var px = new Uint8Array(4); for (var i = 0; i < n; i++) { render(a + i * 16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - a) / n).toFixed(2); };
     window.__gardenCam = function (o) { free = true; for (var k in o) { goal[k] = o[k]; cam[k] = o[k]; } };
     window.__gardenGo = function (l, now) { endOpening(false); go(l, now); return stopView(l); };
-    window.__gardenFreeze = function (t) { open.frozen = t; if (t !== null && t < 8.2) { open.walked = false; go({ k: 'whole' }, true); glide = 0.32; } };
+    window.__gardenFreeze = function (t) { open.frozen = t; };
     window.__gardenLv = function () { return JSON.stringify(lv) + ' ' + JSON.stringify(cam, function (k, v) { return typeof v === 'number' ? +v.toFixed(2) : v; }); };
     window.__gl = gl; window.__P = P;
     window.__gardenAt = function (i) { return { l: light[i], g: growth[i], sec: nearSec, begun: begun }; };
