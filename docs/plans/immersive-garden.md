@@ -20,6 +20,8 @@ Decided with the owner (22 Dec 2026):
 
 ## The experience
 
+*Since 22 Dec 2026 these movements live inside the page described in “Telling people what Surūr does”: the opening plays behind the first screen, “Your garden” becomes the section demonstrations, and “Wander and learn” becomes Wander.*
+
 1. **One lamp.** A black screen and the sound of water. One gold light, then the line “The Qur’an has 6,236 ayahs.” The light breaks into 6,236 seeds that settle into 114 beds in muṣḥaf order. Al-Fātiḥa’s 7 sit by the gate; Al-Baqara’s 286 fill a corner.
 2. **The gate.** The camera drops to eye level and walks through the arch. Cypresses pass in the foreground, lamps reflect in the water channels, and the far wall is soft with depth.
 3. **Wander and learn.** Your finger or cursor is a lantern. A bed you pass lights and its name rises from the soil: Arabic, meaning, ayahs. Ways of seeing, changed by a swipe, never a menu:
@@ -30,16 +32,38 @@ Decided with the owner (22 Dec 2026):
 4. **Your garden.** “Brush over what you know.” Any beds, any combination; young plants rise where you passed. Then one path of light, tonight’s portion, which you trace in order and which grows under your finger. Nights pass as the moon crosses and changes phase: a week is seven moonrises in about four seconds. Last week’s light dims to embers; nothing shrinks.
 5. **Rising.** The camera lifts. The garden becomes a lit shape in the dark, then the same garden inside Surūr on a phone. “Keep it growing for real.” Join the beta. The garden stays alive behind it.
 
-### Going straight to Surūr
+### Telling people what Surūr does (decided 22 Dec 2026)
 
-The camera’s height is one rail with fixed stops: gate, ground, a quarter, the whole garden, and above it the sky, where Surūr is. So the app is always “up”.
+This replaces “rising to the sky to find Surūr”. A visitor who came to learn about the app or get it must never have to play first.
 
-- A quiet “Surūr” link at the top corner flies the camera straight up (about 2 s, any touch lands it at once).
-- Scrolling or pinching out past the whole garden keeps rising into the Surūr view.
-- `#surur` opens there directly, with the garden lit behind.
-- From the Surūr view, “Back into the garden” descends to wherever you were.
+**What other sites taught (checked 22 Dec 2026):**
+- *Opal* (opalapp.com): the first screen is an atmospheric image, a headline, one sentence and the store badges. Each feature then gets a name and one line.
+- *Endel* (endel.io): one action, “Try Today”, pinned to the top corner and repeated on every section; the immersive player is something you try, not something you must get through.
+- *Apple* (AirPods Pro page): a slim bar with “Buy” stays at the top of the whole page; right under the title, “Get the highlights”, six one-line facts, before the long story.
+- *Bruno Simon* (bruno-simon.com): a site that is entirely a 3D world needs a map, “I’m stuck” and respawn, and information is hard to find. Right for a portfolio, wrong for a product.
 
-The other pages (About, How it works, Pricing, Questions, Support) are linked from the Surūr view only, “outside the walls”.
+**Principles for Surūr:**
+1. The first screen says what Surūr is and how to get it, from the first second. The opening plays behind the words; it never makes anyone wait.
+2. One action, always in reach: a slim bar with the wordmark and “Join the beta”.
+3. The garden is the backdrop and the demonstration. Exploring it freely is a choice, with a clear way back.
+4. Each feature is a short name and one sentence. Nothing a visitor can already see is explained.
+
+**The page: scrolling moves the camera.** The garden stays full-screen behind real HTML sections. Each section is one feature; as it scrolls in, the camera glides to a stop and the garden shows that feature happening. Scrolling up plays it back. One optional tap per section at most.
+
+0. **Surūr.** Sky stop, the opening settling behind. “A private hifdh tracker. Every ayah you memorise grows in your garden.” Join the beta. “See how it works” below.
+1. **6,236 ayahs, one plant each.** Whole garden; a bed for each of the 114 surahs, in muṣḥaf order.
+2. **Start with what you already know.** Add it by surah, juz or page, or the whole Qur’an. Choices: Juz 30, Juz 1–5, Whole Qur’an; those beds fill, grown, with no invented history.
+3. **Record in two steps.** Choose the passage, save. The camera goes to Al-Mulk; it grows a stage. “Al-Mulk grew.”
+4. **Revision keeps it lit.** Light shows how recently you revised and fades over weeks. Growth never goes back. The bed dims, then a revision lights it again.
+5. **Three kinds of practice, kept apart.** Memorisation, revision and recitation each have their own progress. No combined score.
+6. **A revision plan you can follow.** Premium splits what you know into equal daily portions. Tonight’s portion lights as a path.
+7. **With a buddy or a class.** Share totals or sessions, or join a teacher’s class. They see only what you allow; notes stay private.
+8. **Yours alone.** No streaks, points or rankings. Works offline.
+9. **Keep it growing.** Sky stop again. Join the beta · Wander the garden · How it works, Pricing, Questions, Support.
+
+**Wander the garden** (a quiet link in the bar and at the end) hides the words and gives the full camera rail and the learning layer (names, revelation order, juz). “Back to the page” returns to the same place.
+
+**For everyone:** the words are ordinary HTML, so search engines, screen readers, keyboards, Reduce Motion and devices without WebGL all get the full story; the garden is decoration there (still frames without WebGL). Phones: the words sit in the lower third, the garden above. No scroll locking.
 
 ## Look and feel
 
@@ -80,9 +104,9 @@ Each phase ends with a look in the built-in browser at desktop and phone sizes, 
    Done 22 Dec 2026. Wheel = one stop per notch; tap = one stop closer there (outside the walls, one back); drag at a quarter or bed moves and settles on the nearest, with a flick carrying it on; at the whole garden, the sky and eye level the view leans with the hand and springs back; a swipe at eye level goes to the next bed; pinch settles by height; arrows, Enter/+, Escape/-, Home. A “Whole garden” button shows away from the whole garden. Checked by script for every step and in the built-in browser at desktop and phone sizes.
 3. **Opening.** Lamp, line, 6,236 seeds, the walk through the gate. Check: about 8 s, skippable by any touch, still version under Reduce Motion.
    Done 22 Dec 2026. Darkness, one light (1 s), the line (2.2–6.8 s), 6,236 seeds flying to their beds in muṣḥaf order (3.6–7.4 s) as the garden brightens and each ayah rises as a seedling, then the camera comes down to the gate (8.2–12.5 s). The seeds land by about 8 s; the walk to the gate takes the rest. Any tap, scroll or key ends it at the whole garden. Reduce Motion: the line over a still garden that fades in. The sample garden now needs `?sample`.
-4. **Wander and learn.** Lantern, names rising, revelation-order reflow, juz lanterns, Meccan and Medinan. Check: every fact traced to Tanzil.
-5. **Your garden.** Brush what you know, trace tonight’s portion, a week of moonrises. Check: growth never shrinks; one sentence at a time.
-6. **Rising to Surūr.** The lift, the phone with the app’s garden (a real screenshot), Join the beta, links outside the walls, the corner link and `#surur`. Check: from any moment, Surūr is one tap away and back again.
+4. **The story.** Bar with Join the beta, the hero, sections 1–9 as HTML with the camera tied to scroll. Check: what Surūr is and how to get it are readable in the first second at desktop and phone sizes; scrolling never gets stuck.
+5. **The demonstrations.** Each section’s garden moment (fill what you know, Al-Mulk grows, light fades and returns, tonight’s path). Check: growth never shrinks; each matches the app’s rules.
+6. **Wander.** Free mode with the rail and the learning layer: names, revelation order, juz, Meccan and Medinan. Check: every fact traced to Tanzil; one tap back to the page.
 7. **Five nights and sound.** Skin slide, natural sounds behind one toggle. Check: sound never starts by itself.
 8. **Access and fallbacks.** Reduce Motion, screen-reader text, keyboard, canvas fallback, no-JavaScript text. Check each.
 9. **Polish.** Performance on the phone preset, wording, final pass.
