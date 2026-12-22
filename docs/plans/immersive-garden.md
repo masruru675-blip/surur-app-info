@@ -2,8 +2,8 @@
 
 > **22 Dec 2026: replaced.** The app's garden became a flat, still page (`docs/plans/garden-still-page.md` in the app repo), so the walled WebGL garden described below was removed. The site is now tulips on still water, one for each ayah, moving from night through morning and day and back to night.
 >
-> - Home scenes: opening, record (Al-Mulk 1–30), revise, Today, every surah, daily portions, sharing, your data, skins, download.
-> - `assets/water.js` draws everything; `Water` takes `show`, `set`, `tone`, `beds`, `phone` and `roof`. `roof` keeps flowers below the words.
+> - Home, simplified the same day after a test on a real iPhone: opening, record, revise, progress, the whole Qur’an, download. Scrolling moves the camera from one flower, to Al-Mulk, to 6,236. The other features are on How it works.
+> - `assets/water.js` draws everything; `Water` takes `show`, `set`, `camera`, `tone`, `beds`, `phone` and `roof`. The big field is drawn from rows prepared once; a slow phone gets a softer picture. `roof` keeps flowers below the words.
 > - Any page opened with `?debug` exposes `__home` or `__water`, whose `step(ms)` runs the drawing forward for screenshots; `&reduce` imitates Reduce Motion.
 > - Before publishing: the app live with the new garden, a check on a real iPhone, prices checked against App Store Connect, new Today and Saved screenshots (Today's card still has the old garden faintly behind it), Apple's badge, and the owner's go-ahead.
 

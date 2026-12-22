@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 51
+V = 52
 BASE = "https://masruru675-blip.github.io/surur-app-info/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -88,7 +88,7 @@ def page(name, meta, body):
 </head>
 <body class="{'home' if home else 'sub'}">
 <a class="skip" href="#main">Skip to content</a>
-{f'<canvas id="water" data-today="assets/img/app-today.jpg?v={V}" aria-hidden="true"></canvas><div id="svh"></div>' if home else ''}
+{f'<canvas id="water" data-today="assets/img/app-today.jpg?v={V}" data-progress="assets/img/app-progress.jpg?v={V}" aria-hidden="true"></canvas><div id="svh"></div>' if home else ''}
 <header class="bar" data-bar>
   <a class="mark" href="{'#top' if home else 'index.html'}">Surūr</a>
   <span class="top">{bar}{store()["{{STORE_BAR}}"]}</span>
@@ -99,7 +99,6 @@ def page(name, meta, body):
 </main>
 
 <nav class="foot" aria-label="More about Surūr">{foot}</nav>
-{'<div id="tip" hidden></div><p class="sr-only" id="live" aria-live="polite"></p>' if home else ''}
 </body>
 </html>
 """

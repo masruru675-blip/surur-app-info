@@ -1,94 +1,49 @@
 {"title": "Surūr: a private hifdh tracker for iPhone", "description": "Record your hifdh and see what to revise next. A private tracker for Qur’an memorisation, revision and recitation on iPhone.", "schema": [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationApplication", "operatingSystem": "iOS", "description": "A private tracker for Qur’an memorisation (hifdh), revision and recitation, with a revision plan and optional sharing with a buddy or a class.", "url": "https://masruru675-blip.github.io/surur-app-info/", "installUrl": "{{STORE_URL}}", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}
 ---
-  <section class="scene" data-scene="hero" data-tone="night" id="top">
+  <section class="scene is-hero" data-scene="hero" data-tone="night" id="top">
     <div class="words">
-      <h1>Record your hifdh. <span>Know what to revise next.</span></h1>
-      <p>A private tracker for memorisation, revision and recitation.</p>
-      <div class="hero-links">{{STORE_JOIN}}<a href="#start">See how it works</a></div>
+      <h1>Keep track of your hifdh</h1>
+      <p>Record what you memorise. Surūr tells you what to revise next.</p>
+      <div class="hero-links">{{STORE_JOIN}}</div>
+      <p class="sr-only">The Today screen in Surūr: next to revise is Al-Mulk, complete, 2.3 pages, with a Record revision button.</p>
     </div>
   </section>
 
-  <section class="scene" data-scene="memorise" data-tone="night" id="start">
+  <section class="scene is-record" data-scene="record" data-tone="night" id="start">
     <div class="words">
       <h2>Record what you memorise</h2>
-      <p>Al‑Mulk, with a flower for each ayah.</p>
-      <p class="out" data-out="memo">0 of 30 ayahs</p>
-      <button type="button" class="act" data-act="memo">Record 1–10</button>
+      <p>Each ayah becomes a flower.</p>
+      <p class="out" data-out="record">Al‑Mulk: 30 of 30 ayahs</p>
     </div>
   </section>
 
-  <section class="scene" data-scene="revise" data-tone="night">
+  <section class="scene is-revise" data-scene="revise" data-tone="night">
     <div class="words">
-      <h2>It grows as you revise</h2>
-      <p>Gold is what you revised this week. A missed day takes nothing away.</p>
-      <p class="out" data-out="days">Revised on 2 days</p>
-      <button type="button" class="act" data-act="revise">Record revision</button>
+      <h2>Revise, and it turns gold</h2>
+      <p>The more days you revise, the more it grows.</p>
+      <p class="out" data-out="revise">Revised on 30 days</p>
     </div>
   </section>
 
-  <section class="scene" data-scene="today" data-tone="night">
+  <section class="scene is-progress" data-scene="progress" data-tone="night">
     <div class="words">
-      <h2>Today picks your next passage</h2>
-      <p>It goes by what you know and when you last revised it.</p>
-      <p class="sr-only">Today in Surūr shows Al-Mulk as next to revise: complete, 2.3 pages, overdue since 17 December, with a Record revision button.</p>
+      <h2>See where you stand</h2>
+      <p>What you know, what is due and what you have revised.</p>
+      <p class="sr-only">The Progress screen in Surūr: 52.9 pages revised in the last year, 30 ayahs due, 7.4 new pages in 30 days and 3 whole juz.</p>
     </div>
   </section>
 
-  <section class="scene" data-scene="all" data-tone="morning">
+  <section class="scene is-whole" data-scene="whole" data-tone="night">
     <div class="words">
-      <div class="front">
-        <h2>Start with what you already know</h2>
-        <p>Add it by surah, juz or page.<span class="tap"> Tap a surah to open it.</span></p>
-        <button type="button" class="act" data-act="add">Add Juz 28–30</button>
-      </div>
-      <div class="peek"><div lang="ar" dir="rtl"></div><h3></h3><p></p><button type="button" class="act" data-act="back">All surahs</button></div>
+      <h2>From one ayah to the whole Qur’an</h2>
+      <p class="out" data-out="whole">6,236 of 6,236 ayahs</p>
     </div>
   </section>
 
-  <section class="scene" data-scene="cycle" data-tone="day">
-    <div class="words">
-      <h2>Go over it all in daily portions</h2>
-      <p>Choose how long one round takes. This one is Juz 28 to 30.</p>
-      <div class="seg" role="group" aria-label="Length of the cycle" data-seg="cycle"><button type="button" data-v="7" aria-pressed="true">7 days</button><button type="button" data-v="10" aria-pressed="false">10 days</button><button type="button" data-v="14" aria-pressed="false">14 days</button><button type="button" data-v="30" aria-pressed="false">30 days</button></div>
-      <p class="out" data-out="cycle">7.9 pages a day. Day 1 of 7.</p>
-    </div>
-  </section>
-
-  <section class="scene" data-scene="share" data-tone="day">
-    <div class="words">
-      <h2>Share only what you choose</h2>
-      <p>With a buddy, or with your teacher’s class. Notes are never shared.</p>
-      <div class="seg" role="group" aria-label="What your buddy sees" data-seg="share"><button type="button" data-v="nothing" aria-pressed="false">Nothing</button><button type="button" data-v="totals" aria-pressed="true">Totals</button><button type="button" data-v="sessions" aria-pressed="false">Sessions</button></div>
-      <div class="share" data-share="totals" aria-live="polite">
-        <p class="small">Your buddy sees, for example:</p>
-        <p data-for="nothing">That you are connected.</p>
-        <p data-for="totals sessions"><strong>1,156 ayahs</strong> memorised</p>
-        <p data-for="totals sessions"><strong>4 sessions</strong> this week</p>
-        <p data-for="sessions"><strong>Mon</strong> Revision, Al‑Mulk 1–30</p>
-        <p data-for="sessions"><strong>Tue</strong> Memorisation, Yaseen 13–24</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="scene" data-scene="yours" data-tone="night">
-    <div class="words">
-      <h2>Your record stays yours</h2>
-      <p>No ads. No streaks, points or rankings. It works offline, and you can export everything.</p>
-      <p class="small"><a href="privacy.html">Privacy policy</a></p>
-    </div>
-  </section>
-
-  <section class="scene" data-scene="skins" data-tone="night">
-    <div class="words">
-      <h2>Choose its colours</h2>
-      <p>Five skins, each with morning, day and night colours.</p>
-      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-v="night" aria-pressed="true">Qiyam</button><button type="button" data-v="ward" aria-pressed="false">Ward</button><button type="button" data-v="riwaya" aria-pressed="false">Riwaya</button><button type="button" data-v="hajar" aria-pressed="false">Hajar</button><button type="button" data-v="bahr" aria-pressed="false">Bahr</button></div>
-    </div>
-  </section>
-
-  <section class="scene" data-scene="end" data-tone="night">
+  <section class="scene is-end" data-scene="end" data-tone="morning">
     <div class="words">
       <h2>Start with today’s revision</h2>
+      <p>No ads. No streaks. Works offline.</p>
       <div class="hero-links">{{STORE_JOIN}}</div>
       <figure class="qr"><img src="assets/img/app-store-qr.svg" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
     </div>
