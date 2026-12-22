@@ -9,6 +9,7 @@
   if (!gl) { document.documentElement.classList.add('no-webgl'); return; }
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var debug = /[?&]debug/.test(location.search);
+  if (debug && /[?&]reduce/.test(location.search)) reduced = { matches: true };
   var HALF = !!gl.getExtension('EXT_color_buffer_float');
   gl.getExtension('OES_texture_float_linear');
 
@@ -39,13 +40,13 @@
   // ---------- Shaders ----------
   var COMMON = [
     'precision highp float;',
-    'uniform float uTime; uniform vec3 uCam; uniform vec3 uFog; uniform vec3 uLamps[10]; uniform vec3 uLantern; uniform vec3 uMoonDir; uniform float uFogNear;',
+    'uniform float uTime; uniform vec3 uCam; uniform vec3 uFog; uniform vec3 uLamps[10]; uniform vec3 uLantern; uniform vec3 uMoonDir; uniform float uFogNear; uniform float uReveal; uniform float uOpenT;',
     'float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
     'float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }',
     // Warm light from the lamps and the visitor's lantern at a point.
     'vec3 lampLight(vec3 p){ vec3 s=vec3(0.); for(int i=0;i<10;i++){ vec3 d=uLamps[i]-p; float q=dot(d,d); s+=vec3(1.,.7,.36)*(420./(q+90.)); }',
     '  vec2 dl=p.xz-uLantern.xy; s+=vec3(1.,.78,.45)*uLantern.z*(700./(dot(dl,dl)+260.)); return s; }',
-    'vec3 fogged(vec3 c, vec3 p){ float d=max(0.,length(p-uCam)-uFogNear); return mix(c,uFog,1.-exp(-d*d*0.0000012)); }'
+    'vec3 fogged(vec3 c, vec3 p){ float d=max(0.,length(p-uCam)-uFogNear); return mix(c,uFog,1.-exp(-d*d*0.0000012))*uReveal; }'
   ].join('\n');
 
   var SKY_VS = '#version 300 es\nlayout(location=0) in vec2 aP; out vec2 vN; void main(){ vN=aP; gl_Position=vec4(aP,0.9999,1.); }';
@@ -70,7 +71,7 @@
     '    float mare=.82+.18*noise(l*3.+4.)-.08*smoothstep(.3,.6,noise(l*1.6+9.));',
     '    vec3 mc=vec3(1.,.96,.86)*(.05+2.1*lit*mare); col=mix(col,mc,smoothstep(1.,.96,rr)); }',
     '  else if(facing>0.){ col+=vec3(.55,.6,.75)*illum*(.35*exp(-(rr-1.)*1.2)+.12*exp(-(rr-1.)*.25)); }',
-    '  o=vec4(col,1.);',
+    '  o=vec4(col*uReveal,1.);',
     '}'].join('\n');
 
   var GROUND_VS = '#version 300 es\nlayout(location=0) in vec2 aP; uniform mat4 uVP; out vec3 vW; void main(){ vW=vec3(aP.x,0.,aP.y); gl_Position=uVP*vec4(vW,1.); }';
@@ -117,7 +118,9 @@
     'layout(location=0) in vec2 aQ; layout(location=1) in vec4 aA; layout(location=2) in vec4 aB;',
     'uniform mat4 uVP; out vec2 vQ; out float vKind; out float vSeed; out float vLight; out vec3 vLamp; out vec3 vW; out float vG;',
     'void main(){',
-    '  float kind=aB.x, g=aB.y*aB.w, pr=aA.z*1.35; float s=.3+.7*g;',
+    '  float id=float(gl_InstanceID); float ap=id<6236.?clamp((uOpenT-(4.6+id/6236.*2.8))/.45,0.,1.):clamp((uOpenT-5.)/2.,0.,1.);',
+    '  if(ap<=0.){ gl_Position=vec4(2.,2.,2.,1.); return; }',
+    '  float kind=aB.x, g=aB.y*aB.w*ap, pr=aA.z*1.35*(kind>2.5?1.:.25+.75*ap); float s=.3+.7*g;',
     '  float h, wr;',
     '  if(kind>2.5){ h=pr; wr=.2; } else if(kind>1.5){ h=pr*3.*s; wr=.42; } else if(kind>.5){ h=pr*2.3*s; wr=.5; } else { h=pr*3.*s; wr=.3; }',
     '  vec3 base=vec3(aA.x,0.,aA.y); vec3 tc=uCam-base; vec3 rt=normalize(vec3(tc.z,0.,-tc.x));',
@@ -179,7 +182,21 @@
     '  else vB=1.;',
     '  vec4 c=uVP*vec4(p,1.); gl_Position=c; gl_PointSize=(k>.5?2.4:24.)*uPx/c.w;',
     '}'].join('\n');
-  var POINT_FS = '#version 300 es\nprecision highp float; in float vB; in float vK; out vec4 o; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); float a=vK>.5?exp(-r*r*16.):exp(-r*r*60.)*3.+exp(-r*r*9.)*.35; o=vec4(vec3(1.,.8,.45)*a*vB*(vK>.5?2.4:1.),1.); }';
+  var POINT_FS = '#version 300 es\nprecision highp float; uniform float uReveal; in float vB; in float vK; out vec4 o; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); float a=vK>.5?exp(-r*r*16.):exp(-r*r*60.)*3.+exp(-r*r*9.)*.35; o=vec4(vec3(1.,.8,.45)*a*vB*(vK>.5?2.4:1.)*uReveal,1.); }';
+
+  // The opening: one light, then a seed for every ayah, each flying to its place in muṣḥaf order.
+  var SEED_VS = '#version 300 es\n' + COMMON + [
+    'layout(location=1) in vec4 aA; uniform mat4 uVP; uniform float uPx; uniform int uMode; uniform vec3 uL; out float vB;',
+    'void main(){',
+    '  if(uMode==1){ vec4 c=uVP*vec4(uL,1.); gl_Position=c; float f=smoothstep(1.,2.2,uOpenT)*(1.-smoothstep(4.,6.4,uOpenT));',
+    '    gl_PointSize=(30.+3.*sin(uOpenT*3.))*uPx/c.w*(.5+.5*f); vB=f*2.6; return; }',
+    '  float id=float(gl_InstanceID); float k=(uOpenT-(3.6+id/6236.*2.8+hash(vec2(id,1.7))*.15));',
+    '  if(k<0.||k>1.5){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; vB=0.; return; }',
+    '  float e=clamp(k,0.,1.), ee=e*e*(3.-2.*e); vec3 end=vec3(aA.x,.6,aA.y);',
+    '  vec3 p=mix(uL,end,ee)+vec3(0.,sin(3.1416*e)*(30.+hash(vec2(id,4.1))*40.),0.);',
+    '  vec4 c=uVP*vec4(p,1.); gl_Position=c; gl_PointSize=max(1.6,3.4*uPx/c.w); vB=k<1.?1.6:1.6*(1.-(k-1.)*2.);',
+    '}'].join('\n');
+  var SEED_FS = '#version 300 es\nprecision highp float; in float vB; out vec4 o; void main(){ vec2 d=gl_PointCoord-.5; float r2=dot(d,d); o=vec4(vec3(1.,.82,.48)*(exp(-r2*18.)+exp(-r2*90.)*1.5)*vB,1.); }';
 
   // Post: bright pass, blur, composite.
   var FS_VS = '#version 300 es\nlayout(location=0) in vec2 aP; out vec2 vU; void main(){ vU=aP*.5+.5; gl_Position=vec4(aP,0.,1.); }';
@@ -201,7 +218,7 @@
   }
   var P = {
     sky: program(SKY_VS, SKY_FS), ground: program(GROUND_VS, GROUND_FS), box: program(BOX_VS, BOX_FS), plant: program(PLANT_VS, PLANT_FS),
-    point: program(POINT_VS, POINT_FS), bright: program(FS_VS, BRIGHT_FS), blur: program(FS_VS, BLUR_FS), comp: program(FS_VS, COMP_FS)
+    point: program(POINT_VS, POINT_FS), seed: program(SEED_VS, SEED_FS), bright: program(FS_VS, BRIGHT_FS), blur: program(FS_VS, BLUR_FS), comp: program(FS_VS, COMP_FS)
   };
 
   // ---------- Geometry ----------
@@ -242,10 +259,12 @@
   for (var gz = 506; gz <= 760; gz += 26) { CYP.push([150, gz, 42]); CYP.push([240, gz + 8, 42]); }
   var NP = TOTAL + CYP.length;
   var instA = new Float32Array(NP * 4), instB = new Float32Array(NP * 4);
-  for (var i = 0; i < TOTAL; i++) { instA.set([POS[i * 3], POS[i * 3 + 1], POS[i * 3 + 2], (C.SEED[i] % 997) / 997], i * 4); instB.set([C.KIND[i], 0, 0, 1], i * 4); }
+  for (var i = 0; i < TOTAL; i++) { instA.set([POS[i * 3], POS[i * 3 + 1], POS[i * 3 + 2], (C.SEED[i] % 997) / 997], i * 4); instB.set([C.KIND[i], 0.1, 0, 1], i * 4); }
   CYP.forEach(function (c, k) { var j = TOTAL + k; instA.set([c[0], c[1], c[2], (k * 0.618) % 1], j * 4); instB.set([3, 1, 0, 1], j * 4); });
   var bufB = buffer(instB, gl.DYNAMIC_DRAW);
-  var plantVao = vao(function () { attr(0, buffer(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1])), 2); attr(1, buffer(instA), 4, 0, 0, 1); attr(2, bufB, 4, 0, 0, 1); });
+  var bufA = buffer(instA);
+  var plantVao = vao(function () { attr(0, buffer(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1])), 2); attr(1, bufA, 4, 0, 0, 1); attr(2, bufB, 4, 0, 0, 1); });
+  var seedVao = vao(function () { attr(1, bufA, 4, 0, 0, 1); }), emptyVao = vao(function () {});
 
   // Lamps and fireflies.
   var pts = []; LAMPS.forEach(function (l) { pts.push(l[0], l[1], l[2], 0); });
@@ -273,7 +292,7 @@
 
   // ---------- A sample garden (phase 1 only): a lived-in garden to judge the look and the speed ----------
   var growth = new Float32Array(TOTAL), light = new Float32Array(TOTAL);
-  (function sample() {
+  if (/[?&]sample/.test(location.search)) (function sample() {
     var r = C.rng(2026), DAYS = [0, 1, 3, 7, 15, 30, 60, 120, 240];
     for (var n = 1; n <= 114; n++) {
       var base = n >= 78 ? 6 : n >= 67 ? 5 : Math.floor(r() * 7), since = Math.floor(r() * 40);
@@ -324,6 +343,7 @@
   }
   function matrices() { var m = mats(cam); VP = m.vp; EYE = m.eye; INVVP = inv(VP); }
   function groundAt(px, py) {
+    if (!INVVP) return null;
     var nx = px / W * 2 - 1, ny = 1 - py / H * 2, a = mul4(INVVP, [nx, ny, -1, 1]), b = mul4(INVVP, [nx, ny, 1, 1]);
     a = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; b = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
     if (a[1] - b[1] <= 1e-6) return null; var t = a[1] / (a[1] - b[1]); if (t > 60) return null;
@@ -372,7 +392,7 @@
     else if (lv.k === 'whole') go({ k: 'quarter', q: quadAt(x, z) });
     else if (lv.k === 'quarter') go({ k: 'bed', n: nearestBed(x, z) });
     else if (lv.k === 'bed') go({ k: 'ground', n: lv.n });
-    else if (lv.k === 'gate') go({ k: 'whole' });
+    else if (lv.k === 'gate') go({ k: 'ground', n: nearestBed(195, 440) });
   }
   function stepOut() {
     if (lv.k === 'ground') go({ k: 'bed', n: lv.n });
@@ -408,13 +428,41 @@
   var PHASE = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1;
   var MOON = norm([-0.24, 0.4, -1]);
 
+  // ---------- The opening ----------
+  // Darkness; one light; “The Qur’an has 6,236 ayahs.”; the light breaks into a seed for every ayah, each flying to
+  // its bed in muṣḥaf order as the garden brightens; then the camera comes down to the gate. About 12 s; any touch,
+  // key or scroll ends it at once. With Reduce Motion the line shows over a still garden that fades in.
+  var lineEl = document.getElementById('glline');
+  var open = { t: 0, t0: performance.now(), on: true, reveal: 0, frozen: null, walked: false };
+  function endOpening(toWhole) {
+    if (!open.on) return false;
+    open.on = false; open.t = 1e4; open.reveal = 1; glide = 3.2; if (lineEl) lineEl.classList.remove('on');
+    if (toWhole) go({ k: 'whole' });
+    return true;
+  }
+  function tickOpening(now) {
+    if (!open.on) return;
+    var t = open.frozen !== null ? open.frozen : (now - open.t0) / 1000;
+    if (reduced.matches) {
+      open.t = 1e4; open.reveal = Math.min(1, Math.max(0, (t - 0.3) / 1.2));
+      if (lineEl) lineEl.classList.toggle('on', t > 0.3 && t < 3.2);
+      if (t > 3.4) endOpening(false);
+      return;
+    }
+    open.t = t;
+    var r = Math.min(1, Math.max(0, (t - 3.9) / 3.4)); open.reveal = r * r * (3 - 2 * r);
+    if (lineEl) lineEl.classList.toggle('on', t > 2.2 && t < 6.8);
+    if (t > 8.2 && !open.walked) { open.walked = true; glide = 0.75; go({ k: 'gate' }); }
+    if (t > 12.5) endOpening(false);
+  }
+
   // ---------- Frame ----------
   var lantern = { x: -999, z: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, last = t0, frames = [];
   function setCommon(pr, t) {
     var u = pr.u; gl.useProgram(pr.p);
     if (u.uTime) gl.uniform1f(u.uTime, t); if (u.uCam) gl.uniform3fv(u.uCam, EYE); if (u.uFog) gl.uniform3f(u.uFog, 0.05, 0.065, 0.12);
     if (u.uLamps) gl.uniform3fv(u.uLamps, lampFlat); if (u.uLantern) gl.uniform3f(u.uLantern, lantern.x, lantern.z, lantern.s);
-    if (u.uMoonDir) gl.uniform3fv(u.uMoonDir, MOON); if (u.uFogNear) gl.uniform1f(u.uFogNear, cam.dist * 0.85); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, VP);
+    if (u.uMoonDir) gl.uniform3fv(u.uMoonDir, MOON); if (u.uFogNear) gl.uniform1f(u.uFogNear, cam.dist * 0.85); if (u.uReveal) gl.uniform1f(u.uReveal, open.reveal); if (u.uOpenT) gl.uniform1f(u.uOpenT, open.t); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, VP);
   }
   function pass(pr, src, dst, extra) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.fb : null); gl.viewport(0, 0, dst ? dst.w : cv.width, dst ? dst.h : cv.height);
@@ -434,6 +482,11 @@
     setCommon(P.plant, t); gl.bindVertexArray(plantVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, NP);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     setCommon(P.point, t); gl.uniform1f(P.point.u.uPx, s.h * 0.9); gl.bindVertexArray(pointVao); gl.drawArrays(gl.POINTS, 0, NPTS);
+    if (open.t < 8.5) {
+      setCommon(P.seed, t); gl.uniform1f(P.seed.u.uPx, s.h * 0.9); gl.uniform3f(P.seed.u.uL, 195, 95, 245);
+      gl.uniform1i(P.seed.u.uMode, 1); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, 1);
+      gl.uniform1i(P.seed.u.uMode, 0); gl.bindVertexArray(seedVao); gl.drawArraysInstanced(gl.POINTS, 0, 1, TOTAL);
+    }
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     pass(P.bright, s, rt.a2);
     pass(P.blur, rt.a2, rt.a4, function (u) { gl.uniform2f(u.uD, 2 / rt.a2.w, 0); });
@@ -452,6 +505,7 @@
     var k = reduced.matches || free ? 1 : 1 - Math.exp(-rdt * glide);
     ['tx', 'ty', 'tz', 'pitch', 'yaw'].forEach(function (p) { cam[p] += (goal[p] - cam[p]) * k; });
     cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(goal.dist) - Math.log(cam.dist)) * k);
+    tickOpening(now);
     lantern.s += ((lantern.on ? 1 : 0) - lantern.s) * (1 - Math.exp(-dt * 5));
     matrices(); render(now);
     if (debug) { frames.push(dt); if (frames.length > 60) frames.shift(); }
@@ -466,6 +520,7 @@
   function freeMode() { if (!free) { free = true; KEYS.forEach(function (k) { goal[k] = cam[k]; }); } }
   function clampFree() { goal.tx = Math.max(-40, Math.min(430, goal.tx)); goal.tz = Math.max(-40, Math.min(560, goal.tz)); goal.dist = Math.max(25, Math.min(2200, goal.dist)); }
   cv.addEventListener('pointerdown', function (e) {
+    if (endOpening(true)) return;
     ptrs[e.pointerId] = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     var ids = Object.keys(ptrs);
     if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; freeMode(); pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: goal.dist }; drag = null; return; }
@@ -509,6 +564,7 @@
   var wheelAcc = 0, wheelLock = 0;
   cv.addEventListener('wheel', function (e) {
     e.preventDefault(); var now = performance.now();
+    if (endOpening(true)) { wheelLock = now + 650; return; }
     if (now < wheelLock) { wheelAcc = 0; return; }
     wheelAcc += e.deltaY * (e.ctrlKey ? 5 : 1); if (Math.abs(wheelAcc) < 45) return;
     var inward = wheelAcc < 0; wheelAcc = 0; wheelLock = now + 650;
@@ -516,6 +572,7 @@
   }, { passive: false });
   window.addEventListener('keydown', function (e) {
     var k = e.key;
+    if (open.on && k !== 'Tab' && k !== 'Shift') { endOpening(true); e.preventDefault(); return; }
     if (k === 'ArrowLeft') move(-1, 0); else if (k === 'ArrowRight') move(1, 0); else if (k === 'ArrowUp') move(0, -1); else if (k === 'ArrowDown') move(0, 1);
     else if (k === 'Enter' || k === '+' || k === '=') stepIn(null); else if (k === 'Escape' || k === '-' || k === 'Backspace') stepOut(); else if (k === 'Home') go({ k: 'whole' });
     else return;
@@ -533,11 +590,13 @@
   window.addEventListener('resize', function () { resize(); if (!free) go(lv, true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
   resize(); go({ k: 'whole' }, true);
+  if (!reduced.matches) { cam.dist *= 1.18; cam.ty = 30; glide = 0.32; }
   if (debug) {
     // Measures GPU time per frame by rendering n frames and waiting for each to finish.
     window.__gardenBench = function (n) { n = n || 30; matrices(); var a = performance.now(); var px = new Uint8Array(4); for (var i = 0; i < n; i++) { render(a + i * 16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - a) / n).toFixed(2); };
     window.__gardenCam = function (o) { free = true; for (var k in o) { goal[k] = o[k]; cam[k] = o[k]; } };
-    window.__gardenGo = function (l, now) { go(l, now); return stopView(l); };
+    window.__gardenGo = function (l, now) { endOpening(false); go(l, now); return stopView(l); };
+    window.__gardenFreeze = function (t) { open.frozen = t; if (t !== null && t < 8.2) { open.walked = false; go({ k: 'whole' }, true); glide = 0.32; } };
     window.__gardenLv = function () { return JSON.stringify(lv) + ' ' + JSON.stringify(cam, function (k, v) { return typeof v === 'number' ? +v.toFixed(2) : v; }); };
     window.__gardenInfo = function () { return { w: cv.width, h: cv.height, dpr: DPR, half: HALF, phase: +PHASE.toFixed(3), plants: NP }; };
   }

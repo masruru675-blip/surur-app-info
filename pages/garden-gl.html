@@ -1,4 +1,4 @@
-{"title": "Surūr: the garden (preview)", "description": "A preview of the new garden renderer.", "bare": true, "noindex": true, "body_class": "gl-page", "scripts": ["garden-core.js?v=1", "garden-gl.js?v=12"]}
+{"title": "Surūr: the garden (preview)", "description": "A preview of the new garden renderer.", "bare": true, "noindex": true, "body_class": "gl-page", "scripts": ["garden-core.js?v=1", "garden-gl.js?v=15"]}
 ---
 <style>
   .gl-page { margin: 0; overflow: hidden; background: #070A14; overscroll-behavior: none; }
@@ -12,10 +12,15 @@
   .gl-back[hidden] { display: none; }
   .gl-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .gl-back:focus-visible, #gl:focus-visible { outline: 3px solid #D8B465; outline-offset: 3px; }
+  .gl-line { position: absolute; left: 0; right: 0; top: 15%; margin: 0; padding: 0 1.5rem; text-align: center; color: #F4EEDD; pointer-events: none;
+    font: 600 clamp(1.6rem, 4.4vw, 2.8rem)/1.2 var(--display); letter-spacing: -.01em; text-shadow: 0 2px 30px rgb(0 0 0 / .6);
+    opacity: 0; transform: translateY(10px); transition: opacity 1.4s ease, transform 1.8s cubic-bezier(.2,.7,.1,1); }
+  .gl-line.on { opacity: 1; transform: none; }
   @keyframes gl-pop { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .gl-back { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .gl-back { animation: none; } .gl-line { transition: opacity .6s ease; transform: none; } }
 </style>
 <canvas id="gl" tabindex="0" role="img" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+<p class="gl-line" id="glline">The Qur’an has 6,236 ayahs.</p>
 <button type="button" class="gl-back" id="glback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Whole garden</button>
 <p class="sr-only" id="gllive" aria-live="polite"></p>
 <p class="gl-note">This preview needs WebGL 2. <a href="index.html" style="color:#D8B465">Open the garden</a></p>
