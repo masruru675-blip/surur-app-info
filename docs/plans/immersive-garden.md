@@ -43,6 +43,8 @@ The other pages (About, How it works, Pricing, Questions, Support) are linked fr
 
 ## Look and feel
 
+**Style (decided 22 Dec 2026): clean low-poly up close, a plan of light from above.** No attempt at realism: flat-shaded faceted plants, walls and ground in a small night palette, crisp edges (antialiased canvas, no blur or glow pass), small crisp lamps. From the quarter upward the plants become one dot of light per ayah (bigger as it grows, gold while recently revised) and each bed is outlined in a thin gold line. The opening's seeds land as those dots. The notes below predate this choice; where they ask for glow or realism, this wins.
+
 - **Light is the material.** Lamplight, embers, fireflies, moving light on the channels, a soft bloom on tended plants. Darkness does half the work.
 - **Depth.** A tilted 2.5D world: foreground cypresses, beds, walls and sky move at different speeds. Plants sway slightly.
 - **The real sky.** Slowly turning stars and tonight’s moon phase, worked out on the device.
