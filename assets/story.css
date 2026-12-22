@@ -40,7 +40,7 @@
 .gs-app { justify-content: space-between; gap: 2rem; }
 .gs-phone { flex: none; margin: 0 clamp(0rem, 10vw, 11rem) 0 0; height: min(76vh, 42rem); aspect-ratio: 603 / 1311; border-radius: 34px; overflow: hidden;
   border: 6px solid #05070F; box-shadow: 0 0 0 1px rgb(244 238 221 / .22), 0 30px 80px rgb(0 0 0 / .55); }
-/* Recording: the choice, then Saved over it. On phones it sits to one side so the bed shows beside it. */
+/* Recording: the choice, then Saved over it. On phones the bed shows it instead. */
 .gs-record .gs-phone { position: relative; }
 .gs-phone .gs-after { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; }
 .gs-record.is-saved .gs-after { opacity: 1; visibility: visible; }
@@ -55,6 +55,7 @@
 .gs-hero { justify-content: center; align-items: flex-start; text-align: center; padding-top: max(12vh, 5.5rem); }
 .gs-hero .gs-in { max-width: 48rem; }
 .gs-hero h1 { margin: 0; font: 600 clamp(2.2rem, 4.8vw, 3.7rem)/1.08 var(--display); text-wrap: balance; letter-spacing: -.02em; color: #F4EEDD; text-shadow: 0 2px 30px rgb(0 0 0 / .5); }
+.gs-hero h1 span { display: block; text-wrap: balance; }
 .gs-hero p { margin: 1rem auto 1.6rem; max-width: 24rem; font-size: clamp(1.1rem, 2.2vw, 1.3rem); line-height: 1.5; color: #DDE0EC; text-shadow: 0 1px 18px rgb(0 0 0 / .6); }
 .gs-hero .gs-note, .gs-end .gs-note { margin: .8rem auto 0; font-size: .95rem; color: #AEB4CC; }
 .gs-cue { text-shadow: 0 1px 12px rgb(0 0 0 / .8); position: absolute; left: 50%; bottom: max(1.4rem, env(safe-area-inset-bottom)); transform: translateX(-50%); color: #C9CEDF; font-size: .98rem; text-decoration: none; }
@@ -185,14 +186,14 @@
   .gs-card { max-width: none; width: 100%; padding: 1.3rem 1.35rem 1.4rem; }
   .gs-card p { font-size: 1.02rem; }
   .gs-app { flex-direction: column-reverse; justify-content: flex-start; align-items: center !important; gap: 1.25rem; }
-  .gs-record .gs-phone.gs-phone { align-self: flex-start; height: min(50vh, 26rem); height: min(50svh, 26rem); }
+  .gs-record .gs-phone.gs-phone { display: none; }
   .gs-phone { margin: 0; height: min(58vh, 30rem); height: min(58svh, 30rem); border-radius: 28px; border-width: 5px; }
 }
 
 .gs-end h2 + .gs-join { margin-top: 1.5rem; }
 .gs-terms { width: fit-content; margin-inline: auto; }
-.gs-sec.gs-short { min-height: 0; padding-bottom: 0; }
-.gs-short + .gs-sec { padding-top: 2.5rem; min-height: 0; }
+.gs-sec.gs-tight { min-height: 0; padding-bottom: 0; }
+.gs-tight + .gs-sec { padding-top: 2.5rem; min-height: 0; }
 
 /* The home page with the garden running: every card in one place, changing where it is as the page scrolls under it. */
 .gs-scene { display: contents; }
@@ -212,9 +213,23 @@
 @media (max-width: 700px) {
   .is-staged .gs-story .gs-sec .gs-scene { padding: 5rem 1rem max(1.5rem, env(safe-area-inset-bottom)); align-items: flex-end; }
   .is-staged .gs-story .gs-hero .gs-scene, .is-staged .gs-story .gs-end .gs-scene { align-items: flex-start; padding-top: max(12vh, 5.5rem); }
-  .is-staged .gs-card { width: 100%; }
-  .is-staged .gs-scene .gs-phone, .is-staged .gs-record .gs-scene .gs-phone.gs-phone { top: 4.75rem; right: auto; left: 50%; transform: translateX(-50%); height: var(--ph, 26rem); }
-  .is-staged .gs-record .gs-scene .gs-phone.gs-phone { left: 1rem; transform: none; }
+  /* On a phone the garden is the screen: the words lie along the bottom on a fade, with no box and no solid bar. */
+  .is-staged .gs-bar.is-solid { background: linear-gradient(rgb(7 10 20 / .75), transparent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .is-staged .gs-story .gs-app .gs-scene { flex-direction: column-reverse; justify-content: flex-start; align-items: stretch !important; gap: 1rem; }
+  .is-staged .gs-card { position: relative; width: 100%; padding: 0 .35rem; background: none; border: 0; text-shadow: 0 1px 14px rgb(7 10 20 / .9); }
+  /* The fade runs on below the card, behind Safari's own bar. */
+  .is-staged .gs-card::before { content: ""; position: absolute; z-index: -1; inset: -3.5rem -1rem -40vh; background: linear-gradient(transparent, rgb(7 10 20 / .8) 4.5rem, rgb(7 10 20 / .92)); pointer-events: none; }
+  .is-staged .gs-card h2 { font-size: 1.6rem; margin-bottom: .35rem; }
+  .is-staged .gs-card p { font-size: 1rem; line-height: 1.45; }
+  .is-staged .gs-card .gs-out { margin-top: .5rem; }
+  .is-staged .gs-act { margin-top: .8rem; background: rgb(8 11 26 / .6); }
+  .is-staged .gs-seg { margin-top: .8rem; background: rgb(60 68 104 / .55); }
+  .is-staged .gs-share { margin-top: .8rem; min-height: 8.6rem; }
+  .is-staged .gs-share p { margin-bottom: .15rem; }
+  /* App screens: only the part that matters, at a size that can be read. The garden shows the rest. */
+  .is-staged .gs-own .gs-phone { display: none; }
+  .is-staged .gs-scene .gs-today { position: relative; inset: auto; transform: none; align-self: center; width: min(100%, 21rem); height: auto; aspect-ratio: 543 / 396; border: 0; border-radius: 20px; }
+  .is-staged .gs-today img { position: absolute; left: -5.5%; top: -77%; width: 111%; height: auto; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .is-staged.is-live .gs-scene, .is-staged.is-live .gs-scene.is-on { transition: none; }
 }

@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 47
+V = 50
 BASE = "https://masruru675-blip.github.io/surur-app-info/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -21,7 +21,7 @@ BAR = ["how-it-works.html", "pricing.html", "faq.html"]
 
 GARDEN_SHOT = '''    <figure class="gs-phone"><img src="assets/img/app-garden.jpg" width="603" height="1311" loading="lazy" alt="The garden in Surūr: beds for each surah inside a wall, with the memorised ayahs planted and the recently revised ones lit."></figure>
 '''
-GARDEN_SECTION = '''  <section class="gs-sec gs-app" data-stop="quarter:3" data-demo="hold">
+GARDEN_SECTION = '''  <section class="gs-sec gs-app gs-own" data-stop="quarter:3" data-narrow="whole" data-demo="hold">
     <div class="gs-card">
       <h2>Your own garden, in the app</h2>
       <p>It grows from your records.</p>

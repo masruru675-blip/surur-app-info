@@ -143,3 +143,10 @@ Each phase ends with a look in the built-in browser at desktop and phone sizes, 
 ## Opening without seeds, 22 December 2026
 
 The owner found the flying seeds off-putting, so they are gone (this replaces the seeds described above). The garden comes up out of the dark, the lamps light from the gate to the far wall and the plants rise behind them, in about four seconds. Reduce Motion and the other pages only fade in.
+
+## Phones, 22 December 2026
+
+- On phones the home page has no boxed cards and no solid bar: the words lie along the bottom on a fade, and each scene is framed by its own words (`lensYs`), not by the tallest card.
+- App screens are left out, or cropped to the part that matters (Today). `data-narrow` gives a scene a different view on phones.
+- With no cursor, the view drifts slowly and leans with a sideways drag.
+- The demonstrations use Juz 28 to 30 (831 lines, 1,132 ayahs). Free and Premium are explained only on Pricing and in one answer.

@@ -432,7 +432,7 @@
     if (l.k === 'sky') return { tx: 195, ty: 246, tz: -193, dist: 1200, pitch: -0.105, yaw: 0 };
     // The first and last screens: just inside the gate, a little above the plants, looking down the water.
     if (l.k === 'hero') return { tx: narrow() ? 236 : 195, ty: 40, tz: 262, dist: 200, pitch: -0.03, yaw: 0 };
-    if (l.k === 'quarter') { var r = C.QUADS[l.q]; return fitRect(r[0] - 4, r[1] - 4, r[0] + r[2] + 4, r[1] + r[3] + 4, narrow() ? 0.95 : 0.8, freeBox([-0.94, -0.8, 0.94, 0.8]), 0); }
+    if (l.k === 'quarter') { var r = C.QUADS[l.q]; return fitRect(r[0] - 4, r[1] - 4, r[0] + r[2] + 4, r[1] + r[3] + 4, 0.8, freeBox(narrow() && mode === 'story' ? [-1.08, -0.98, 1.08, 0.86] : [-0.94, -0.8, 0.94, 0.8]), 0); }
     if (l.k === 'bed') {
       // Look down more steeply until the eye is inside the south wall.
       b = BEDS[l.n]; var c, pt = 0.6;
@@ -683,9 +683,8 @@
     root.classList.add('is-staged'); staged = true; scenes[nearSec].classList.add('is-on');
     var vh = scenes[0].offsetHeight, wide = window.innerWidth > 700;
     var fits = scenes.every(function (d) {
-      var c = d.querySelector('.gs-card, .gs-in'), f = d.querySelector('.gs-phone'), room = vh - c.offsetHeight - 24 - 76;
-      if (f) f.style.setProperty('--ph', wide ? '' : Math.min(vh * 0.58, 480, room - 16) + 'px');
-      return wide ? c.offsetTop + c.offsetHeight + 16 <= vh : room >= (f ? 230 : 0);
+      var c = d.querySelector('.gs-card, .gs-in'), f = d.querySelector('.gs-phone');
+      return wide ? c.offsetTop + c.offsetHeight + 16 <= vh : c.offsetHeight + (f ? f.offsetHeight : 0) + 150 <= vh;
     });
     if (!fits) { root.classList.remove('is-staged'); staged = false; }
   }
@@ -694,26 +693,32 @@
     if (!root.classList.contains('is-live')) setTimeout(function () { root.classList.add('is-live'); }, 200);
     document.dispatchEvent(new Event('gs-scene'));
   }
+  var lensYs = null; // on phones, how far up each scene's words push the garden
   function layoutStory() {
     if (!secs.length || mode !== 'story') return;
     setStage();
     var cards = [].slice.call(storyEl.querySelectorAll('.gs-card, [data-lens]')), wide = window.innerWidth > 700;
     lensX = 0; lensY = 0;
     if (cards.length && wide) lensX = Math.max.apply(null, cards.map(function (c) { return c.getBoundingClientRect().right; })) / W * 0.5 + 0.02;
-    else if (cards.length) lensY = (Math.max.apply(null, cards.map(function (c) { return c.offsetHeight; })) + 36) / H * 0.5;
     var VH = staged ? scenes[0].offsetHeight : window.innerHeight; anchors = secs.map(function (el) { return el.offsetTop + el.offsetHeight / 2 - VH / 2; }); anchors[0] = 0;
-    lensMix = 1; views = secs.map(function (el) {
-      var fig = el.classList.contains('gs-record') && el.querySelector('.gs-phone'), stop = parseStop(el.getAttribute('data-stop'));
-      if (!fig) return stopView(stop);
+    lensYs = wide ? null : secs.map(function (el) {
+      var c = el.querySelector('.gs-card, [data-lens]'), f = staged && el.querySelector('.gs-phone'); if (!c) return 0;
+      return (c.offsetHeight + (f ? f.offsetHeight + 16 : 0) + 24 + (staged ? H - VH : 0)) / H * 0.5;
+    });
+    lensMix = 1; views = secs.map(function (el, i) {
+      if (lensYs) lensY = lensYs[i];
+      var fig = el.classList.contains('gs-record') && el.querySelector('.gs-phone'), stop = parseStop(!wide && el.getAttribute('data-narrow') || el.getAttribute('data-stop'));
+      if (!fig || !fig.offsetHeight) return stopView(stop);
       // Frame the bed in the strip the phone leaves free, then slide the camera so it lands there.
       var r = fig.getBoundingClientRect(), keep = lensX, v;
       gap = wide ? [el.querySelector('.gs-card').getBoundingClientRect().right / W * 2 - 1, r.left / W * 2 - 1] : [r.right / W * 2 - 1, 1];
       lensX = (gap[0] + gap[1]) / 2; v = stopView(stop); v.tx += (keep - lensX) * v.dist * Math.tan(0.31) * W / H;
       lensX = keep; gap = null; return v;
     });
-    lensY = Math.min(lensY, 0.3); blooms = secs.map(function (el) { return +(el.getAttribute('data-bloom') || 0); });
+    if (lensYs) lensYs = lensYs.map(function (v) { return Math.min(v, 0.32); }); blooms = secs.map(function (el) { return +(el.getAttribute('data-bloom') || 0); });
     hasCard = secs.map(function (el) { return el.querySelector('.gs-card, [data-lens]') ? 1 : 0; });
   }
+  var lean = 0, leanTo = 0, dragX = 0;
   function storyGoal() {
     if (!anchors.length) return;
     if (anchors.length === 1) { anchors.push(1e9); views.push(views[0]); hasCard.push(hasCard[0]); blooms.push(blooms[0]); } // a page of one section
@@ -725,9 +730,12 @@
     t = reduced.matches ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t);
     // Where the next section has less, hold until the camera is well away, so nothing is seen to shrink.
     var ba = blooms[i], bb = blooms[i + 1]; bloomTo = bb < ba ? (t < 0.8 ? ba : bb) : ba + (bb - ba) * t;
+    if (lensYs) lensY = lensYs[i] + ((i + 1 < lensYs.length ? lensYs[i + 1] : lensYs[i]) - lensYs[i]) * t;
     if (look) { KEYS.forEach(function (k) { goal[k] = look[k]; }); lensMix = 1; return; }
-    var A = views[i], B = views[i + 1]; lensMix = hasCard[i] + (hasCard[i + 1] - hasCard[i]) * t;
+    var A = views[i], B = views[i + 1]; lensMix = lensYs ? 1 : hasCard[i] + (hasCard[i + 1] - hasCard[i]) * t;
     KEYS.forEach(function (k) { goal[k] = k === 'dist' ? Math.exp(Math.log(A.dist) + (Math.log(B.dist) - Math.log(A.dist)) * t) : A[k] + (B[k] - A[k]) * t; });
+    // Without a cursor to move, the view on a phone drifts slowly and leans with a sideways drag.
+    if (lensYs && !reduced.matches && !quiet) { lean += (leanTo - lean) * 0.12; goal.yaw += lean + Math.sin(performance.now() / 5200) * 0.045; }
   }
   // ---------- The demonstrations ----------
   // Each plays by itself when its section is the nearest one; one button carries it on. They use the app's rules:
@@ -820,8 +828,10 @@
   // On a phone the light follows the finger, scrolling included, and goes out a moment after it lifts.
   var touchOff = 0;
   function touchLight(e) { if (mode !== 'story' || !e.touches.length || e.target.closest && e.target.closest('a, button, summary')) return; lampTill = 0; clearTimeout(touchOff); var g = groundAt(e.touches[0].clientX, e.touches[0].clientY); if (g) { lantern.on = true; lantern.x = g[0]; lantern.z = g[1]; } }
+  window.addEventListener('touchstart', function (e) { if (e.touches.length) dragX = e.touches[0].clientX; }, { passive: true });
+  window.addEventListener('touchmove', function (e) { if (e.touches.length) leanTo = Math.max(-0.4, Math.min(0.4, (dragX - e.touches[0].clientX) * 0.0035)); }, { passive: true });
   window.addEventListener('touchstart', touchLight, { passive: true }); window.addEventListener('touchmove', touchLight, { passive: true });
-  ['touchend', 'touchcancel'].forEach(function (n) { window.addEventListener(n, function () { clearTimeout(touchOff); touchOff = setTimeout(function () { if (mode === 'story' && !lampTill) lantern.on = false; }, 900); }, { passive: true }); });
+  ['touchend', 'touchcancel'].forEach(function (n) { window.addEventListener(n, function () { leanTo = 0; clearTimeout(touchOff); touchOff = setTimeout(function () { if (mode === 'story' && !lampTill) lantern.on = false; }, 900); }, { passive: true }); });
 
   // Wander: the garden alone, with every gesture of the rail, and one tap back to the page.
   var pageBtn = document.getElementById('glpage'), wanderBtn = document.querySelector('[data-wander]'), savedY = 0;
