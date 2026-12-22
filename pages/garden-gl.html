@@ -1,4 +1,4 @@
-{"title": "Surūr: the garden (preview)", "description": "A preview of the new garden renderer.", "bare": true, "noindex": true, "body_class": "gl-page", "scripts": ["garden-core.js?v=1", "garden-gl.js?v=9"]}
+{"title": "Surūr: the garden (preview)", "description": "A preview of the new garden renderer.", "bare": true, "noindex": true, "body_class": "gl-page", "scripts": ["garden-core.js?v=1", "garden-gl.js?v=12"]}
 ---
 <style>
   .gl-page { margin: 0; overflow: hidden; background: #070A14; overscroll-behavior: none; }
@@ -6,6 +6,16 @@
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   .gl-note { position: absolute; inset: auto 1rem 1.5rem; margin: 0; text-align: center; color: #F4EEDD; font: 500 1rem/1.4 var(--sans); display: none; }
   .no-webgl .gl-note { display: block; }
+  .gl-back { position: absolute; top: max(1rem, env(safe-area-inset-top)); left: max(1rem, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: .4rem;
+    min-height: 46px; padding: 0 1.1rem 0 .85rem; border-radius: 999px; border: 1px solid rgb(244 238 221 / .22); background: rgb(10 14 32 / .5); color: #F4EEDD;
+    font: 600 1rem/1 var(--sans); cursor: pointer; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: gl-pop .35s cubic-bezier(.2,.8,.2,1.2); }
+  .gl-back[hidden] { display: none; }
+  .gl-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .gl-back:focus-visible, #gl:focus-visible { outline: 3px solid #D8B465; outline-offset: 3px; }
+  @keyframes gl-pop { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .gl-back { animation: none; } }
 </style>
-<canvas id="gl" role="img" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+<canvas id="gl" tabindex="0" role="img" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
+<button type="button" class="gl-back" id="glback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Whole garden</button>
+<p class="sr-only" id="gllive" aria-live="polite"></p>
 <p class="gl-note">This preview needs WebGL 2. <a href="index.html" style="color:#D8B465">Open the garden</a></p>

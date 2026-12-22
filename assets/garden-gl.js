@@ -310,40 +310,103 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  // ---------- Camera (phase 1: free; phase 2 adds the rail and its stops) ----------
+  // ---------- Camera: one rail of stops ----------
+  // From low to high: ground (eye level by one bed), bed, quarter, the whole garden, the sky. The gate is the
+  // ground stop at the entrance. Every gesture ends on a stop, and every stop is one gesture from the next.
   var cam = { tx: 195, ty: 0, tz: 250, dist: 520, pitch: 0.7, yaw: 0 }, goal = { tx: 195, ty: 0, tz: 250, dist: 520, pitch: 0.7, yaw: 0 };
-  // Distance at which the whole garden fits the screen at the current pitch, leaving a band of sky.
-  function fit() {
-    var save = { tx: cam.tx, tz: cam.tz, dist: cam.dist, pitch: cam.pitch };
-    goal.pitch = W / H < 0.75 ? 1.0 : 0.7;
-    cam.tx = 195; cam.tz = 250; cam.pitch = goal.pitch;
-    var lo = 100, hi = 3000;
-    for (var it = 0; it < 30; it++) {
-      cam.dist = (lo + hi) / 2; matrices(); var ok = true;
-      [[0, 0], [390, 0], [0, 490], [390, 490]].forEach(function (c) { var v = mul4(VP, [c[0], 0, c[1], 1]); var x = v[0] / v[3], y = v[1] / v[3]; if (Math.abs(x) > 0.94 || y > 0.72 || y < -0.94) ok = false; });
-      if (ok) hi = cam.dist; else lo = cam.dist;
-    }
-    goal.tx = 195; goal.tz = 250; goal.dist = hi;
-    cam.tx = save.tx; cam.tz = save.tz; cam.dist = save.dist; cam.pitch = save.pitch;
-    goal.ty = 0;
+  var lv = { k: 'whole' }, free = false, glide = 3.2, onStop = function () {};
+  var VP, INVVP, EYE, KEYS = ['tx', 'ty', 'tz', 'dist', 'pitch', 'yaw'];
+  function mul4(m, v) { var o = [0, 0, 0, 0]; for (var r = 0; r < 4; r++) for (var k = 0; k < 4; k++) o[r] += m[k * 4 + r] * v[k]; return o; }
+  function mats(c) {
+    var cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+    var eye = [c.tx + Math.sin(c.yaw) * cp * c.dist, c.ty + sp * c.dist, c.tz + Math.cos(c.yaw) * cp * c.dist];
+    return { vp: mul(persp(0.62, W / H, 2, 4000), lookAt(eye, [c.tx, c.ty, c.tz], [0, 1, 0])), eye: eye };
   }
-  var VP, INVVP, EYE;
-  function matrices() {
-    var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-    EYE = [cam.tx + Math.sin(cam.yaw) * cp * cam.dist, cam.ty + sp * cam.dist, cam.tz + Math.cos(cam.yaw) * cp * cam.dist];
-    var pm = persp(0.62, W / H, 2, 4000), vm = lookAt(EYE, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
-    VP = mul(pm, vm); INVVP = inv(VP);
-  }
+  function matrices() { var m = mats(cam); VP = m.vp; EYE = m.eye; INVVP = inv(VP); }
   function groundAt(px, py) {
     var nx = px / W * 2 - 1, ny = 1 - py / H * 2, a = mul4(INVVP, [nx, ny, -1, 1]), b = mul4(INVVP, [nx, ny, 1, 1]);
     a = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; b = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
-    if (a[1] - b[1] <= 1e-6) return null; var t = a[1] / (a[1] - b[1]); return [a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t];
+    if (a[1] - b[1] <= 1e-6) return null; var t = a[1] / (a[1] - b[1]); if (t > 60) return null;
+    return [a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t];
   }
-  function mul4(m, v) { var o = [0, 0, 0, 0]; for (var r = 0; r < 4; r++) for (var k = 0; k < 4; k++) o[r] += m[k * 4 + r] * v[k]; return o; }
+  // The nearest distance at which a patch of ground (and anything up to height h on it) fits a box on screen.
+  function fitRect(x0, z0, x1, z1, pitch, box, h) {
+    var c = { tx: (x0 + x1) / 2, ty: 0, tz: (z0 + z1) / 2, pitch: pitch, yaw: 0, dist: 0 }, lo = 10, hi = 4000;
+    for (var it = 0; it < 32; it++) {
+      c.dist = (lo + hi) / 2; var vp = mats(c).vp, ok = true;
+      [[x0, 0, z0], [x1, 0, z0], [x0, 0, z1], [x1, 0, z1], [x0, h, z0], [x1, h, z0]].forEach(function (p) {
+        var v = mul4(vp, [p[0], p[1], p[2], 1]); if (v[3] <= 0) { ok = false; return; }
+        var x = v[0] / v[3], y = v[1] / v[3]; if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) ok = false;
+      });
+      if (ok) hi = c.dist; else lo = c.dist;
+    }
+    c.dist = hi; return c;
+  }
+  function narrow() { return W / H < 0.75; }
+  function stopView(l) {
+    var b;
+    if (l.k === 'whole') return fitRect(0, 0, 390, 490, narrow() ? 1.0 : 0.7, [-0.94, -0.92, 0.94, 0.74], 0);
+    if (l.k === 'sky') return { tx: 195, ty: 246, tz: -193, dist: 1200, pitch: -0.105, yaw: 0 };
+    if (l.k === 'quarter') { var r = C.QUADS[l.q]; return fitRect(r[0] - 4, r[1] - 4, r[0] + r[2] + 4, r[1] + r[3] + 4, narrow() ? 0.95 : 0.8, [-0.94, -0.8, 0.94, 0.8], 0); }
+    if (l.k === 'bed') { b = BEDS[l.n]; var c = fitRect(b.x - 3, b.y - 3, b.x + b.w + 3, b.y + b.h + 3, 0.6, [-0.7, -0.5, 0.7, 0.55], 10); c.dist = Math.max(c.dist, 55); return c; }
+    if (l.k === 'ground') { b = BEDS[l.n]; return { tx: b.x + b.w / 2, ty: 5, tz: b.y + b.h * 0.3, dist: Math.max(36, b.h * 0.95 + b.w * 0.3), pitch: 0.17, yaw: 0 }; }
+    return { tx: 195, ty: 9, tz: 300, dist: 195, pitch: 0.06, yaw: 0 }; // gate
+  }
+  function rank(k) { return k === 'gate' ? 0 : ['ground', 'bed', 'quarter', 'whole', 'sky'].indexOf(k); }
+  function go(l, now) {
+    lv = l; free = false; var v = stopView(l); KEYS.forEach(function (k) { goal[k] = v[k]; });
+    if (now || reduced.matches) KEYS.forEach(function (k) { cam[k] = goal[k]; });
+    onStop(l);
+  }
+  function nearestBed(x, z) {
+    var best = 1, bd = 1e9;
+    for (var n = 1; n <= 114; n++) { var b = BEDS[n], dx = Math.max(b.x - x, 0, x - b.x - b.w), dz = Math.max(b.y - z, 0, z - b.y - b.h), d = dx * dx + dz * dz; if (d < bd) { bd = d; best = n; } }
+    return best;
+  }
+  function quadAt(x, z) { return (x > C.FOUNT.x ? 1 : 0) + (z > C.FOUNT.y ? 2 : 0); }
+  function quadOf(n) { var b = BEDS[n]; return quadAt(b.x + b.w / 2, b.y + b.h / 2); }
+  function inGarden(g) { return g && g[0] > 8 && g[0] < 382 && g[1] > 8 && g[1] < 476; }
+  function stepIn(g) {
+    var x = g ? g[0] : cam.tx, z = g ? g[1] : cam.tz;
+    if (lv.k === 'sky') go({ k: 'whole' });
+    else if (lv.k === 'whole') go({ k: 'quarter', q: quadAt(x, z) });
+    else if (lv.k === 'quarter') go({ k: 'bed', n: nearestBed(x, z) });
+    else if (lv.k === 'bed') go({ k: 'ground', n: lv.n });
+    else if (lv.k === 'gate') go({ k: 'whole' });
+  }
+  function stepOut() {
+    if (lv.k === 'ground') go({ k: 'bed', n: lv.n });
+    else if (lv.k === 'bed') go({ k: 'quarter', q: quadOf(lv.n) });
+    else if (lv.k === 'quarter' || lv.k === 'gate') go({ k: 'whole' });
+    else if (lv.k === 'whole') go({ k: 'sky' });
+  }
+  // The bed next to this one in a direction on the ground (dx, dz), preferring beds straight ahead.
+  function neighbour(n, dx, dz) {
+    var b = BEDS[n], cx = b.x + b.w / 2, cz = b.y + b.h / 2, best = 0, bd = 1e9;
+    for (var m = 1; m <= 114; m++) {
+      if (m === n) continue; var c = BEDS[m], ox = c.x + c.w / 2 - cx, oz = c.y + c.h / 2 - cz, along = ox * dx + oz * dz;
+      if (along <= 1) continue; var side = Math.abs(ox * dz - oz * dx), d = along + side * 2.5; if (d < bd) { bd = d; best = m; }
+    }
+    return best;
+  }
+  function move(dx, dz) {
+    if (lv.k === 'bed' || lv.k === 'ground') { var m = neighbour(lv.n, dx, dz); if (m) go({ k: lv.k, n: m }); }
+    else if (lv.k === 'quarter') { var q = lv.q, nx = (q & 1) + dx, nz = (q >> 1) + dz; if (nx >= 0 && nx <= 1 && nz >= 0 && nz <= 1) go({ k: 'quarter', q: nx + nz * 2 }); }
+    else if (lv.k === 'whole') go({ k: 'quarter', q: (dx > 0 ? 1 : 0) + (dz > 0 ? 2 : 0) });
+  }
+  // After a free move, land on the stop nearest in height, then nearest in place, nudged the way the hand was going.
+  function settle(bias, byHeight) {
+    var x = cam.tx + (bias ? bias[0] : 0), z = cam.tz + (bias ? bias[1] : 0), n = nearestBed(x, z);
+    var opts = byHeight ? [{ k: 'ground', n: n }, { k: 'bed', n: n }, { k: 'quarter', q: quadAt(x, z) }, { k: 'whole' }, { k: 'sky' }] :
+      lv.k === 'quarter' ? [{ k: 'quarter', q: quadAt(x, z) }] : lv.k === 'bed' || lv.k === 'ground' ? [{ k: lv.k, n: n }] : [lv];
+    var best = opts[0], bd = 1e9;
+    opts.forEach(function (o) { var d = Math.abs(Math.log(cam.dist / stopView(o).dist)); if (d < bd) { bd = d; best = o; } });
+    go(best);
+  }
 
   // ---------- Moon phase for tonight (mean synodic month from the new moon of 6 Jan 2000, 18:14 UTC) ----------
   var PHASE = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1;
-  var MOON = norm([-0.3, 0.5, -1]);
+  var MOON = norm([-0.24, 0.4, -1]);
 
   // ---------- Frame ----------
   var lantern = { x: -999, z: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, last = t0, frames = [];
@@ -385,7 +448,8 @@
   function frame(now) {
     raf = 0;
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
-    var k = reduced.matches ? 1 : 1 - Math.exp(-dt * 6);
+    var rdt = Math.min(1, (now - (frame.prev || now)) / 1000); frame.prev = now;
+    var k = reduced.matches || free ? 1 : 1 - Math.exp(-rdt * glide);
     ['tx', 'ty', 'tz', 'pitch', 'yaw'].forEach(function (p) { cam[p] += (goal[p] - cam[p]) * k; });
     cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(goal.dist) - Math.log(cam.dist)) * k);
     lantern.s += ((lantern.on ? 1 : 0) - lantern.s) * (1 - Math.exp(-dt * 5));
@@ -394,45 +458,87 @@
     raf = requestAnimationFrame(frame);
   }
 
-  // ---------- Look around (phase 1 preview controls) ----------
-  var ptrs = {}, drag = null, pinch = null;
-  function clampGoal() { goal.dist = Math.max(40, Math.min(1400, goal.dist)); goal.pitch = Math.max(0.12, Math.min(1.45, goal.pitch)); goal.tx = Math.max(-100, Math.min(490, goal.tx)); goal.tz = Math.max(-100, Math.min(640, goal.tz)); }
+  // ---------- Gestures ----------
+  // Wheel: one notch, one stop. Pinch: free, then settles by height. Drag: moves across (beds and quarters settle
+  // on the nearest), a small sway at the whole garden, a swipe to the next bed at eye level. Tap: one stop closer
+  // at that place; outside the walls, one stop back. Keys: arrows move across, Enter or + goes closer, Escape or - back.
+  var ptrs = {}, drag = null, pinch = null, hist = [];
+  function freeMode() { if (!free) { free = true; KEYS.forEach(function (k) { goal[k] = cam[k]; }); } }
+  function clampFree() { goal.tx = Math.max(-40, Math.min(430, goal.tx)); goal.tz = Math.max(-40, Math.min(560, goal.tz)); goal.dist = Math.max(25, Math.min(2200, goal.dist)); }
   cv.addEventListener('pointerdown', function (e) {
     ptrs[e.pointerId] = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     var ids = Object.keys(ptrs);
-    if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: goal.dist, y: (a[1] + b[1]) / 2, pitch: goal.pitch }; drag = null; return; }
-    drag = { x: e.clientX, y: e.clientY, tx: goal.tx, tz: goal.tz, pitch: goal.pitch, tilt: e.button === 2 || e.shiftKey };
+    if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; freeMode(); pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: goal.dist }; drag = null; return; }
+    drag = { x: e.clientX, y: e.clientY, g0: groundAt(e.clientX, e.clientY), moved: false, t: performance.now() }; hist = [];
   });
   cv.addEventListener('pointermove', function (e) {
-    var g = groundAt(e.clientX, e.clientY); if (g && e.pointerType === 'mouse') { lantern.x = g[0]; lantern.z = g[1]; lantern.on = true; }
+    var g = groundAt(e.clientX, e.clientY); if (e.pointerType === 'mouse') { lantern.on = !!g; if (g) { lantern.x = g[0]; lantern.z = g[1]; } }
     if (ptrs[e.pointerId]) ptrs[e.pointerId] = [e.clientX, e.clientY];
-    if (pinch) { var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]]; goal.dist = pinch.dist * pinch.d / Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])); goal.pitch = pinch.pitch + ((a[1] + b[1]) / 2 - pinch.y) * 0.004; clampGoal(); return; }
+    if (pinch) { var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]]; goal.dist = pinch.dist * pinch.d / Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])); clampFree(); cam.dist = goal.dist; return; }
     if (!drag) return;
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (drag.tilt) { goal.pitch = drag.pitch + dy * 0.004; }
-    else { var s = goal.dist / H * 1.1; goal.tx = drag.tx - dx * s; goal.tz = drag.tz - dy * s / Math.max(0.35, Math.sin(goal.pitch)); }
-    clampGoal();
+    if (!drag.moved && Math.hypot(dx, dy) > 7) drag.moved = true;
+    if (!drag.moved) return;
+    if ((lv.k === 'quarter' || lv.k === 'bed') && drag.g0) {
+      freeMode(); var gn = groundAt(e.clientX, e.clientY);
+      if (gn) { goal.tx += drag.g0[0] - gn[0]; goal.tz += drag.g0[1] - gn[1]; clampFree(); cam.tx = goal.tx; cam.tz = goal.tz; matrices(); }
+      hist.push([performance.now(), goal.tx, goal.tz]); if (hist.length > 8) hist.shift();
+    } else {
+      // At the whole garden, the sky and eye level the view leans with the hand and springs back.
+      var v = stopView(lv); goal.yaw = v.yaw - Math.max(-0.22, Math.min(0.22, dx * 0.0012)); goal.pitch = v.pitch + Math.max(-0.08, Math.min(0.08, dy * 0.0005));
+    }
   });
-  function up(e) { delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) pinch = null; drag = null; if (e.pointerType !== 'mouse') lantern.on = false; }
+  function up(e) {
+    delete ptrs[e.pointerId];
+    if (pinch) { if (Object.keys(ptrs).length < 2) { pinch = null; settle(null, true); } return; }
+    var d = drag; drag = null; if (e.pointerType !== 'mouse') lantern.on = false;
+    if (!d || e.type !== 'pointerup') { if (d) go(lv); return; }
+    var dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved) { var g = groundAt(e.clientX, e.clientY); if (lv.k !== 'sky' && !inGarden(g)) stepOut(); else stepIn(g); return; }
+    if (free) {
+      var bias = [0, 0]; if (hist.length > 1) { var h0 = hist[0], h1 = hist[hist.length - 1], dt = Math.max(16, h1[0] - h0[0]); bias = [(h1[1] - h0[1]) / dt * 220, (h1[2] - h0[2]) / dt * 220]; }
+      settle(bias);
+    } else if (lv.k === 'ground' && Math.hypot(dx, dy) > 40) {
+      if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1, 0); else move(0, dy < 0 ? -1 : 1);
+    } else if (lv.k === 'whole' && Math.abs(dy) > 120 && Math.abs(dy) > Math.abs(dx) * 1.5) { if (dy > 0) go({ k: 'sky' }); else go(lv); }
+    else go(lv);
+  }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', function () { lantern.on = false; });
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  cv.addEventListener('wheel', function (e) { e.preventDefault(); goal.dist *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); clampGoal(); }, { passive: false });
+  var wheelAcc = 0, wheelLock = 0;
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault(); var now = performance.now();
+    if (now < wheelLock) { wheelAcc = 0; return; }
+    wheelAcc += e.deltaY * (e.ctrlKey ? 5 : 1); if (Math.abs(wheelAcc) < 45) return;
+    var inward = wheelAcc < 0; wheelAcc = 0; wheelLock = now + 650;
+    if (inward) stepIn(groundAt(e.clientX, e.clientY)); else stepOut();
+  }, { passive: false });
   window.addEventListener('keydown', function (e) {
-    var k = e.key, s = goal.dist * 0.08;
-    if (k === 'ArrowLeft') goal.tx -= s; else if (k === 'ArrowRight') goal.tx += s; else if (k === 'ArrowUp') goal.tz -= s; else if (k === 'ArrowDown') goal.tz += s;
-    else if (k === '+' || k === '=') goal.dist *= 0.8; else if (k === '-') goal.dist *= 1.25;
-    else if (k === 'PageUp') goal.pitch += 0.08; else if (k === 'PageDown') goal.pitch -= 0.08; else return;
-    e.preventDefault(); clampGoal();
+    var k = e.key;
+    if (k === 'ArrowLeft') move(-1, 0); else if (k === 'ArrowRight') move(1, 0); else if (k === 'ArrowUp') move(0, -1); else if (k === 'ArrowDown') move(0, 1);
+    else if (k === 'Enter' || k === '+' || k === '=') stepIn(null); else if (k === 'Escape' || k === '-' || k === 'Backspace') stepOut(); else if (k === 'Home') go({ k: 'whole' });
+    else return;
+    e.preventDefault();
   });
+  var back = document.getElementById('glback');
+  if (back) back.addEventListener('click', function () { go({ k: 'whole' }); cv.focus({ preventScroll: true }); });
+  var live = document.getElementById('gllive');
+  onStop = function (l) {
+    if (back) back.hidden = l.k === 'whole';
+    if (live) live.textContent = l.k === 'whole' ? 'The whole garden.' : l.k === 'sky' ? 'Above the garden.' : l.k === 'gate' ? 'At the gate.' :
+      l.k === 'quarter' ? ['North-west', 'North-east', 'South-west', 'South-east'][l.q] + ' quarter.' : C.NAMES[l.n - 1] + (l.k === 'ground' ? ', close up.' : '.');
+  };
 
-  window.addEventListener('resize', function () { resize(); fit(); });
+  window.addEventListener('resize', function () { resize(); if (!free) go(lv, true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
-  resize(); fit(); cam.dist = goal.dist; cam.pitch = goal.pitch;
+  resize(); go({ k: 'whole' }, true);
   if (debug) {
     // Measures GPU time per frame by rendering n frames and waiting for each to finish.
     window.__gardenBench = function (n) { n = n || 30; matrices(); var a = performance.now(); var px = new Uint8Array(4); for (var i = 0; i < n; i++) { render(a + i * 16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - a) / n).toFixed(2); };
-    window.__gardenCam = function (o) { for (var k in o) { goal[k] = o[k]; cam[k] = o[k]; } };
+    window.__gardenCam = function (o) { free = true; for (var k in o) { goal[k] = o[k]; cam[k] = o[k]; } };
+    window.__gardenGo = function (l, now) { go(l, now); return stopView(l); };
+    window.__gardenLv = function () { return JSON.stringify(lv) + ' ' + JSON.stringify(cam, function (k, v) { return typeof v === 'number' ? +v.toFixed(2) : v; }); };
     window.__gardenInfo = function () { return { w: cv.width, h: cv.height, dpr: DPR, half: HALF, phase: +PHASE.toFixed(3), plants: NP }; };
   }
   raf = requestAnimationFrame(frame);
