@@ -63,10 +63,14 @@ button { font: inherit; color: inherit; }
 .hero-links { display: flex; flex-direction: column; align-items: center; gap: .5rem; margin-top: 1.6rem; }
 html:not(.is-staged) #water, html:not(.is-staged) .scene:first-child .words { height: max(100svh, 33rem); }
 .is-staged #water { position: fixed; height: 100vh; height: 100lvh; }
-.is-staged .scene { height: 110vh; height: 110svh; } .is-staged .is-record, .is-staged .is-whole { height: 240vh; height: 240svh; } .is-staged .is-revise { height: 190vh; height: 190svh; } .is-staged .scene:last-child { height: 100vh; height: 100svh; }
+.is-staged { scroll-snap-type: y mandatory; } .is-staged .scene { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; } .is-staged .foot { scroll-snap-align: end; }
 .is-staged .scene .words { position: fixed; top: max(5rem, 11.5vh); left: 0; right: 0; min-height: 0; padding-block: 0; opacity: 0; pointer-events: none; color: var(--text); }
 .is-staged .scene .words.is-on { opacity: 1; } .is-staged .words.is-on > * { pointer-events: auto; }
-.is-live .words { transition: opacity .18s ease; } .is-live .words.is-on { transition: opacity .45s ease .16s; }
+/* Shown when a scene has finished playing: there is more below. */
+.on { display: none; } .is-staged .on { display: grid; place-items: center; position: fixed; z-index: 1; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--canvas); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.on::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--title); border-bottom: 2px solid var(--title); transform: translateY(-3px) rotate(45deg); } .is-ready[data-tone="night"] .on { opacity: 1; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(6px); } }
+.act { min-height: 48px; margin-top: 1.1rem; padding: 0 2.2rem; border: 0; border-radius: 14px; background: #F4EEDD; color: #171C30; font: 600 1.1rem/1 var(--sans); cursor: pointer; transition: transform .12s, box-shadow .4s; } .act:active { transform: scale(.96); } .act.is-due { box-shadow: 0 0 0 5px color-mix(in srgb, #D8B465 55%, transparent); }
 .foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.6rem; padding: 1.2rem 1rem max(1.4rem, env(safe-area-inset-bottom)); background: var(--canvas); border-top: 1px solid var(--line); }
 .foot a { padding: .6rem 0; color: var(--text); font-size: 1rem; text-decoration: none; } .foot a:hover, .foot a[aria-current] { color: var(--title); }
 .qr { display: none; margin: 1.4rem auto 0; } .qr img { width: 104px; height: 104px; margin: 0 auto; padding: 6px; border-radius: 12px; background: #F4EEDD; image-rendering: pixelated; } .qr figcaption { margin-top: .4rem; font-size: 1rem; }

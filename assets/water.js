@@ -311,7 +311,7 @@
       stems.forEach(function (f, i) {
         var at = now + (o.ms || 0) * i / N, on = i < (o.count === undefined ? N : o.count) ? 1 : 0, gr = clamp((o.grow === undefined ? 0.6 : o.grow) * (0.85 + f.hue * 0.3)), gold = typeof o.gold === 'function' ? o.gold(i) : o.gold ? 1 : 0;
         if (f.onTo !== on) { f.onTo = on; f.onAt = at; } if (f.grTo !== gr) { f.grTo = gr; f.grAt = at; }
-        if (f.goldTo !== gold || (o.again && gold)) { f.goldTo = gold; f.goldAt = at; f.hit = 0; }
+        if (f.goldTo !== gold || (o.again && gold)) { if (gold > f.goldTo || o.again) f.hit = 0; f.goldTo = gold; f.goldAt = at; }
         if (o.now) { f.on = on; f.gr = gr; }
       });
       if (o.disc !== undefined) discTo = o.disc; marksTo = o.marks ? 1 : 0; kick();
