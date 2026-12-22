@@ -1,21 +1,21 @@
-{"title": "Surūr: the garden (preview)", "description": "Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation, in beta on iPhone.", "bare": true, "noindex": true, "body_class": "gl-page", "styles": ["story.css?v=6"], "scripts": ["garden-core.js?v=1", "garden-gl.js?v=32"]}
+{"title": "Surūr: the garden (preview)", "description": "Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation, in beta on iPhone.", "bare": true, "noindex": true, "body_class": "gl-page", "styles": ["story.css?v=7"], "scripts": ["garden-core.js?v=1", "garden-gl.js?v=32"]}
 ---
 <canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
 
 <header class="gs-bar" data-bar>
   <a class="gs-mark" href="#top">Surūr</a>
-  <a class="gs-join" href="about.html" data-beta tabindex="-1">Join the beta</a>
+  {{BETA_BAR}}
 </header>
 
-<main class="gs-story" data-story>
+<main id="main" class="gs-story" data-story>
   <section class="gs-sec gs-hero" id="top" data-stop="sky">
     <div class="gs-in">
       <h1>Surūr</h1>
       <p>Record your hifdh.<br>Know what to revise next.</p>
-      <a class="gs-join" href="about.html" data-beta data-hero-join>Join the beta</a>
-      <p class="gs-note">In beta on iPhone.</p>
+      {{BETA_HERO}}
+      <p class="gs-note">{{BETA_NOTE}}</p>
     </div>
-    <a class="gs-cue" href="#start">See how it works</a>
+    {{BETA_CUE}}
   </section>
 
   <section class="gs-sec" id="start" data-stop="whole" data-demo="know">
@@ -75,22 +75,19 @@
   <section class="gs-sec gs-end" data-stop="sky">
     <div class="gs-in">
       <h2>Keep it growing</h2>
-      <p>Surūr is in beta on iPhone.</p>
-      <div class="gs-acts">
-        <a class="gs-join" href="about.html" data-beta>Join the beta</a>
-        <button type="button" class="gs-quiet gs-wander" data-wander>Wander the garden</button>
-      </div>
+      <p>{{BETA_NOTE}}</p>
+      {{BETA_END}}
     </div>
   </section>
 </main>
 
 <nav class="gs-foot" aria-label="More about Surūr">
-  <a href="about.html">About</a>
   <a href="how-it-works.html">How it works</a>
   <a href="pricing.html">Pricing</a>
   <a href="faq.html">Questions</a>
   <a href="support.html">Support</a>
   <a href="privacy.html">Privacy</a>
+  <button type="button" class="gs-wander" data-wander>Wander the garden</button>
 </nav>
 
 <button type="button" class="gl-back" id="glpage" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to the page</button>

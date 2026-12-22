@@ -9,6 +9,10 @@ import json, pathlib, random, html
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://masruru675-blip.github.io/surur-app-info/"
 
+# The public TestFlight link. Paste it between the quotes and run this script: every "Join the beta" button appears.
+# While it is empty the site says sign-up isn't open and shows no such button.
+BETA_URL = ""
+
 MARK = ('<svg viewBox="263 343 497 337" aria-hidden="true" focusable="false">'
         '<path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg>')
 
@@ -37,6 +41,18 @@ def stars(seed=7, n=34, w=1200, h=700, cls="stars", twinkle=0):
             f'<g fill="currentColor">{"".join(out)}</g></svg>')
 
 
+def beta():
+    """The parts of the home page that depend on whether anyone can join the beta."""
+    if BETA_URL:
+        url = html.escape(BETA_URL)
+        join = f'<a class="gs-join" href="{url}" data-beta>Join the beta</a>'
+        return {"{{BETA_BAR}}": join.replace("data-beta", 'tabindex="-1"'), "{{BETA_HERO}}": join, "{{BETA_END}}": join,
+                "{{BETA_CUE}}": '<a class="gs-cue" href="#start">See how it works</a>', "{{BETA_NOTE}}": "In beta on iPhone."}
+    return {"{{BETA_BAR}}": "", "{{BETA_CUE}}": "", "{{BETA_HERO}}": '<a class="gs-join" href="#start">See how it works</a>',
+            "{{BETA_END}}": '<a class="gs-join" href="how-it-works.html">Read how it works</a>',
+            "{{BETA_NOTE}}": "In beta on iPhone. Sign-up isn’t open yet."}
+
+
 def page(name, meta, body):
     title = meta["title"]
     desc = meta["description"]
@@ -56,6 +72,8 @@ def page(name, meta, body):
     for sheet in meta.get("styles", []):
         script = f'<link rel="stylesheet" href="assets/{sheet}">\n' + script
     body = body.replace("{{STARS}}", stars()).replace("{{SKY}}", stars(seed=11, n=64, w=1600, h=900, cls="sky", twinkle=14))
+    for token, value in beta().items():
+        body = body.replace(token, value)
     body_cls = f' class="{meta["body_class"]}"' if meta.get("body_class") else ""
     header = "" if bare else f"""<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
@@ -72,6 +90,8 @@ def page(name, meta, body):
   </div>
 </footer>
 """
+    # A bare page brings its own <main>.
+    content = body.strip() if bare else f'<main id="main">\n{body.strip()}\n</main>'
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -99,9 +119,7 @@ def page(name, meta, body):
 <link rel="stylesheet" href="assets/site.css?v=19">
 {schema}{script}</head>
 <body{body_cls}>
-{header}<main id="main">
-{body.strip()}
-</main>
+{header}{content}
 {footer}</body>
 </html>
 """

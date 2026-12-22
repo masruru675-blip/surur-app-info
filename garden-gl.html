@@ -24,29 +24,28 @@
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=19">
-<link rel="stylesheet" href="assets/story.css?v=6">
+<link rel="stylesheet" href="assets/story.css?v=7">
 <script src="assets/site.js?v=18" defer></script>
 <script src="assets/garden-core.js?v=1" defer></script>
 <script src="assets/garden-gl.js?v=32" defer></script>
 </head>
 <body class="gl-page">
-<main id="main">
 <canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
 
 <header class="gs-bar" data-bar>
   <a class="gs-mark" href="#top">Surūr</a>
-  <a class="gs-join" href="about.html" data-beta tabindex="-1">Join the beta</a>
+  
 </header>
 
-<main class="gs-story" data-story>
+<main id="main" class="gs-story" data-story>
   <section class="gs-sec gs-hero" id="top" data-stop="sky">
     <div class="gs-in">
       <h1>Surūr</h1>
       <p>Record your hifdh.<br>Know what to revise next.</p>
-      <a class="gs-join" href="about.html" data-beta data-hero-join>Join the beta</a>
-      <p class="gs-note">In beta on iPhone.</p>
+      <a class="gs-join" href="#start">See how it works</a>
+      <p class="gs-note">In beta on iPhone. Sign-up isn’t open yet.</p>
     </div>
-    <a class="gs-cue" href="#start">See how it works</a>
+    
   </section>
 
   <section class="gs-sec" id="start" data-stop="whole" data-demo="know">
@@ -106,28 +105,24 @@
   <section class="gs-sec gs-end" data-stop="sky">
     <div class="gs-in">
       <h2>Keep it growing</h2>
-      <p>Surūr is in beta on iPhone.</p>
-      <div class="gs-acts">
-        <a class="gs-join" href="about.html" data-beta>Join the beta</a>
-        <button type="button" class="gs-quiet gs-wander" data-wander>Wander the garden</button>
-      </div>
+      <p>In beta on iPhone. Sign-up isn’t open yet.</p>
+      <a class="gs-join" href="how-it-works.html">Read how it works</a>
     </div>
   </section>
 </main>
 
 <nav class="gs-foot" aria-label="More about Surūr">
-  <a href="about.html">About</a>
   <a href="how-it-works.html">How it works</a>
   <a href="pricing.html">Pricing</a>
   <a href="faq.html">Questions</a>
   <a href="support.html">Support</a>
   <a href="privacy.html">Privacy</a>
+  <button type="button" class="gs-wander" data-wander>Wander the garden</button>
 </nav>
 
 <button type="button" class="gl-back" id="glpage" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to the page</button>
 <button type="button" class="gl-back" id="glback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Whole garden</button>
 <p class="sr-only" id="gllive" aria-live="polite"></p>
 <p class="gl-note">This browser can’t show the 3D garden.</p>
-</main>
 </body>
 </html>
