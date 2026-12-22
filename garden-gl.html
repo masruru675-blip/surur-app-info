@@ -24,10 +24,10 @@
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=19">
-<link rel="stylesheet" href="assets/story.css?v=3">
+<link rel="stylesheet" href="assets/story.css?v=4">
 <script src="assets/site.js?v=18" defer></script>
 <script src="assets/garden-core.js?v=1" defer></script>
-<script src="assets/garden-gl.js?v=27" defer></script>
+<script src="assets/garden-gl.js?v=31" defer></script>
 </head>
 <body class="gl-page">
 <main id="main">
@@ -56,24 +56,27 @@
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="quarter:3">
+  <section class="gs-sec" data-stop="whole" data-demo="know">
     <div class="gs-card">
       <h2>Start with what you already know</h2>
-      <p>Add it by surah, juz or page, or the whole Qur’an. It shows as grown, with no made-up history.</p>
+      <p>Add it by surah, juz or page, or the whole Qur’an. It shows as grown, with no invented history.</p>
+      <button type="button" class="gs-act" data-act="more" hidden>Add Juz 1–5</button>
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="bed:67">
+  <section class="gs-sec" data-stop="bed:67" data-demo="record">
     <div class="gs-card">
       <h2>Record in two steps</h2>
-      <p>Choose the passage, then save. Growth counts the days you practise, not how many times you save.</p>
+      <p>Choose the passage, then save. Growth counts the days you revise, not how many times you save.</p>
+      <button type="button" class="gs-act" data-act="record" hidden>Record the next day</button>
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="ground:67">
+  <section class="gs-sec" data-stop="ground:67" data-demo="light">
     <div class="gs-card">
       <h2>Revision keeps it lit</h2>
       <p>Light shows how recently you revised, and fades over weeks. Growth never goes back.</p>
+      <button type="button" class="gs-act" data-act="revise" hidden>Revise Al‑Mulk</button>
     </div>
   </section>
 
@@ -84,10 +87,10 @@
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="quarter:1">
+  <section class="gs-sec" data-stop="quarter:3" data-demo="plan">
     <div class="gs-card">
       <h2>A revision plan you can follow</h2>
-      <p>Premium splits what you know into equal daily portions, so all of it comes round in turn.</p>
+      <p>Premium splits what you know into equal daily portions. Here, Juz 30 over seven days.</p>
     </div>
   </section>
 

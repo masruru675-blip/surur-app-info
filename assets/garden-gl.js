@@ -40,7 +40,7 @@
   // above a plan of light: every ayah a dot, every bed outlined in thin gold. uFar blends from one to the other.
   var COMMON = [
     'precision highp float;',
-    'uniform float uTime; uniform vec3 uCam; uniform vec3 uFog; uniform vec3 uLamps[10]; uniform vec3 uLantern; uniform vec3 uMoonDir; uniform float uFogNear; uniform float uReveal; uniform float uOpenT; uniform float uFar;',
+    'uniform float uTime; uniform vec3 uCam; uniform vec3 uFog; uniform vec3 uLamps[10]; uniform vec3 uLantern; uniform vec3 uMoonDir; uniform float uFogNear; uniform float uReveal; uniform float uOpenT; uniform float uFar; uniform vec4 uPick; uniform float uPickA;',
     'float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
     // Warm light from the lamps and the visitor's lantern at a point.
     'vec3 lampLight(vec3 p){ vec3 s=vec3(0.); for(int i=0;i<10;i++){ vec3 d=uLamps[i]-p; float q=dot(d,d); s+=vec3(1.,.72,.42)*(240./(q+140.)); }',
@@ -95,6 +95,9 @@
     // From above: each bed drawn in a thin gold line, a pixel wide whatever the distance.
     '  float fw=fwidth(m.r); float line=fw>.002?1.-clamp(abs(m.r-.5)/fw-.5,0.,1.):0.;',
     '  lit=mix(lit,vec3(.78,.63,.34),line*uFar*.75);',
+    // The chosen passage: a gold line around its bed.
+    '  vec2 pq=abs(p-uPick.xy)-uPick.zw; float pd=abs(length(max(pq,0.))+min(max(pq.x,pq.y),0.)); float pw=max(fwidth(pd),.001);',
+    '  lit=mix(lit,vec3(1.,.8,.42),(1.-smoothstep(.12,.12+pw,pd))*uPickA);',
     '  o=vec4(fogged(lit,vW),1.);',
     '}'].join('\n');
 
@@ -135,7 +138,10 @@
     '    col=vKind<.5?vec3(.17,.34,.27):mix(vec3(.15,.31,.26),vec3(.23,.43,.34),fh);',
     '    float bl=step(.88,fh)*smoothstep(.5,.75,vG)*step(.5,vKind); col=mix(col,vec3(.78,.72,.56),bl); glow=bl;',
     '  }',
-    '  vec3 lit=col*min(shade(n,vW),vec3(1.25))+vec3(1.,.78,.42)*vLight*(.04+.45*glow);',
+    // Recently revised: the leaves warm a little and some facets catch the light.
+    '  float hot=vPart<.5&&vKind>.5&&vKind<2.5?smoothstep(.68,.95,fh)*(1.-glow):0.;',
+    '  col=mix(col,vec3(1.,.74,.4),(hot*.75+(vPart<.5?.2:vPart<1.5?.5:0.))*vLight);',
+    '  vec3 lit=col*min(shade(n,vW),vec3(1.25))+col*vLight*.4+vec3(1.,.7,.32)*vLight*(.05+.16*hot+.16*glow);',
     '  o=vec4(fogged(lit,vW),1.);',
     '}'].join('\n');
 
@@ -148,11 +154,11 @@
     '  if(ap<=0.||uFar<=0.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; return; }',
     '  vG=aB.y*aB.w; vLight=aB.z*aB.w;',
     '  vec4 c=uVP*vec4(aA.x,.4,aA.y,1.); gl_Position=c;',
-    '  vCore=clamp(aA.z*(.55+.45*vG)*uPx/c.w*1.1,1.5*uDpr,8.*uDpr)*ap; vSize=vCore*3.; gl_PointSize=vSize;',
+    '  vCore=clamp(aA.z*(.45+.8*vG)*uPx/c.w*1.1,1.5*uDpr,8.*uDpr)*ap; vSize=vCore*3.; gl_PointSize=vSize;',
     '}'].join('\n');
   var DOT_FS = '#version 300 es\nprecision highp float; uniform float uFar; uniform float uReveal; in float vSize; in float vCore; in float vLight; in float vG; out vec4 o;' +
     'void main(){ float d=length(gl_PointCoord-.5)*vSize, r=vCore*.5; float a=clamp(r-d+.5,0.,1.); float halo=vLight*.3*exp(-pow(d/(r*2.4),2.)*2.)*(1.-a);' +
-    ' vec3 dim=vec3(.45,.58,.62)*(.4+.45*vG), gold=vec3(1.,.8,.46)*(.75+.5*vLight); vec3 col=mix(dim,gold,vLight);' +
+    ' vec3 dim=mix(vec3(.19,.26,.32),vec3(.62,.9,.72),smoothstep(.1,.5,vG)), gold=vec3(1.,.8,.46)*(.75+.5*vLight); vec3 col=mix(dim,gold,vLight);' +
     ' o=vec4((col*a+vec3(1.,.78,.42)*halo)*uFar*uReveal,1.); }';
 
   // Lamps and fireflies: small crisp lights.
@@ -256,7 +262,7 @@
       for (var k = 0; k < 5; k++) { var a = k / 5 * 6.2832; m.tri([0, 0.82, 0], [Math.cos(a - 0.42) * 0.17, 0.87, Math.sin(a - 0.42) * 0.17], [Math.cos(a + 0.42) * 0.17, 0.87, Math.sin(a + 0.42) * 0.17], 1); }
       m.ico(0, 0.85, 0, 0.045, 0.035, 0.045, 1, 0);
     });
-    var shrub = build(function (m) { m.ico(0, 0.4, 0, 0.5, 0.42, 0.5, 0, 0.16); });
+    var shrub = build(function (m) { m.ico(-0.02, 0.44, -0.04, 0.3, 0.34, 0.3, 0, 0.18); m.ico(0.27, 0.27, 0.08, 0.23, 0.25, 0.23, 0, 0.2); m.ico(-0.25, 0.24, 0.12, 0.22, 0.22, 0.22, 0, 0.2); m.ico(0.04, 0.2, 0.28, 0.2, 0.2, 0.2, 0, 0.2); });
     var tree = build(function (m) { m.prism(5, 0.05, 0.03, 0, 0.52, 2); m.ico(0, 0.66, 0, 0.33, 0.29, 0.33, 0, 0.18); m.ico(0.14, 0.5, 0.06, 0.17, 0.15, 0.17, 0, 0.2); });
     var cypress = build(function (m) { m.prism(6, 0.075, 0.11, 0, 0.3, 0); m.prism(6, 0.11, 0, 0.3, 1, 0); });
     var all = [], first = [];
@@ -329,6 +335,31 @@
     for (var i = 0; i < TOTAL; i++) { instB[slotOf[i] * 4 + 1] = growth[i]; instB[slotOf[i] * 4 + 2] = light[i]; }
     gl.bindBuffer(gl.ARRAY_BUFFER, bufB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, instB);
   })();
+
+  // ---------- The garden's state: growth only ever rises; light may dim and return ----------
+  // Every ayah moves towards a target from a set time, so a bed can fill in muṣḥaf order.
+  if (!/[?&]sample/.test(location.search)) growth.fill(0.1);
+  var gTo = growth.slice(), lTo = light.slice(), gAt = new Float64Array(TOTAL), lAt = new Float64Array(TOTAL), busyTill = 0, fade = null;
+  var pick = { x: 0, z: 0, w: 1, h: 1, a: 0, to: 0, at: 0 };
+  function grow(i, days, at) { gTo[i] = Math.max(gTo[i], C.ayahGrowth(days)); gAt[i] = at; busyTill = Math.max(busyTill, at + 2500); }
+  function lightTo(i, v, at) { lTo[i] = v; lAt[i] = at; busyTill = Math.max(busyTill, at + 2500); }
+  function tickGarden(now, dt) {
+    pick.a += ((now >= pick.at ? pick.to : 0) - pick.a) * (1 - Math.exp(-dt * 7));
+    if (fade && now >= fade.at) {
+      // Thirty days go by; the light follows the app's own rule.
+      var p = Math.min(1, (now - fade.at) / fade.ms), v = C.ayahLight(30 * p);
+      for (var j = fade.a; j <= fade.b; j++) { light[j] = Math.min(light[j], v); lTo[j] = v; }
+      busyTill = Math.max(busyTill, now + 100); if (p >= 1) fade = null;
+    }
+    if (now > busyTill) return;
+    var kg = reduced.matches ? 1 : 1 - Math.exp(-dt * 4.5), kl = 1 - Math.exp(-dt * 6), last = now + 60 > busyTill;
+    for (var i = 0; i < TOTAL; i++) {
+      if (now >= gAt[i]) growth[i] = last ? gTo[i] : growth[i] + (gTo[i] - growth[i]) * kg;
+      if (now >= lAt[i]) light[i] = last ? lTo[i] : light[i] + (lTo[i] - light[i]) * kl;
+      var s = slotOf[i] * 4; instB[s + 1] = growth[i]; instB[s + 2] = light[i];
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, instB);
+  }
 
   // ---------- Canvas size ----------
   var W = 1, H = 1, DPR = 1, uFarNow = 0;
@@ -491,6 +522,7 @@
     if (u.uTime) gl.uniform1f(u.uTime, t); if (u.uCam) gl.uniform3fv(u.uCam, EYE); if (u.uFog) gl.uniform3f(u.uFog, 0.085, 0.11, 0.23);
     if (u.uLamps) gl.uniform3fv(u.uLamps, lampFlat); if (u.uLantern) gl.uniform3f(u.uLantern, lantern.x, lantern.z, lantern.s);
     if (u.uMoonDir) gl.uniform3fv(u.uMoonDir, MOON); if (u.uFogNear) gl.uniform1f(u.uFogNear, cam.dist * 0.85); if (u.uReveal) gl.uniform1f(u.uReveal, open.reveal); if (u.uOpenT) gl.uniform1f(u.uOpenT, open.t); if (u.uFar) gl.uniform1f(u.uFar, uFarNow); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, VP);
+    if (u.uPick) { gl.uniform4f(u.uPick, pick.x, pick.z, pick.w, pick.h); gl.uniform1f(u.uPickA, pick.a); }
   }
   function render(now) {
     var t = reduced.matches ? 0 : (now - t0) / 1000;
@@ -528,7 +560,7 @@
     var k = reduced.matches || free ? 1 : 1 - Math.exp(-rdt * glide);
     ['tx', 'ty', 'tz', 'pitch', 'yaw'].forEach(function (p) { cam[p] += (goal[p] - cam[p]) * k; });
     cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(goal.dist) - Math.log(cam.dist)) * k);
-    tickOpening(now);
+    tickOpening(now); tickDemo(now); tickGarden(now, rdt);
     lantern.s += ((lantern.on ? 1 : 0) - lantern.s) * (1 - Math.exp(-dt * 5));
     matrices(); render(now);
     if (debug) { frames.push(dt); if (frames.length > 60) frames.shift(); }
@@ -633,10 +665,47 @@
     if (!anchors.length) return;
     var y = window.scrollY, i = 0; while (i < anchors.length - 2 && y > anchors[i + 1]) i++;
     var a = anchors[i], b = anchors[i + 1], t = b > a ? Math.min(1, Math.max(0, (y - a) / (b - a))) : 0;
+    nearSec = t < 0.5 ? i : i + 1;
     t = reduced.matches ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t);
     var A = views[i], B = views[i + 1]; lensMix = hasCard[i] + (hasCard[i + 1] - hasCard[i]) * t;
     KEYS.forEach(function (k) { goal[k] = k === 'dist' ? Math.exp(Math.log(A.dist) + (Math.log(B.dist) - Math.log(A.dist)) * t) : A[k] + (B[k] - A[k]) * t; });
   }
+  // ---------- The demonstrations ----------
+  // Each plays by itself when its section is the nearest one; one button carries it on. They use the app's rules:
+  // memorised before joining = 7 growth days and no light; growth counts distinct revision days; full light for
+  // 3 days, gone by 30; a revision cycle splits what is known into equal portions.
+  var nearSec = 0, shownSec = -1, demo = '', known = false, more = false, mulkDays = 0, J30 = C.juzRange(30), MULK = [C.START[66], C.START[67] - 1];
+  function wave(a, b, at, ms, fn) { var n = b - a + 1; for (var i = a; i <= b; i++) fn(i, reduced.matches ? at : at + (i - a) / n * ms); }
+  function knowJuz30(at) { if (known) return; known = true; wave(J30[0], J30[1], at, 1600, function (i, t) { grow(i, 7, t); }); }
+  function knowMore(at) { if (more) return; more = true; wave(0, C.juzRange(5)[1], at, 2200, function (i, t) { grow(i, 7, t); }); }
+  function reviseMulk(at) { mulkDays++; fade = null; wave(MULK[0], MULK[1], at, 700, function (i, t) { grow(i, mulkDays, t); lightTo(i, 1, t); }); }
+  function fadeMulk(at) { fade = { a: MULK[0], b: MULK[1], at: at, ms: 3200 }; busyTill = Math.max(busyTill, at + 100); }
+  function playWeek(at) {
+    var n = J30[1] - J30[0] + 1;
+    for (var i = J30[0]; i <= J30[1]; i++) lightTo(i, 0, at);
+    for (var d = 0; d < 7; d++) wave(J30[0] + Math.round(n * d / 7), J30[0] + Math.round(n * (d + 1) / 7) - 1, at + 900 + d * 480, 420, function (i, t) { lightTo(i, 1, t); grow(i, 8, t); });
+  }
+  function tickDemo(now) {
+    if (mode !== 'story' || nearSec === shownSec || (open.on && open.t < 7.4)) return;
+    shownSec = nearSec; demo = secs[nearSec].getAttribute('data-demo') || ''; fade = null; pick.to = 0;
+    if (demo) knowJuz30(now + (demo === 'know' ? 500 : 0));
+    if (demo === 'record') {
+      var b = BEDS[67]; pick.x = b.x + b.w / 2; pick.z = b.y + b.h / 2; pick.w = b.w / 2 + 0.6; pick.h = b.h / 2 + 0.6; pick.to = 1; pick.at = now + 400;
+      if (!mulkDays) reviseMulk(now + 1300);
+    }
+    if (demo === 'light') { if (!mulkDays) reviseMulk(now); else wave(MULK[0], MULK[1], now, 1, function (i, t) { lightTo(i, 1, t); }); fadeMulk(now + 1400); }
+    if (demo === 'plan') playWeek(now);
+  }
+  [].forEach.call(document.querySelectorAll('[data-act]'), function (btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var now = performance.now(), act = btn.getAttribute('data-act'), say = '';
+      if (act === 'more') { if (more) return; knowJuz30(now); knowMore(now); btn.textContent = say = 'Juz 1–5 added'; btn.setAttribute('aria-disabled', 'true'); }
+      else { reviseMulk(now); if (act === 'revise') fadeMulk(now + 3200); say = 'Al-Mulk, revised on ' + C.plural(mulkDays, 'day') + '.'; }
+      if (live) live.textContent = say;
+    });
+  });
+
   // The bar gains its Join the beta once the first screen's button has scrolled away.
   // It hides again whenever another Join the beta is on screen, so there is never more than one.
   var bar = document.querySelector('[data-bar]'), joins = storyEl ? [].slice.call(storyEl.querySelectorAll('[data-beta]')) : [];
