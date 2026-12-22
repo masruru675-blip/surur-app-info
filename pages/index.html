@@ -1,4 +1,4 @@
-{"title": "Surūr: a private hifdh tracker for iPhone", "description": "Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation, in beta on iPhone.", "bare": true, "body_class": "gl-page", "styles": ["story.css?v=7"], "scripts": ["garden-core.js?v=1", "garden-gl.js?v=32"],
+{"title": "Surūr: a private hifdh tracker for iPhone", "description": "Record your hifdh and know what to revise next. A private tracker for memorisation, revision and recitation, in beta on iPhone.", "bare": true, "body_class": "gl-page", "styles": ["story.css?v=11"], "scripts": ["garden-core.js?v=1", "garden-gl.js?v=36"],
  "schema": [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationApplication", "operatingSystem": "iOS", "description": "A private journal for Qur’an memorisation (hifdh), revision and recitation, with revision guidance and optional sharing with a Qur’an buddy or a class.", "url": "https://masruru675-blip.github.io/surur-app-info/"}]}
 ---
 <canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
@@ -9,10 +9,10 @@
 </header>
 
 <main id="main" class="gs-story" data-story>
-  <section class="gs-sec gs-hero" id="top" data-stop="sky">
+  <section class="gs-sec gs-hero" id="top" data-stop="hero">
     <div class="gs-in">
-      <h1>Surūr</h1>
-      <p>Record your hifdh.<br>Know what to revise next.</p>
+      <h1>Record your hifdh.<br>Know what to revise next.</h1>
+      <p>Surūr is a private tracker for memorisation, revision and recitation.</p>
       {{BETA_HERO}}
       <p class="gs-note">{{BETA_NOTE}}</p>
     </div>
@@ -39,7 +39,7 @@
   <section class="gs-sec" data-stop="ground:67" data-demo="light">
     <div class="gs-card">
       <h2>Revision keeps it lit</h2>
-      <p>Light shows how recently you revised, and fades over weeks. Growth never goes back.</p>
+      <p>Light shows how recently you revised, and fades over weeks. Growth never goes back. No streaks, points or rankings.</p>
       <button type="button" class="gs-act" data-act="revise" hidden>Revise Al‑Mulk</button>
     </div>
   </section>
@@ -59,13 +59,6 @@
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="quarter:0">
-    <div class="gs-card">
-      <h2>Three kinds of practice, kept apart</h2>
-      <p>Memorisation, revision and recitation each have their own progress. No streaks, points or rankings.</p>
-    </div>
-  </section>
-
   <section class="gs-sec" data-stop="gate">
     <div class="gs-card">
       <h2>With a buddy or a class</h2>
@@ -73,11 +66,12 @@
     </div>
   </section>
 
-  <section class="gs-sec gs-end" data-stop="sky">
+  <section class="gs-sec gs-end" data-stop="hero">
     <div class="gs-in">
       <h2>Keep it growing</h2>
-      <p>{{BETA_NOTE}}</p>
+      <p class="gs-full">A full garden, with every surah revised over months.</p>
       {{BETA_END}}
+      <p class="gs-note">{{BETA_NOTE}}</p>
     </div>
   </section>
 </main>

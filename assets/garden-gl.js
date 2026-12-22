@@ -31,7 +31,7 @@
     o[0] = (a[5] * b11 - a[6] * b10 + a[7] * b09) * d; o[1] = (a[2] * b10 - a[1] * b11 - a[3] * b09) * d; o[2] = (a[13] * b05 - a[14] * b04 + a[15] * b03) * d; o[3] = (a[10] * b04 - a[9] * b05 - a[11] * b03) * d;
     o[4] = (a[6] * b08 - a[4] * b11 - a[7] * b07) * d; o[5] = (a[0] * b11 - a[2] * b08 + a[3] * b07) * d; o[6] = (a[14] * b02 - a[12] * b05 - a[15] * b01) * d; o[7] = (a[8] * b05 - a[10] * b02 + a[11] * b01) * d;
     o[8] = (a[4] * b10 - a[5] * b08 + a[7] * b06) * d; o[9] = (a[1] * b08 - a[0] * b10 - a[3] * b06) * d; o[10] = (a[12] * b04 - a[13] * b02 + a[15] * b00) * d; o[11] = (a[9] * b02 - a[8] * b04 - a[11] * b00) * d;
-    o[12] = (a[5] * b07 - a[4] * b09 - a[6] * b06) * d; o[13] = (a[0] * b09 - a[1] * b07 + a[2] * b06) * d; o[14] = (a[13] * b01 - a[12] * b03 - a[15] * b00) * d; o[15] = (a[8] * b03 - a[9] * b01 + a[10] * b00) * d;
+    o[12] = (a[5] * b07 - a[4] * b09 - a[6] * b06) * d; o[13] = (a[0] * b09 - a[1] * b07 + a[2] * b06) * d; o[14] = (a[13] * b01 - a[12] * b03 - a[14] * b00) * d; o[15] = (a[8] * b03 - a[9] * b01 + a[10] * b00) * d;
     return o;
   }
 
@@ -40,13 +40,15 @@
   // above a plan of light: every ayah a dot, every bed outlined in thin gold. uFar blends from one to the other.
   var COMMON = [
     'precision highp float;',
-    'uniform float uTime; uniform vec3 uCam; uniform vec3 uFog; uniform vec3 uLamps[10]; uniform vec3 uLantern; uniform vec3 uMoonDir; uniform float uFogNear; uniform float uReveal; uniform float uOpenT; uniform float uFar; uniform vec4 uPick; uniform float uPickA;',
+    'uniform float uTime; uniform vec3 uCam; uniform vec3 uFog; uniform vec3 uLamps[10]; uniform vec3 uLantern; uniform vec3 uMoonDir; uniform float uFogNear; uniform float uReveal; uniform float uOpenT; uniform float uFar; uniform vec4 uPick; uniform float uPickA; uniform float uBloom;',
     'float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
+    // The ending: the whole garden fills in from the gate to the far wall as the page scrolls. x is growth, y is light.
+    'vec2 bloom(vec4 a, float id){ if(id>=6236.) return vec2(0.); float k=smoothstep(0.,1.,clamp(uBloom*1.6-(1.-a.y/490.)*.6,0.,1.)); return k*vec2(.62+.38*hash(a.xy*.37),step(.45,hash(floor(a.xy/30.)+2.))); }',
     // Warm light from the lamps and the visitor's lantern at a point.
     'vec3 lampLight(vec3 p){ vec3 s=vec3(0.); for(int i=0;i<10;i++){ vec3 d=uLamps[i]-p; float q=dot(d,d); s+=vec3(1.,.72,.42)*(240./(q+140.)); }',
-    '  vec2 dl=p.xz-uLantern.xy; s+=vec3(1.,.8,.5)*uLantern.z*(420./(dot(dl,dl)+320.)); return s; }',
+    '  vec2 dl=p.xz-uLantern.xy; s+=vec3(1.,.8,.5)*uLantern.z*(1000./(dot(dl,dl)+380.)); return s; }',
     // Moonlit facets: a cool ambient that is brighter on top, the moon, and the lamps.
-    'vec3 shade(vec3 n, vec3 p){ return vec3(.6,.66,.9)*(.5+.3*n.y)+vec3(.42,.45,.58)*max(dot(n,uMoonDir),0.)+min(lampLight(p+n*1.5),vec3(1.1))*.6; }',
+    'vec3 shade(vec3 n, vec3 p){ return vec3(.6,.66,.9)*(.5+.3*n.y)+vec3(.42,.45,.58)*max(dot(n,uMoonDir),0.)+min(lampLight(p+n*1.5),vec3(1.9))*.6; }',
     'vec3 fogged(vec3 c, vec3 p){ float d=max(0.,length(p-uCam)-uFogNear); return mix(c,uFog,1.-exp(-d*d*0.0000012))*uReveal; }'
   ].join('\n');
 
@@ -63,7 +65,7 @@
     '      float tw=.8+.2*sin(uTime*(1.+hs*3.)+hs*40.); col+=vec3(.85,.88,1.)*b*tw*(1.-smoothstep(px*.6,px*1.4,dd))*smoothstep(0.,.2,h); }',
     '  }',
     // The moon, lit as it is tonight: a clean disc, its dark side faintly visible, and a narrow halo.
-    '  vec3 md=uMoonDir, rt=normalize(cross(md,vec3(0.,1.,0.))), up=cross(rt,md); float R=.045;',
+    '  vec3 md=uMoonDir, rt=normalize(cross(md,vec3(0.,1.,0.))), up=cross(rt,md); float R=.024;',
     '  vec2 l=vec2(dot(d,rt),dot(d,up))/R; float rr=length(l); float facing=step(0.,dot(d,md));',
     '  float ang=6.2832*uPhase; vec3 L=vec3(sin(ang),0.,-cos(ang)); float illum=.5-.5*cos(ang);',
     '  if(facing>0.){',
@@ -87,9 +89,9 @@
     '  col=mix(col,vec3(.21,.25,.41),m.b*(1.-m.r));',
     '  col=mix(col,vec3(.085,.085,.15),m.r);',
     '  if(m.g>.5){',
-    '    float wv=sin(p.y*.35+p.x*.08+uTime*.6)+.5*sin(p.y*.9-uTime*.9+p.x*.3);',
+    '    float wv=sin(p.y*.35+p.x*.25+uTime*.6)*.7+.5*sin(p.y*.9-uTime*.9+p.x*.6)+.45*sin(p.x*1.1-p.y*.23+uTime*.4);',
     '    col=vec3(.085,.14,.29)+vec3(.02,.035,.06)*smoothstep(.6,1.3,wv);',
-    '    vec3 V=normalize(uCam-vW); vec3 Rf=reflect(-V,vec3(0.,1.,0.)); col+=vec3(.85,.85,.8)*smoothstep(.992,.997,dot(Rf,uMoonDir));',
+    '    vec3 V=normalize(uCam-vW); vec3 Rf=reflect(-V,vec3(0.,1.,0.)); float mg=smoothstep(.955,1.,dot(Rf,uMoonDir)); col+=vec3(.34,.37,.46)*mg*smoothstep(.55,1.4,wv);',
     '  }',
     '  vec3 lit=col*(vec3(.92,.96,1.08)+min(lampLight(vW+vec3(0.,1.,0.)),vec3(1.4))*.85);',
     // From above: each bed drawn in a thin gold line, a pixel wide whatever the distance.
@@ -116,13 +118,13 @@
     'void main(){',
     '  float ap=aId<6236.?clamp((uOpenT-(4.6+aId/6236.*2.8))/.45,0.,1.):clamp((uOpenT-5.)/2.,0.,1.);',
     '  if(ap<=0.||uMeshFade<=0.){ gl_Position=vec4(2.,2.,2.,1.); return; }',
-    '  float kind=aB.x, g=aB.y*aB.w*ap, s=.3+.7*g, pr=aA.z*1.35*(kind>2.5?1.:.25+.75*ap);',
+    '  float kind=aB.x, g=max(aB.y,bloom(aA,aId).x)*aB.w*ap, s=.3+.7*g, pr=aA.z*1.35*(kind>2.5?1.:.25+.75*ap);',
     '  float h=kind>2.5?pr:kind>1.5?pr*3.*s:kind>.5?pr*2.3*s:pr*3.*s;',
     '  float a=aA.w*6.2832, c=cos(a), sn=sin(a);',
     '  vec3 q=aP*vec3(.88+.24*fract(aA.w*7.),.92+.16*fract(aA.w*3.),.88+.24*fract(aA.w*13.));',
     '  q.x+=(kind>2.5?.008:.03)*q.y*q.y*sin(uTime*1.1+aA.w*6.283);',
     '  vec3 p=vec3(aA.x,0.,aA.y)+vec3(c*q.x-sn*q.z,q.y,sn*q.x+c*q.z)*h;',
-    '  vW=p; vPart=aF.x; vFace=aF.y; vSeed=aA.w; vLight=aB.z*aB.w; vG=g; vKind=kind;',
+    '  vW=p; vPart=aF.x; vFace=aF.y; vSeed=aA.w; vLight=max(aB.z,bloom(aA,aId).y)*aB.w; vG=g; vKind=kind;',
     '  gl_Position=uVP*vec4(p,1.);',
     '}'].join('\n');
   var PLANT_FS = '#version 300 es\n' + COMMON + [
@@ -133,15 +135,14 @@
     '  float fh=hash(vec2(vFace*1.37+3.,vSeed*91.)); vec3 col; float glow=0.;',
     '  if(vKind>2.5) col=mix(vec3(.1,.2,.21),vec3(.13,.26,.26),fh);',
     '  else if(vPart>1.5) col=vec3(.19,.14,.12);',
-    '  else if(vPart>.5){ col=mix(vec3(.84,.78,.62),vec3(.94,.87,.7),fh); col=mix(vec3(.2,.38,.3),col,smoothstep(.15,.5,vG)); glow=smoothstep(.15,.5,vG); }',
+    '  else if(vPart>.5){ col=mix(vec3(.84,.78,.62),vec3(.94,.87,.7),fh); float bo=vKind<.5?smoothstep(.15,.5,vG):smoothstep(.45,.75,vG); col=mix(vec3(.2,.38,.3),col,bo); glow=bo; }',
     '  else {',
     '    col=vKind<.5?vec3(.17,.34,.27):mix(vec3(.15,.31,.26),vec3(.23,.43,.34),fh);',
-    '    float bl=step(.88,fh)*smoothstep(.5,.75,vG)*step(.5,vKind); col=mix(col,vec3(.78,.72,.56),bl); glow=bl;',
     '  }',
-    // Recently revised: the leaves warm a little and some facets catch the light.
-    '  float hot=vPart<.5&&vKind>.5&&vKind<2.5?smoothstep(.68,.95,fh)*(1.-glow):0.;',
-    '  col=mix(col,vec3(1.,.74,.4),(hot*.75+(vPart<.5?.2:vPart<1.5?.5:0.))*vLight);',
-    '  vec3 lit=col*min(shade(n,vW),vec3(1.25))+col*vLight*.4+vec3(1.,.7,.32)*vLight*(.05+.16*hot+.16*glow);',
+    // Recently revised: the whole plant warms, most at its top, as if lit from above.
+    '  float hot=vPart<1.5&&vKind<2.5?smoothstep(.1,.9,n.y)*(.6+.4*fh):0.;',
+    '  col=mix(col,vec3(1.,.66,.26),(hot*.34+(vPart<.5?.1:vPart<1.5?.4:0.))*vLight);',
+    '  vec3 lit=col*min(shade(n,vW),vec3(1.7))+col*vLight*.4+vec3(1.,.7,.32)*vLight*(.05+.16*hot+.16*glow);',
     '  o=vec4(fogged(lit,vW),1.);',
     '}'].join('\n');
 
@@ -152,7 +153,7 @@
     'void main(){',
     '  float ap=clamp((uOpenT-(4.6+aId/6236.*2.8))/.3,0.,1.);',
     '  if(ap<=0.||uFar<=0.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; return; }',
-    '  vG=aB.y*aB.w; vLight=aB.z*aB.w;',
+    '  vec2 bm=bloom(aA,aId); vG=max(aB.y,bm.x)*aB.w; vLight=max(aB.z,bm.y)*aB.w;',
     '  vec4 c=uVP*vec4(aA.x,.4,aA.y,1.); gl_Position=c;',
     '  vCore=clamp(aA.z*(.45+.8*vG)*uPx/c.w*1.1,1.5*uDpr,8.*uDpr)*ap; vSize=vCore*3.; gl_PointSize=vSize;',
     '}'].join('\n');
@@ -185,7 +186,7 @@
     '  float id=float(gl_InstanceID); float k=(uOpenT-(3.6+id/6236.*2.8+hash(vec2(id,1.7))*.15));',
     '  if(k<0.||k>1.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; vB=0.; return; }',
     '  float ee=k*k*(3.-2.*k); vec3 end=vec3(aA.x,.4,aA.y);',
-    '  vec3 p=mix(uL,end,ee)+vec3(0.,sin(3.1416*k)*(30.+hash(vec2(id,4.1))*40.),0.);',
+    '  vec3 p=mix(uL,end,ee)+vec3(0.,sin(3.1416*k)*(8.+hash(vec2(id,4.1))*20.),0.);',
     '  vec4 c=uVP*vec4(p,1.); gl_Position=c; gl_PointSize=max(4.,7.*uPx/c.w); vB=1.;',
     '}'].join('\n');
   var SEED_FS = '#version 300 es\nprecision highp float; in float vB; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; float core=1.-smoothstep(.3,.42,d); float halo=.25*exp(-d*d*5.)*(1.-core); o=vec4((vec3(1.,.86,.58)*core+vec3(1.,.75,.4)*halo)*vB,1.); }';
@@ -262,9 +263,27 @@
       for (var k = 0; k < 5; k++) { var a = k / 5 * 6.2832; m.tri([0, 0.82, 0], [Math.cos(a - 0.42) * 0.17, 0.87, Math.sin(a - 0.42) * 0.17], [Math.cos(a + 0.42) * 0.17, 0.87, Math.sin(a + 0.42) * 0.17], 1); }
       m.ico(0, 0.85, 0, 0.045, 0.035, 0.045, 1, 0);
     });
-    var shrub = build(function (m) { m.ico(-0.02, 0.44, -0.04, 0.3, 0.34, 0.3, 0, 0.18); m.ico(0.27, 0.27, 0.08, 0.23, 0.25, 0.23, 0, 0.2); m.ico(-0.25, 0.24, 0.12, 0.22, 0.22, 0.22, 0, 0.2); m.ico(0.04, 0.2, 0.28, 0.2, 0.2, 0.2, 0, 0.2); });
-    var tree = build(function (m) { m.prism(5, 0.05, 0.03, 0, 0.52, 2); m.ico(0, 0.66, 0, 0.33, 0.29, 0.33, 0, 0.18); m.ico(0.14, 0.5, 0.06, 0.17, 0.15, 0.17, 0, 0.2); });
-    var cypress = build(function (m) { m.prism(6, 0.075, 0.11, 0, 0.3, 0); m.prism(6, 0.11, 0, 0.3, 1, 0); });
+    // A blossom: eight faces, since thousands are drawn at once.
+    function gem(m, x, y, z, r) {
+      for (var k = 0; k < 4; k++) {
+        var a = k * 1.5708, b = a + 1.5708, p = [x + Math.cos(a) * r, y, z + Math.sin(a) * r], q = [x + Math.cos(b) * r, y, z + Math.sin(b) * r];
+        m.tri(p, q, [x, y + r * 0.8, z], 1); m.tri(p, q, [x, y - r * 0.8, z], 1);
+      }
+    }
+    // A tuft of folded leaves around a centre, tips outward, with a few blossoms near the top.
+    function tuft(m, cx, cy, cz, rx, ry, rz, n, wide, blossoms) {
+      for (var k = 0; k < n; k++) {
+        var y = 1 - (k + 0.5) / n * 1.15, q = Math.sqrt(1 - y * y), a = k * 2.39996, j = 0.86 + 0.28 * ((k * 0.618) % 1);
+        var d = [Math.cos(a) * q, y, Math.sin(a) * q], s = [-Math.sin(a) * wide, 0, Math.cos(a) * wide];
+        var at = function (r, sd, up) { return [cx + d[0] * rx * r * j + s[0] * sd, cy + d[1] * ry * r * j + up, cz + d[2] * rz * r * j + s[2] * sd]; };
+        var root = at(0.15, 0, 0), tip = at(1.08, 0, -0.03), mid = at(0.62, 0, 0.035);
+        m.tri(root, at(0.6, 1, 0), mid, 0); m.tri(root, mid, at(0.6, -1, 0), 0); m.tri(at(0.6, 1, 0), tip, mid, 0); m.tri(mid, tip, at(0.6, -1, 0), 0);
+        if (k < blossoms * 2 && k % 2 === 0) { var b = at(1.02, 0, 0.03); gem(m, b[0], b[1], b[2], 0.055); }
+      }
+    }
+    var shrub = build(function (m) { tuft(m, 0, 0.3, 0, 0.46, 0.5, 0.46, 20, 0.115, 4); });
+    var tree = build(function (m) { m.prism(5, 0.05, 0.03, 0, 0.52, 2); tuft(m, 0, 0.64, 0, 0.36, 0.34, 0.36, 20, 0.105, 4); });
+    var cypress = build(function (m) { m.prism(6, 0.06, 0.115, 0, 0.22, 0); m.prism(6, 0.115, 0.09, 0.22, 0.6, 0); m.prism(6, 0.09, 0, 0.6, 1, 0); });
     var all = [], first = [];
     [flower, shrub, tree, cypress].forEach(function (a) { first.push(all.length / 5); Array.prototype.push.apply(all, a); });
     return { data: new Float32Array(all), first: first, count: [flower, shrub, tree, cypress].map(function (a) { return a.length / 5; }) };
@@ -362,10 +381,11 @@
   }
 
   // ---------- Canvas size ----------
-  var W = 1, H = 1, DPR = 1, uFarNow = 0;
+  var W = 1, H = 1, DPR = 1, uFarNow = 0, sharp = 1;
   function resize() {
     var css = cv.getBoundingClientRect(); W = Math.max(1, css.width); H = Math.max(1, css.height);
     DPR = Math.min(window.devicePixelRatio || 1, 2); if (W * H * DPR * DPR > 2.6e6) DPR = Math.sqrt(2.6e6 / (W * H));
+    DPR *= sharp;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   }
 
@@ -412,6 +432,8 @@
     var b;
     if (l.k === 'whole') return fitRect(0, 0, 390, 490, narrow() ? 1.0 : 0.7, freeBox([-0.94, -0.92, 0.94, 0.74]), 0);
     if (l.k === 'sky') return { tx: 195, ty: 246, tz: -193, dist: 1200, pitch: -0.105, yaw: 0 };
+    // The first and last screens: just inside the gate, a little above the plants, looking down the water.
+    if (l.k === 'hero') return { tx: narrow() ? 236 : 195, ty: 40, tz: 262, dist: 200, pitch: -0.03, yaw: 0 };
     if (l.k === 'quarter') { var r = C.QUADS[l.q]; return fitRect(r[0] - 4, r[1] - 4, r[0] + r[2] + 4, r[1] + r[3] + 4, narrow() ? 0.95 : 0.8, freeBox([-0.94, -0.8, 0.94, 0.8]), 0); }
     if (l.k === 'bed') {
       // Look down more steeply until the eye is inside the south wall.
@@ -480,7 +502,7 @@
 
   // ---------- Moon phase for tonight (mean synodic month from the new moon of 6 Jan 2000, 18:14 UTC) ----------
   var PHASE = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1;
-  var MOON = norm([-0.17, 0.32, -1]);
+  var MOON = norm([-0.36, 0.23, -1]);
 
   // ---------- The opening ----------
   // Darkness; one light; “The Qur’an has 6,236 ayahs.”; the light breaks into a seed for every ayah, each flying to
@@ -505,7 +527,8 @@
     }
     open.t = t;
     if (mode === 'story' || open.story) {
-      open.story = true; var q = Math.min(1, Math.max(0, (t - 0.15) / 1.6)); open.reveal = q * q * (3 - 2 * q);
+      t = open.t = t * 1.35 + 1.4;
+      open.story = true; var q = Math.min(1, Math.max(0, (t - 1.4) / 1.8)); open.reveal = q * q * (3 - 2 * q);
       if (t > 9) endOpening(false);
       return;
     }
@@ -516,13 +539,13 @@
   }
 
   // ---------- Frame ----------
-  var lantern = { x: -999, z: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, last = t0, frames = [];
+  var bloom = 0, bloomTo = 0, lantern = { x: -999, z: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, last = t0, frames = [];
   function setCommon(pr, t) {
     var u = pr.u; gl.useProgram(pr.p);
     if (u.uTime) gl.uniform1f(u.uTime, t); if (u.uCam) gl.uniform3fv(u.uCam, EYE); if (u.uFog) gl.uniform3f(u.uFog, 0.085, 0.11, 0.23);
     if (u.uLamps) gl.uniform3fv(u.uLamps, lampFlat); if (u.uLantern) gl.uniform3f(u.uLantern, lantern.x, lantern.z, lantern.s);
     if (u.uMoonDir) gl.uniform3fv(u.uMoonDir, MOON); if (u.uFogNear) gl.uniform1f(u.uFogNear, cam.dist * 0.85); if (u.uReveal) gl.uniform1f(u.uReveal, open.reveal); if (u.uOpenT) gl.uniform1f(u.uOpenT, open.t); if (u.uFar) gl.uniform1f(u.uFar, uFarNow); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, VP);
-    if (u.uPick) { gl.uniform4f(u.uPick, pick.x, pick.z, pick.w, pick.h); gl.uniform1f(u.uPickA, pick.a); }
+    if (u.uBloom) gl.uniform1f(u.uBloom, bloom); if (u.uPick) { gl.uniform4f(u.uPick, pick.x, pick.z, pick.w, pick.h); gl.uniform1f(u.uPickA, pick.a); }
   }
   function render(now) {
     var t = reduced.matches ? 0 : (now - t0) / 1000;
@@ -546,20 +569,31 @@
     if (far > 0) { setCommon(P.dot, t); gl.uniform1f(P.dot.u.uPx, cv.height * 0.9); gl.uniform1f(P.dot.u.uDpr, DPR); gl.bindVertexArray(dotVao); gl.drawArraysInstanced(gl.POINTS, 0, 1, TOTAL); }
     setCommon(P.point, t); gl.uniform1f(P.point.u.uPx, cv.height * 0.9); gl.bindVertexArray(pointVao); gl.drawArrays(gl.POINTS, 0, NPTS);
     if (open.t < 8.5) {
-      setCommon(P.seed, t); gl.uniform1f(P.seed.u.uPx, cv.height * 0.9); gl.uniform3f(P.seed.u.uL, 195, 95, 245);
+      setCommon(P.seed, t); gl.uniform1f(P.seed.u.uPx, cv.height * 0.9); gl.uniform3f(P.seed.u.uL, 195, 38, 245);
       gl.uniform1i(P.seed.u.uMode, 1); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, 1);
       gl.uniform1i(P.seed.u.uMode, 0); gl.bindVertexArray(seedVao); gl.drawArraysInstanced(gl.POINTS, 0, 1, TOTAL);
     }
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   }
+  // If this device can't keep up, draw with fewer pixels, at most twice, and only again if the first time helped.
+  var pace = { n: 0, ms: 0, was: 0, steps: 0 };
+  function keepPace(ms) {
+    if (pace.steps > 1 || ms > 120 || (open.on && open.t < 6)) return;
+    pace.ms += ms; if (++pace.n < 90) return;
+    var avg = pace.ms / pace.n; pace.n = pace.ms = 0;
+    if (avg < 24) return;
+    if (pace.steps && avg > pace.was * 0.9) { pace.steps = 2; return; }
+    pace.steps++; pace.was = avg; sharp *= 0.75; resize();
+  }
   function frame(now) {
-    raf = 0;
+    raf = 0; keepPace(now - last);
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     var rdt = Math.min(1, (now - (frame.prev || now)) / 1000); frame.prev = now;
     if (mode === 'story') storyGoal();
     var k = reduced.matches || free ? 1 : 1 - Math.exp(-rdt * glide);
     ['tx', 'ty', 'tz', 'pitch', 'yaw'].forEach(function (p) { cam[p] += (goal[p] - cam[p]) * k; });
     cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(goal.dist) - Math.log(cam.dist)) * k);
+    bloom = reduced.matches ? bloomTo : bloom + (bloomTo - bloom) * (1 - Math.exp(-rdt * 4));
     tickOpening(now); tickDemo(now); tickGarden(now, rdt);
     lantern.s += ((lantern.on ? 1 : 0) - lantern.s) * (1 - Math.exp(-dt * 5));
     matrices(); render(now);
@@ -667,6 +701,8 @@
     var a = anchors[i], b = anchors[i + 1], t = b > a ? Math.min(1, Math.max(0, (y - a) / (b - a))) : 0;
     nearSec = t < 0.5 ? i : i + 1;
     t = reduced.matches ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t);
+    // The first screen grows the beds by the gate; the last grows the whole garden. In between it is the visitor's own.
+    bloomTo = i === anchors.length - 2 ? t : i === 0 && t < 0.8 && !(open.on && open.t < 6.6) ? 0.5 : 0;
     var A = views[i], B = views[i + 1]; lensMix = hasCard[i] + (hasCard[i + 1] - hasCard[i]) * t;
     KEYS.forEach(function (k) { goal[k] = k === 'dist' ? Math.exp(Math.log(A.dist) + (Math.log(B.dist) - Math.log(A.dist)) * t) : A[k] + (B[k] - A[k]) * t; });
   }
@@ -688,7 +724,7 @@
   function tickDemo(now) {
     if (mode !== 'story' || nearSec === shownSec || (open.on && open.t < 7.4)) return;
     shownSec = nearSec; demo = secs[nearSec].getAttribute('data-demo') || ''; fade = null; pick.to = 0;
-    if (demo) knowJuz30(now + (demo === 'know' ? 500 : 0));
+    if (demo) knowJuz30(now);
     if (demo === 'record') {
       var b = BEDS[67]; pick.x = b.x + b.w / 2; pick.z = b.y + b.h / 2; pick.w = b.w / 2 + 0.6; pick.h = b.h / 2 + 0.6; pick.to = 1; pick.at = now + 400;
       if (!mulkDays) reviseMulk(now + 1300);
@@ -721,11 +757,16 @@
   // The cursor is a lantern even while reading.
   window.addEventListener('mousemove', function (e) { if (mode !== 'story') return; var g = groundAt(e.clientX, e.clientY); lantern.on = !!g; if (g) { lantern.x = g[0]; lantern.z = g[1]; } }, { passive: true });
   document.addEventListener('mouseleave', function () { if (mode === 'story') lantern.on = false; });
+  // On a phone the light follows the finger, scrolling included, and goes out a moment after it lifts.
+  var touchOff = 0;
+  function touchLight(e) { if (mode !== 'story' || !e.touches.length) return; clearTimeout(touchOff); var g = groundAt(e.touches[0].clientX, e.touches[0].clientY); if (g) { lantern.on = true; lantern.x = g[0]; lantern.z = g[1]; } }
+  window.addEventListener('touchstart', touchLight, { passive: true }); window.addEventListener('touchmove', touchLight, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (n) { window.addEventListener(n, function () { clearTimeout(touchOff); touchOff = setTimeout(function () { if (mode === 'story') lantern.on = false; }, 900); }, { passive: true }); });
 
   // Wander: the garden alone, with every gesture of the rail, and one tap back to the page.
   var pageBtn = document.getElementById('glpage'), wanderBtn = document.querySelector('[data-wander]'), savedY = 0;
   function enterWander() {
-    savedY = window.scrollY; mode = 'wander'; document.body.classList.add('is-wander'); lensX = 0; lensY = 0; lensMix = 1;
+    savedY = window.scrollY; mode = 'wander'; bloomTo = 1; document.body.classList.add('is-wander'); lensX = 0; lensY = 0; lensMix = 1;
     cv.setAttribute('role', 'img'); cv.removeAttribute('aria-hidden'); cv.tabIndex = 0;
     if (pageBtn) pageBtn.hidden = false; go({ k: 'whole' }); cv.focus({ preventScroll: true });
   }

@@ -48,7 +48,7 @@ def beta():
         join = f'<a class="gs-join" href="{url}" data-beta>Join the beta</a>'
         return {"{{BETA_BAR}}": join.replace("data-beta", 'tabindex="-1"'), "{{BETA_HERO}}": join, "{{BETA_END}}": join,
                 "{{BETA_CUE}}": '<a class="gs-cue" href="#start">See how it works</a>', "{{BETA_NOTE}}": "In beta on iPhone."}
-    return {"{{BETA_BAR}}": "", "{{BETA_CUE}}": "", "{{BETA_HERO}}": '<a class="gs-join" href="#start">See how it works</a>',
+    return {"{{BETA_BAR}}": '<a class="gs-how" href="how-it-works.html">How it works</a>', "{{BETA_CUE}}": "", "{{BETA_HERO}}": '<a class="gs-join" href="#start">See it grow</a>',
             "{{BETA_END}}": '<a class="gs-join" href="how-it-works.html">Read how it works</a>',
             "{{BETA_NOTE}}": "In beta on iPhone. Sign-up isn’t open yet."}
 
@@ -107,10 +107,10 @@ def page(name, meta, body):
 <meta property="og:title" content="{html.escape(meta.get('og_title', title))}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}assets/img/og.png">
+<meta property="og:image" content="{BASE}assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Surūr: a truthful record of your hifdh.">
+<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. A walled garden at night.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
