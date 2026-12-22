@@ -6,7 +6,7 @@
 <title>Surūr: a private hifdh tracker for iPhone</title>
 <meta name="description" content="Record your hifdh and see what to revise next. A private tracker for Qur’an memorisation, revision and recitation on iPhone.">
 <link rel="canonical" href="https://masruru675-blip.github.io/surur-app-info/">
-<meta name="theme-color" content="#0B0F20">
+<meta name="theme-color" content="#0C0F1A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="Surūr: a private hifdh tracker for iPhone">
@@ -15,99 +15,89 @@
 <meta property="og:image" content="https://masruru675-blip.github.io/surur-app-info/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. A walled garden at night.">
+<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. Tulips on still water at night.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=50">
-<link rel="stylesheet" href="assets/story.css?v=50">
+<link rel="stylesheet" href="assets/site.css?v=51">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationApplication", "operatingSystem": "iOS", "description": "A private tracker for Qur’an memorisation (hifdh), revision and recitation, with a revision plan and optional sharing with a buddy or a class.", "url": "https://masruru675-blip.github.io/surur-app-info/", "installUrl": "https://apps.apple.com/app/id6842627742", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}</script>
-<script src="assets/site.js?v=50" defer></script>
-<script src="assets/garden-core.js?v=50" defer></script>
-<script src="assets/garden-gl.js?v=50" defer></script>
+<script src="assets/site.js?v=51" defer></script>
+<script src="assets/quran-data.js?v=51" defer></script>
+<script src="assets/water.js?v=51" defer></script>
+<script src="assets/home.js?v=51" defer></script>
 </head>
-<body class="gl-page">
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
-<canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
-
-<header class="gs-bar" data-bar>
-  <a class="gs-mark" href="#top">Surūr</a>
-  <span class="gs-top"><a class="gs-how" href="how-it-works.html">How it works</a><a class="gs-join" href="https://apps.apple.com/app/id6842627742" tabindex="-1">Download</a></span>
+<canvas id="water" data-today="assets/img/app-today.jpg?v=51" aria-hidden="true"></canvas><div id="svh"></div>
+<header class="bar" data-bar>
+  <a class="mark" href="#top">Surūr</a>
+  <span class="top"><a class="how" href="how-it-works.html">How it works</a><a class="join" href="https://apps.apple.com/app/id6842627742" tabindex="-1">Download</a></span>
 </header>
 
-<main id="main" class="gs-story" data-story data-stage>
-<section class="gs-sec gs-hero" id="top" data-stop="hero" data-bloom=".5">
-    <div class="gs-in">
+<main id="main">
+<section class="scene" data-scene="hero" data-tone="night" id="top">
+    <div class="words">
       <h1>Record your hifdh. <span>Know what to revise next.</span></h1>
       <p>A private tracker for memorisation, revision and recitation.</p>
-      <a class="gs-join" href="https://apps.apple.com/app/id6842627742" data-store>Download for free</a>
-    </div>
-    <a class="gs-cue" href="#start">See how it works</a>
-  </section>
-
-  <section class="gs-sec" id="start" data-stop="quarter:3" data-demo="know">
-    <div class="gs-card">
-      <h2>Start with what you already know</h2>
-      <p>Each surah is a bed. Each ayah is a plant.</p>
-      <button type="button" class="gs-act" data-act="more" hidden>Add Juz 28–30</button>
+      <div class="hero-links"><a class="join" href="https://apps.apple.com/app/id6842627742" data-store>Download for free</a><a href="#start">See how it works</a></div>
     </div>
   </section>
 
-  <section class="gs-sec gs-app gs-record" data-stop="bed:36" data-demo="record">
-    <div class="gs-card">
-      <h2>Record new ayahs in two steps</h2>
-      <p>Choose the passage, then save.</p>
-      <button type="button" class="gs-act" data-act="save" hidden>Save Yaseen 13–24</button>
-    </div>
-    <figure class="gs-phone">
-      <img src="assets/img/app-record.jpg?v=50" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continuing from where you stopped: Yaseen 13–24, 12 ayahs, page 441.">
-      <img class="gs-after" src="assets/img/app-saved.jpg?v=50" width="603" height="1311" loading="lazy" alt="Saved. Memorisation recorded, Yaseen 13–24, 12 ayahs, added to your revision plan, with the Yaseen bed below.">
-    </figure>
-  </section>
-
-  <section class="gs-sec" data-stop="ground:67" data-demo="light">
-    <div class="gs-card">
-      <h2>What you revise lights up</h2>
-      <p>The light fades over 30 days. The growth stays.</p>
-      <p class="gs-out" data-out="light" hidden></p>
-      <button type="button" class="gs-act" data-act="revise" hidden>Revise Al‑Mulk</button>
+  <section class="scene" data-scene="memorise" data-tone="night" id="start">
+    <div class="words">
+      <h2>Record what you memorise</h2>
+      <p>Al‑Mulk, with a flower for each ayah.</p>
+      <p class="out" data-out="memo">0 of 30 ayahs</p>
+      <button type="button" class="act" data-act="memo">Record 1–10</button>
     </div>
   </section>
 
-  <section class="gs-sec gs-app" data-stop="quarter:3" data-demo="hold">
-    <div class="gs-card">
+  <section class="scene" data-scene="revise" data-tone="night">
+    <div class="words">
+      <h2>It grows as you revise</h2>
+      <p>Gold is what you revised this week. A missed day takes nothing away.</p>
+      <p class="out" data-out="days">Revised on 2 days</p>
+      <button type="button" class="act" data-act="revise">Record revision</button>
+    </div>
+  </section>
+
+  <section class="scene" data-scene="today" data-tone="night">
+    <div class="words">
       <h2>Today picks your next passage</h2>
       <p>It goes by what you know and when you last revised it.</p>
+      <p class="sr-only">Today in Surūr shows Al-Mulk as next to revise: complete, 2.3 pages, overdue since 17 December, with a Record revision button.</p>
     </div>
-    <figure class="gs-phone gs-today"><img src="assets/img/app-today.jpg?v=50" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, overdue since 17 December, with a Record revision button."></figure>
   </section>
 
-  <section class="gs-sec gs-app gs-own" data-stop="quarter:3" data-narrow="whole" data-demo="hold">
-    <div class="gs-card">
-      <h2>Your own garden, in the app</h2>
-      <p>It grows from your records.</p>
+  <section class="scene" data-scene="all" data-tone="morning">
+    <div class="words">
+      <div class="front">
+        <h2>Start with what you already know</h2>
+        <p>Add it by surah, juz or page.<span class="tap"> Tap a surah to open it.</span></p>
+        <button type="button" class="act" data-act="add">Add Juz 28–30</button>
+      </div>
+      <div class="peek"><div lang="ar" dir="rtl"></div><h3></h3><p></p><button type="button" class="act" data-act="back">All surahs</button></div>
     </div>
-    <figure class="gs-phone"><img src="assets/img/app-garden.jpg?v=50" width="603" height="1311" loading="lazy" alt="The garden in Surūr: beds for each surah inside a wall, with the memorised ayahs planted and the recently revised ones lit."></figure>
   </section>
 
-  <section class="gs-sec" data-stop="quarter:3" data-demo="plan">
-    <div class="gs-card">
-      <h2>Go over everything, in daily portions</h2>
+  <section class="scene" data-scene="cycle" data-tone="day">
+    <div class="words">
+      <h2>Go over it all in daily portions</h2>
       <p>Choose how long one round takes. This one is Juz 28 to 30.</p>
-      <div class="gs-seg" role="group" aria-label="Length of the cycle" data-seg="plan"><button type="button" data-v="7" aria-pressed="true">7 days</button><button type="button" data-v="10" aria-pressed="false">10 days</button><button type="button" data-v="14" aria-pressed="false">14 days</button><button type="button" data-v="30" aria-pressed="false">30 days</button></div>
-      <p class="gs-out" data-out="plan" hidden></p>
+      <div class="seg" role="group" aria-label="Length of the cycle" data-seg="cycle"><button type="button" data-v="7" aria-pressed="true">7 days</button><button type="button" data-v="10" aria-pressed="false">10 days</button><button type="button" data-v="14" aria-pressed="false">14 days</button><button type="button" data-v="30" aria-pressed="false">30 days</button></div>
+      <p class="out" data-out="cycle">7.9 pages a day. Day 1 of 7.</p>
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="gate" data-bloom=".45">
-    <div class="gs-card">
+  <section class="scene" data-scene="share" data-tone="day">
+    <div class="words">
       <h2>Share only what you choose</h2>
       <p>With a buddy, or with your teacher’s class. Notes are never shared.</p>
-      <div class="gs-seg" role="group" aria-label="What your buddy sees" data-seg="share"><button type="button" data-v="nothing" aria-pressed="false">Nothing</button><button type="button" data-v="totals" aria-pressed="true">Totals</button><button type="button" data-v="sessions" aria-pressed="false">Sessions</button></div>
-      <div class="gs-share" data-share="totals" aria-live="polite">
-        <p class="gs-small">Your buddy sees, for example:</p>
+      <div class="seg" role="group" aria-label="What your buddy sees" data-seg="share"><button type="button" data-v="nothing" aria-pressed="false">Nothing</button><button type="button" data-v="totals" aria-pressed="true">Totals</button><button type="button" data-v="sessions" aria-pressed="false">Sessions</button></div>
+      <div class="share" data-share="totals" aria-live="polite">
+        <p class="small">Your buddy sees, for example:</p>
         <p data-for="nothing">That you are connected.</p>
         <p data-for="totals sessions"><strong>1,156 ayahs</strong> memorised</p>
         <p data-for="totals sessions"><strong>4 sessions</strong> this week</p>
@@ -117,28 +107,32 @@
     </div>
   </section>
 
-  <section class="gs-sec" data-stop="whole" data-bloom=".8">
-    <div class="gs-card">
+  <section class="scene" data-scene="yours" data-tone="night">
+    <div class="words">
       <h2>Your record stays yours</h2>
       <p>No ads. No streaks, points or rankings. It works offline, and you can export everything.</p>
-      <p class="gs-small"><a href="privacy.html">Privacy policy</a></p>
+      <p class="small"><a href="privacy.html">Privacy policy</a></p>
     </div>
   </section>
 
-  <section class="gs-sec gs-end" data-stop="hero" data-bloom="1">
-    <div class="gs-in">
+  <section class="scene" data-scene="skins" data-tone="night">
+    <div class="words">
+      <h2>Choose its colours</h2>
+      <p>Five skins, each with morning, day and night colours.</p>
+      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-v="night" aria-pressed="true">Qiyam</button><button type="button" data-v="ward" aria-pressed="false">Ward</button><button type="button" data-v="riwaya" aria-pressed="false">Riwaya</button><button type="button" data-v="hajar" aria-pressed="false">Hajar</button><button type="button" data-v="bahr" aria-pressed="false">Bahr</button></div>
+    </div>
+  </section>
+
+  <section class="scene" data-scene="end" data-tone="night">
+    <div class="words">
       <h2>Start with today’s revision</h2>
-      <p class="gs-full">This is a full garden: every surah, revised over months.</p>
-      <a class="gs-join" href="https://apps.apple.com/app/id6842627742" data-store>Download for free</a>
-      <figure class="gs-qr"><img src="assets/img/app-store-qr.svg?v=50" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
+      <div class="hero-links"><a class="join" href="https://apps.apple.com/app/id6842627742" data-store>Download for free</a></div>
+      <figure class="qr"><img src="assets/img/app-store-qr.svg?v=51" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
     </div>
   </section>
 </main>
 
-<nav class="gs-foot" aria-label="More about Surūr"><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><button type="button" class="gs-wander" data-wander>Wander the garden</button></nav>
-
-<button type="button" class="gl-back" id="glpage" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to the page</button>
-<button type="button" class="gl-back" id="glback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Whole garden</button>
-<p class="sr-only" id="gllive" aria-live="polite"></p>
+<nav class="foot" aria-label="More about Surūr"><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
+<div id="tip" hidden></div><p class="sr-only" id="live" aria-live="polite"></p>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <title>How Surūr works: recording, revision, progress and classes</title>
 <meta name="description" content="How Surūr records Qur’an memorisation, revision and recitation, plans revision, measures progress in your own muṣḥaf, and shares with a buddy or a class.">
 <link rel="canonical" href="https://masruru675-blip.github.io/surur-app-info/how-it-works.html">
-<meta name="theme-color" content="#0B0F20">
+<meta name="theme-color" content="#0C0F1A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="How Surūr works: recording, revision, progress and classes">
@@ -15,53 +15,50 @@
 <meta property="og:image" content="https://masruru675-blip.github.io/surur-app-info/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. A walled garden at night.">
+<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. Tulips on still water at night.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=50">
-<link rel="stylesheet" href="assets/story.css?v=50">
-<script src="assets/site.js?v=50" defer></script>
-<script src="assets/garden-core.js?v=50" defer></script>
-<script src="assets/garden-gl.js?v=50" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=51">
+<script src="assets/site.js?v=51" defer></script>
+<script src="assets/quran-data.js?v=51" defer></script>
+<script src="assets/water.js?v=51" defer></script>
 </head>
-<body class="gl-page gl-sub">
+<body class="sub">
 <a class="skip" href="#main">Skip to content</a>
-<canvas id="gl" tabindex="-1" aria-hidden="true" aria-label="A walled garden at night, with a bed for each of the 114 surahs and a plant for each ayah"></canvas>
 
-<header class="gs-bar" data-bar>
-  <a class="gs-mark" href="index.html">Surūr</a>
-  <span class="gs-top"><nav class="gs-nav" aria-label="Main"><a href="how-it-works.html" aria-current="page">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a></nav><a class="gs-join" href="https://apps.apple.com/app/id6842627742" tabindex="-1">Download</a></span>
+<header class="bar" data-bar>
+  <a class="mark" href="index.html">Surūr</a>
+  <span class="top"><nav aria-label="Main"><a href="how-it-works.html" aria-current="page">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a></nav><a class="join" href="https://apps.apple.com/app/id6842627742" tabindex="-1">Download</a></span>
 </header>
 
-<main id="main" class="gs-story" data-story data-still>
-<section class="gs-sec gs-hero" id="top" data-stop="hero" data-bloom=".5">
-    <div class="gs-in">
+<main id="main">
+<section class="top-scene" id="top" data-tone="night">
+    <canvas data-water="67" data-grow=".7" data-gold="3" data-disc="1" aria-hidden="true"></canvas>
+    <div>
       <h1>How Surūr works</h1>
       <p>You read from your own muṣḥaf or with your teacher. Surūr keeps the record and works out what to revise next.</p>
     </div>
-    <a class="gs-cue" href="#kinds">Start with recording</a>
   </section>
 
-  <section class="gs-sec" id="kinds" data-demo="know" data-stop="quarter:3">
-    <div class="gs-card">
+  <section class="row is-wide" id="kinds" data-tone="night">
+    <div>
       <h2>Three kinds of practice, counted separately</h2>
-      <dl class="gs-kinds">
-        <dt>Memorisation</dt><dd>New ayahs you have learned. They join your revision plan.</dd>
-        <dt>Revision</dt><dd>What you have gone over again. It moves what is due.</dd>
-        <dt>Recitation</dt><dd>Reading, with its own range and minutes. It never changes the other two.</dd>
+      <dl class="kinds">
+        <div><svg class="bloom" viewBox="0 0 80 96" aria-hidden="true"><path class="b4" d="M40 60Q40 76 41 95M41 95Q30 84 27 68Q38 76 41 95M41 95Q43 80 54 72Q53 86 41 95"/><path class="b3" d="M40.0 60.0C29.1 64.2 18.2 44.8 16.3 29.7C35.6 33.8 48.5 51.9 40.0 60.0M40.0 60.0C31.5 51.9 44.4 33.8 63.7 29.7C61.8 44.8 50.9 64.2 40.0 60.0"/><path class="b1" d="M37.3 60.0C22.2 61.8 16.7 37.9 23.0 20.2C42.5 30.3 51.0 53.3 37.3 60.0M42.7 60.0C29.0 53.3 37.5 30.3 57.0 20.2C63.3 37.9 57.8 61.8 42.7 60.0"/><path class="b2" d="M40.0 60.0C24.5 57.6 26.2 34.0 40.0 19.3C53.8 34.0 55.5 57.6 40.0 60.0"/></svg><dt>Memorisation</dt><dd>New ayahs you have learned. They join your revision plan.</dd></div>
+        <div><svg class="bloom is-gold" viewBox="0 0 80 96" aria-hidden="true"><path class="b4" d="M40 60Q40 76 41 95M41 95Q30 84 27 68Q38 76 41 95M41 95Q43 80 54 72Q53 86 41 95"/><path class="b3" d="M40.0 60.0C29.1 64.2 18.2 44.8 16.3 29.7C35.6 33.8 48.5 51.9 40.0 60.0M40.0 60.0C31.5 51.9 44.4 33.8 63.7 29.7C61.8 44.8 50.9 64.2 40.0 60.0"/><path class="b1" d="M37.3 60.0C22.2 61.8 16.7 37.9 23.0 20.2C42.5 30.3 51.0 53.3 37.3 60.0M42.7 60.0C29.0 53.3 37.5 30.3 57.0 20.2C63.3 37.9 57.8 61.8 42.7 60.0"/><path class="b2" d="M40.0 60.0C24.5 57.6 26.2 34.0 40.0 19.3C53.8 34.0 55.5 57.6 40.0 60.0"/></svg><dt>Revision</dt><dd>What you have gone over again. It moves what is due.</dd></div>
+        <div><svg class="bloom" viewBox="0 0 80 96" aria-hidden="true"><g class="rip"><ellipse cx="40" cy="70" rx="8" ry="2.4"/><ellipse cx="40" cy="70" rx="21" ry="6.4"/><ellipse cx="40" cy="70" rx="35" ry="10.8"/></g></svg><dt>Recitation</dt><dd>Reading, with its own range and minutes. It never changes the other two.</dd></div>
       </dl>
     </div>
   </section>
 
-  <section class="gs-sec gs-app gs-record" id="record" data-demo="record" data-stop="bed:36">
-    <div class="gs-card">
+  <section class="row" id="record" data-tone="night">
+    <div>
       <h2>Recording</h2>
       <p>Tap record, choose the kind of practice, then the passage.</p>
-      <button type="button" class="gs-act" data-act="save" hidden>Save Yaseen 13–24</button>
-      <details class="gs-more">
+      <details class="more">
         <summary>More about recording</summary>
         <ul class="facts">
           <li>Take a suggestion: continue from where you stopped, today’s plan, due revision or last time.</li>
@@ -71,17 +68,16 @@
         </ul>
       </details>
     </div>
-    <figure class="gs-phone">
-      <img src="assets/img/app-record.jpg?v=50" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continuing from where you stopped: Yaseen 13–24, 12 ayahs, page 441.">
-      <img class="gs-after" src="assets/img/app-saved.jpg?v=50" width="603" height="1311" loading="lazy" alt="Saved. Memorisation recorded, Yaseen 13–24, 12 ayahs, added to your revision plan, with the Yaseen bed below.">
+    <figure class="phone">
+      <img src="assets/img/app-record.jpg?v=51" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continuing from where you stopped: Yaseen 13–24, 12 ayahs, page 441.">
     </figure>
   </section>
 
-  <section class="gs-sec gs-app" id="today" data-demo="plan" data-stop="quarter:3">
-    <div class="gs-card">
+  <section class="row" id="today" data-tone="night">
+    <div>
       <h2>Today and your plan</h2>
       <p>Today shows the next memorisation or revision first, then what is due, this week and your goals.</p>
-      <details class="gs-more">
+      <details class="more">
         <summary>Days, reminders and goals</summary>
         <ul class="facts">
           <li>Choose your days and, if you want one, a daily amount in pages, lines or ayahs.</li>
@@ -90,14 +86,14 @@
         </ul>
       </details>
     </div>
-    <figure class="gs-phone"><img src="assets/img/app-today.jpg?v=50" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, overdue since 17 December, with a Record revision button."></figure>
+    <figure class="phone"><img src="assets/img/app-today.jpg?v=51" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, overdue since 17 December, with a Record revision button."></figure>
   </section>
 
-  <section class="gs-sec gs-app" id="cycle" data-stop="quarter:3" data-demo="hold">
-    <div class="gs-card">
+  <section class="row" id="cycle" data-tone="morning">
+    <div>
       <h2>Revision cycle</h2>
       <p>Everything you have memorised, split into equal daily portions. Choose the number of days or the pages a day.</p>
-      <details class="gs-more">
+      <details class="more">
         <summary>Order, size and missed days</summary>
         <ul class="facts">
           <li>Go in muṣḥaf order, or start with what has waited longest.</li>
@@ -106,14 +102,14 @@
         </ul>
       </details>
     </div>
-    <figure class="gs-phone"><img src="assets/img/app-cycle.jpg?v=50" width="603" height="1311" loading="lazy" alt="The revision cycle in Surūr: day 1 of 7, today’s portion of 10 pages, and choices for 7, 10, 14 or 30 days."></figure>
+    <figure class="phone"><img src="assets/img/app-cycle.jpg?v=51" width="603" height="1311" loading="lazy" alt="The revision cycle in Surūr: day 1 of 7, today’s portion of 10 pages, and choices for 7, 10, 14 or 30 days."></figure>
   </section>
 
-  <section class="gs-sec gs-app" id="progress" data-stop="quarter:1" data-bloom=".5">
-    <div class="gs-card">
+  <section class="row" id="progress" data-tone="morning">
+    <div>
       <h2>Progress</h2>
       <p>What you have memorised, what is due, and the 30 juz by what you hold and how fresh it is.</p>
-      <details class="gs-more">
+      <details class="more">
         <summary>Charts and history</summary>
         <ul class="facts">
           <li>Measure in ayahs, lines or pages. Lines and pages come from your printed layout, never estimated.</li>
@@ -122,35 +118,26 @@
         </ul>
       </details>
     </div>
-    <figure class="gs-phone"><img src="assets/img/app-progress.jpg?v=50" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 52.9 pages revised in the last year, the whole-Qur’an line with revision in gold, 30 ayahs due, 75 per cent of memorised ayahs revised in 30 days, 7.4 new pages in 30 days and 3 whole juz."></figure>
+    <figure class="phone"><img src="assets/img/app-progress.jpg?v=51" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 52.9 pages revised in the last year, the whole-Qur’an line with revision in gold, 30 ayahs due, 75 per cent of memorised ayahs revised in 30 days, 7.4 new pages in 30 days and 3 whole juz."></figure>
   </section>
 
-  <section class="gs-sec gs-app" id="garden" data-stop="ground:67" data-bloom=".6">
-    <div class="gs-card">
+  <section class="row" id="garden" data-tone="day">
+    <div>
       <h2>The garden</h2>
-      <p>Each ayah grows with every day you revise it. It never shrinks.</p>
-      <p class="gs-small">Days of revision to reach each stage:</p>
-      <ol class="gs-stages">
-        <li>Seedling<span>0</span></li><li>Sprout<span>1</span></li><li>Young<span>3</span></li><li>Growing<span>7</span></li><li>Flowering<span>15</span></li><li>Mature<span>30</span></li><li>Established<span>60</span></li><li>Ancient<span>120</span></li>
-      </ol>
+      <p>One bed for each surah, with a leaf for each ayah you have memorised. Open a surah and its leaves become flowers.</p>
+      <ul class="facts">
+        <li>Each ayah grows with every day you revise it. It never shrinks.</li>
+        <li>Gold means revised in the last 7 days. A gold outline means due.</li>
+      </ul>
     </div>
-    <figure class="gs-phone"><img src="assets/img/app-garden.jpg?v=50" width="603" height="1311" loading="lazy" alt="The garden in Surūr: beds for each surah inside a wall, with the memorised ayahs planted and the recently revised ones lit."></figure>
+    <canvas class="beds" data-beds role="img" aria-label="The garden in Surūr: 114 beds in order, with Juz 28 to 30 memorised, some surahs in gold and five outlined as due."></canvas>
   </section>
 
-  <section class="gs-sec" id="people" data-stop="gate" data-bloom=".6">
-    <div class="gs-card">
+  <section class="row" id="people" data-tone="day">
+    <div>
       <h2>Qur’an buddies</h2>
       <p>Invite someone by their exact username. Each of you decides what the other sees.</p>
-      <div class="gs-seg" role="group" aria-label="What your buddy sees" data-seg="share"><button type="button" data-v="nothing" aria-pressed="false">Nothing</button><button type="button" data-v="totals" aria-pressed="true">Totals</button><button type="button" data-v="sessions" aria-pressed="false">Sessions</button></div>
-      <div class="gs-share" data-share="totals" aria-live="polite">
-        <p class="gs-small">Your buddy sees, for example:</p>
-        <p data-for="nothing">That you are connected.</p>
-        <p data-for="totals sessions"><strong>1,156 ayahs</strong> memorised</p>
-        <p data-for="totals sessions"><strong>4 sessions</strong> this week</p>
-        <p data-for="sessions"><strong>Mon</strong> Revision, Al‑Mulk 1–30</p>
-        <p data-for="sessions"><strong>Tue</strong> Memorisation, Yaseen 13–24</p>
-      </div>
-      <details class="gs-more">
+      <details class="more">
         <summary>Choosing a buddy</summary>
         <ul class="facts">
           <li>Share totals, or dated sessions as well.</li>
@@ -161,13 +148,24 @@
         </ul>
       </details>
     </div>
+    <div class="panel is-share">
+      <div class="seg" role="group" aria-label="What your buddy sees" data-seg="share"><button type="button" data-v="nothing" aria-pressed="false">Nothing</button><button type="button" data-v="totals" aria-pressed="true">Totals</button><button type="button" data-v="sessions" aria-pressed="false">Sessions</button></div>
+      <div class="share" data-share="totals" aria-live="polite">
+        <p class="small">Your buddy sees, for example:</p>
+        <p data-for="nothing">That you are connected.</p>
+        <p data-for="totals sessions"><strong>1,156 ayahs</strong> memorised</p>
+        <p data-for="totals sessions"><strong>4 sessions</strong> this week</p>
+        <p data-for="sessions"><strong>Mon</strong> Revision, Al‑Mulk 1–30</p>
+        <p data-for="sessions"><strong>Tue</strong> Memorisation, Yaseen 13–24</p>
+      </div>
+    </div>
   </section>
 
-  <section class="gs-sec" id="classes" data-stop="quarter:2" data-bloom=".65">
-    <div class="gs-card">
+  <section class="row is-pair" data-tone="day">
+    <div id="classes">
       <h2>Classes</h2>
       <p>Invitation-only, at any size. Students keep their personal account.</p>
-      <details class="gs-more">
+      <details class="more">
         <summary>What teachers and students see</summary>
         <ul class="facts">
           <li>Teachers open each learner and move between them without going back.</li>
@@ -177,13 +175,10 @@
         </ul>
       </details>
     </div>
-  </section>
-
-  <section class="gs-sec" id="offline" data-stop="whole" data-bloom=".8">
-    <div class="gs-card">
+    <div id="offline">
       <h2>Offline and your data</h2>
       <p>After one signed-in sync, everyday use works offline. Records upload later with their original time.</p>
-      <details class="gs-more">
+      <details class="more">
         <summary>On the phone and exports</summary>
         <ul class="facts">
           <li>Private data on the phone is encrypted and removed when you sign out, except unsent records you choose to keep.</li>
@@ -193,31 +188,26 @@
     </div>
   </section>
 
-  <section class="gs-sec" id="look" data-stop="ground:67" data-bloom=".9">
-    <div class="gs-card">
-      <h2>Appearance</h2>
-      <p>Five skins, each with morning, day and night colours.</p>
-      <ul class="gs-skins">
-        <li><span style="background:linear-gradient(135deg,#1E2A4A 55%,#EEF0F5 55%)"></span>Qiyam</li>
-        <li><span style="background:linear-gradient(135deg,#4A2338 55%,#F7EEF0 55%)"></span>Ward</li>
-        <li><span style="background:linear-gradient(135deg,#3B2A22 55%,#F4EFE6 55%)"></span>Riwaya</li>
-        <li><span style="background:linear-gradient(135deg,#23272B 55%,#ECECEA 55%)"></span>Hajar</li>
-        <li><span style="background:linear-gradient(135deg,#123F4A 55%,#EDF3F3 55%)"></span>Bahr</li>
-      </ul>
+  <section class="top-scene is-skins" id="look" data-tone="night">
+    <canvas data-water="67" data-grow=".78" data-gold="3" data-disc="1" aria-hidden="true"></canvas>
+    <div>
+      <h2>Five skins</h2>
+      <p>Each has morning, day and night colours.</p>
+      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-v="night" aria-pressed="true">Qiyam</button><button type="button" data-v="ward" aria-pressed="false">Ward</button><button type="button" data-v="riwaya" aria-pressed="false">Riwaya</button><button type="button" data-v="hajar" aria-pressed="false">Hajar</button><button type="button" data-v="bahr" aria-pressed="false">Bahr</button></div>
     </div>
   </section>
 
-  <section class="gs-sec gs-end" data-stop="hero" data-bloom="1">
-    <div class="gs-in">
+  <section class="end" data-tone="night">
+    <canvas data-water="36" data-grow=".8" data-gold="4" data-disc="1" aria-hidden="true"></canvas>
+    <div>
       <h2>Start with today’s revision</h2>
-      <a class="gs-join" href="https://apps.apple.com/app/id6842627742" data-store>Download for free</a>
-      <figure class="gs-qr"><img src="assets/img/app-store-qr.svg?v=50" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
+      <a class="join" href="https://apps.apple.com/app/id6842627742" data-store>Download for free</a>
+      <figure class="qr"><img src="assets/img/app-store-qr.svg?v=51" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
     </div>
   </section>
 </main>
 
-<nav class="gs-foot" aria-label="More about Surūr"><a href="index.html">Home</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="delete-account.html">Delete account</a></nav>
+<nav class="foot" aria-label="More about Surūr"><a href="index.html">Home</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="delete-account.html">Delete account</a></nav>
 
-<p class="sr-only" id="gllive" aria-live="polite"></p>
 </body>
 </html>
