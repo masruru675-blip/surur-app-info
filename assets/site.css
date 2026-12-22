@@ -376,3 +376,6 @@ section + section { border-top: 1px solid var(--divider); }
 .phone-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.75rem, 3vw, 1.5rem); justify-self: center; width: min(100%, 34rem); }
 .phone-pair .phone { width: 100%; }
 .phone-pair .phone:last-child { margin-top: 2.5rem; }
+
+.button.quiet.on-deep { color: var(--on-deep); }
+.nav a { white-space: nowrap; }

@@ -12,10 +12,10 @@ BASE = "https://masruru675-blip.github.io/surur-app-info/"
 MARK = ('<svg viewBox="263 343 497 337" aria-hidden="true" focusable="false">'
         '<path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg>')
 
-NAV = [("how-it-works.html", "How it works", ""), ("pricing.html", "Pricing", ""),
+NAV = [("garden.html", "Garden", ""), ("how-it-works.html", "How it works", ""), ("pricing.html", "Pricing", "hide-sm"),
        ("faq.html", "Questions", "hide-sm"), ("support.html", "Support", "hide-sm")]
 
-FOOT = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"),
+FOOT = [("index.html", "Home"), ("garden.html", "Garden"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"),
         ("faq.html", "Questions"), ("support.html", "Support"), ("privacy.html", "Privacy"),
         ("delete-account.html", "Delete account")]
 
@@ -49,6 +49,10 @@ def page(name, meta, body):
     for block in meta.get("schema", []):
         schema += '<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False) + "</script>\n"
     script = '<script src="assets/spine.js?v=18" defer></script>\n' if meta.get("spine") else '<script src="assets/site.js?v=18" defer></script>\n'
+    for extra in meta.get("scripts", []):
+        script += f'<script src="assets/{extra}" defer></script>\n'
+    for sheet in meta.get("styles", []):
+        script = f'<link rel="stylesheet" href="assets/{sheet}">\n' + script
     body = body.replace("{{STARS}}", stars()).replace("{{SKY}}", stars(seed=11, n=64, w=1600, h=900, cls="sky", twinkle=14))
     body_cls = f' class="{meta["body_class"]}"' if meta.get("body_class") else ""
     return f"""<!doctype html>
@@ -75,7 +79,7 @@ def page(name, meta, body):
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=18">
+<link rel="stylesheet" href="assets/site.css?v=19">
 {schema}{script}</head>
 <body{body_cls}>
 <a class="skip" href="#main">Skip to content</a>
