@@ -1,25 +1,21 @@
-{"title": "Surūr: plant a Qur’an garden", "og_title": "Surūr: plant a Qur’an garden", "description": "Plant the surahs you know in a walled garden, a bed for each surah and a plant for each ayah. Revise to make them grow. From Surūr, a Qur’an hifdh journal coming to iPhone.", "bare": true, "body_class": "garden-page", "styles": ["garden.css?v=4"], "scripts": ["garden.js?v=4"],
+{"title": "Surūr: plant a Qur’an garden", "og_title": "Surūr: plant a Qur’an garden", "description": "Plant the surahs you know in a walled garden, a bed for each surah and a plant for each ayah. Revise to make them grow. From Surūr, a Qur’an hifdh journal coming to iPhone.", "bare": true, "body_class": "garden-page", "styles": ["garden.css?v=9"], "scripts": ["garden.js?v=12"],
  "schema": [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationApplication", "operatingSystem": "iOS", "description": "A private journal for Qur’an memorisation (hifdh), revision and recitation, with revision guidance and optional sharing with a Qur’an buddy or a class.", "url": "https://masruru675-blip.github.io/surur-app-info/"}]}
 ---
 <div class="gd" id="gd" data-skin="qiyam">
   <canvas class="gd-canvas" data-canvas tabindex="0" role="application" aria-roledescription="garden" aria-label="A walled garden with a bed for each of the 114 surahs" aria-describedby="gd-keys"></canvas>
-  <p id="gd-keys" class="sr-only">Arrow keys move between surahs. Enter plants a surah, or revises it once planted. Plus zooms in, Escape zooms out.</p>
+  <p id="gd-keys" class="sr-only">Arrow keys move between surahs. Enter picks or revises a surah. Plus zooms in, Escape zooms out.</p>
 
-  <a class="gd-mark" href="about.html" translate="no" aria-label="About Surūr"><svg viewBox="263 343 497 337" aria-hidden="true" focusable="false"><path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg><span>Surūr</span></a>
+  <a class="gd-mark" data-mark href="about.html" translate="no" aria-label="About Surūr"><svg viewBox="263 343 497 337" aria-hidden="true" focusable="false"><path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg><span>Surūr</span></a>
+  <button type="button" class="gd-back" data-back hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Whole garden</button>
+  <a class="gd-beta" data-beta href="about.html" hidden>Join the beta</a>
   <p class="gd-clock" data-clock aria-hidden="true"></p>
 
-  <div class="gd-intro" data-intro>
-    <h1>Plant the surahs you know.</h1>
-    <p>Tap their beds, or drag across them.</p>
-    <p class="gd-or">Or plant <button type="button" data-plant="juz30">Juz 30</button> or <button type="button" data-plant="all">the whole Qur’an</button></p>
-  </div>
-
-  <div class="gd-whisper" data-whisper></div>
+  <div class="gd-step" data-step hidden></div>
   <div class="gd-label" data-label aria-hidden="true"></div>
 
   <div class="gd-orbs">
-    <button type="button" class="gd-orb gd-world" data-world aria-label="Change world"><span class="gd-world-a"></span><span class="gd-world-b"></span></button>
-    <button type="button" class="gd-orb gd-time" data-time aria-pressed="false" aria-label="Hold to let a year pass">
+    <button type="button" class="gd-orb gd-world" data-world aria-label="Change world" hidden><span class="gd-world-a"></span><span class="gd-world-b"></span></button>
+    <button type="button" class="gd-orb gd-time" data-time aria-pressed="false" aria-label="Hold to let a year pass" hidden>
       <svg class="gd-ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/></svg>
       <svg class="gd-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>
     </button>
