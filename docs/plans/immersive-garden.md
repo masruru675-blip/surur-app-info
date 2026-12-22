@@ -133,3 +133,9 @@ Each phase ends with a look in the built-in browser at desktop and phone sizes, 
 - `tools/build.py` adds `?v=` to pictures; raise `V` after replacing one.
 - The QR code points at the App Store page in `STORE_URL`. Remake it if that changes.
 - Still to check before publishing: a real iPhone, and prices against App Store Connect.
+
+## Steady scenes and smooth light, 22 December 2026
+
+- The home page (`data-stage`) keeps every card in one fixed place and changes it as the page scrolls; the camera rests on each scene. If a card doesn't fit the screen, or 3D is lost, it falls back to ordinary scrolling.
+- `lightWanted(i, now)` says how lit an ayah should be at a given time, and the light follows it. Don't schedule light changes per ayah: a later one overwrote an earlier one, so replaying the cycle showed nothing.
+- A demonstration starts once the camera has arrived.

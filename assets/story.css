@@ -80,7 +80,8 @@
 #glback { right: max(1rem, env(safe-area-inset-right)); }
 
 .no-webgl body, .no-webgl .gl-page { background: #0B1024 radial-gradient(ellipse at 50% 120%, #1B2550 0%, #0B1024 60%) fixed; }
-.no-webgl .gs-wander, .no-webgl .gs-full, .no-webgl #gl { display: none; }
+.no-webgl .gs-sec:not(.gs-hero):not(.gs-end) { min-height: 0; padding-block: 2rem; }
+.no-webgl .gs-card .gs-out, .no-webgl .gs-wander, .no-webgl .gs-full, .no-webgl #gl { display: none; }
 
 /* ---------- The other pages ---------- */
 .gs-nav { display: flex; gap: 1.5rem; margin-right: 8rem; }
@@ -114,7 +115,7 @@
 .gs-seg button[aria-pressed="true"] { background: #F4EEDD; color: #1B2033; }
 .no-webgl .gs-seg[data-seg="plan"] { display: none; }
 .gs-card .gs-out { margin-top: .9rem; color: #F0D79C; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
-.gs-share { margin-top: 1rem; min-height: 8.6rem; }
+.gs-share { margin-top: 1rem; min-height: 9.8rem; }
 .gs-card .gs-share p { margin: 0 0 .25rem; }
 .gs-share strong { color: #F4EEDD; }
 .gs-share [data-for] { display: none; }
@@ -186,5 +187,27 @@
   .gs-app { flex-direction: column-reverse; justify-content: flex-start; align-items: center !important; gap: 1.25rem; }
   .gs-record .gs-phone.gs-phone { align-self: flex-start; height: min(50vh, 26rem); height: min(50svh, 26rem); }
   .gs-phone { margin: 0; height: min(58vh, 30rem); height: min(58svh, 30rem); border-radius: 28px; border-width: 5px; }
+}
+
+/* The home page with the garden running: every card in one place, changing where it is as the page scrolls under it. */
+.gs-scene { display: contents; }
+.is-staged .gs-story .gs-sec { display: block; min-height: 0; height: 85vh; height: 85svh; padding: 0; }
+.is-staged .gs-story .gs-end { height: 100vh; height: 100svh; }
+.is-staged .gs-scene { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100svh; box-sizing: border-box; display: flex; align-items: flex-start;
+  padding: max(5rem, calc(50vh - 11rem)) max(1.25rem, 6vw) 1rem; pointer-events: none; opacity: 0; transition: opacity .22s ease; }
+.is-staged .gs-scene.is-on { opacity: 1; transition: opacity .4s ease .12s; }
+.is-staged .gs-scene.is-on > * { pointer-events: auto; }
+.is-staged .gs-hero .gs-scene { justify-content: center; padding-top: max(12vh, 5.5rem); }
+.is-staged .gs-end .gs-scene { justify-content: center; padding-top: max(16vh, 6.5rem); }
+.is-staged .gs-card { width: 25rem; box-sizing: border-box; background: rgb(10 13 30 / .84); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.is-staged .gs-scene .gs-phone { position: absolute; margin: 0; right: calc(6vw + clamp(0rem, 10vw, 11rem)); top: calc(50% + 1.6rem); transform: translateY(-50%); }
+@media (max-width: 700px) {
+  .is-staged .gs-story .gs-sec .gs-scene { padding: 5rem 1rem max(1.5rem, env(safe-area-inset-bottom)); align-items: flex-end; }
+  .is-staged .gs-story .gs-hero .gs-scene, .is-staged .gs-story .gs-end .gs-scene { align-items: flex-start; padding-top: max(12vh, 5.5rem); }
+  .is-staged .gs-card { width: 100%; }
+  .is-staged .gs-scene .gs-phone, .is-staged .gs-record .gs-scene .gs-phone.gs-phone { top: 4.75rem; right: auto; left: 50%; transform: translateX(-50%); height: var(--ph, 26rem); }
+  .is-staged .gs-record .gs-scene .gs-phone.gs-phone { left: 1rem; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .is-staged .gs-scene, .is-staged .gs-scene.is-on { transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gs-bar, .gs-bar .gs-join, .gs-phone .gs-after { transition: none; } }

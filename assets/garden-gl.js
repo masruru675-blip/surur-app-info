@@ -367,25 +367,29 @@
     for (var z = 0; z < TOTAL; z++) instB[slotOf[z] * 4 + 1] = instB[slotOf[z] * 4 + 2] = 0;
     gl.bindBuffer(gl.ARRAY_BUFFER, bufB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, instB);
   }
-  var gTo = growth.slice(), lTo = light.slice(), gAt = new Float64Array(TOTAL), lAt = new Float64Array(TOTAL), busyTill = 0, fade = null;
+  // Growth: each ayah eases from where it is to its target. Light: each frame the current scene says how lit each ayah
+  // should be, and the light follows it, so any change can be interrupted without a jump.
+  var GROW_MS = 1100, gFrom = growth.slice(), gTo = growth.slice(), gAt = new Float64Array(TOTAL).fill(-1e9), busyTill = 0;
+  var lightWanted = function (i) { return light[i]; };
   var pick = { x: 0, z: 0, w: 1, h: 1, a: 0, to: 0, at: 0 };
-  function grow(i, days, at) { gTo[i] = Math.max(gTo[i], C.ayahGrowth(days)); gAt[i] = at; busyTill = Math.max(busyTill, at + 2500); }
-  function lightTo(i, v, at) { lTo[i] = v; lAt[i] = at; busyTill = Math.max(busyTill, at + 2500); }
+  function grow(i, days, at) {
+    var g = C.ayahGrowth(days); if (g <= gTo[i]) return;
+    if (growth[i] >= gTo[i]) { gFrom[i] = growth[i]; gAt[i] = at; } // otherwise it is still on its way: keep its time, raise its target
+    gTo[i] = g;
+  }
   function tickGarden(now, dt) {
     pick.a += ((now >= pick.at ? pick.to : 0) - pick.a) * (1 - Math.exp(-dt * 7));
-    if (fade && now >= fade.at) {
-      // Thirty days go by; the light follows the app's own rule.
-      var p = Math.min(1, (now - fade.at) / fade.ms), v = C.ayahLight(30 * p);
-      for (var j = fade.a; j <= fade.b; j++) { light[j] = Math.min(light[j], v); lTo[j] = v; }
-      busyTill = Math.max(busyTill, now + 100); if (p >= 1) fade = null;
-    }
-    if (now > busyTill) return;
-    var kg = reduced.matches ? 1 : 1 - Math.exp(-dt * 4.5), kl = 1 - Math.exp(-dt * 6), last = now + 60 > busyTill;
+    var kl = reduced.matches ? 1 : 1 - Math.exp(-dt * 7), changed = false, most = reduced.matches ? 1 : Math.min(0.12, dt * 2.6);
     for (var i = 0; i < TOTAL; i++) {
-      if (now >= gAt[i]) growth[i] = last ? gTo[i] : growth[i] + (gTo[i] - growth[i]) * kg;
-      if (now >= lAt[i]) light[i] = last ? lTo[i] : light[i] + (lTo[i] - light[i]) * kl;
-      var s = slotOf[i] * 4; instB[s + 1] = growth[i]; instB[s + 2] = light[i];
+      var g = growth[i], l = light[i];
+      if (g < gTo[i] && now >= gAt[i]) { var e = reduced.matches ? 1 : Math.min(1, (now - gAt[i]) / GROW_MS); g = e >= 1 ? gTo[i] : gFrom[i] + (gTo[i] - gFrom[i]) * e * e * (3 - 2 * e); }
+      var d = lightWanted(i, now) - l; if (Math.abs(d) > 1e-5) l = Math.abs(d) < 0.004 ? l + d : l + Math.max(-most, Math.min(most, d * kl));
+      if (g === growth[i] && l === light[i]) continue;
+      growth[i] = g; light[i] = l; g = growth[i]; changed = true;
+      var s = slotOf[i] * 4; instB[s + 1] = g; instB[s + 2] = light[i];
     }
+    if (!changed) return;
+    busyTill = now + 300;
     gl.bindBuffer(gl.ARRAY_BUFFER, bufB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, instB);
   }
 
@@ -395,7 +399,7 @@
     var css = cv.getBoundingClientRect(); W = Math.max(1, css.width); H = Math.max(1, css.height);
     DPR = Math.min(window.devicePixelRatio || 1, 2); if (W * H * DPR * DPR > 2.6e6) DPR = Math.sqrt(2.6e6 / (W * H));
     DPR *= sharp;
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    var pw = Math.round(W * DPR), ph = Math.round(H * DPR); if (cv.width !== pw) cv.width = pw; if (cv.height !== ph) cv.height = ph;
   }
 
   // ---------- Camera: one rail of stops ----------
@@ -550,11 +554,11 @@
   }
 
   // ---------- Frame ----------
-  var bloom = 0, bloomTo = 0, lantern = { x: -999, z: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, slow = 0, last = t0, frames = [];
+  var bloom = 0, bloomTo = 0, lantern = { x: -999, z: -999, px: -999, pz: -999, s: 0, on: false }, t0 = performance.now(), raf = 0, slow = 0, last = t0, frames = [];
   function setCommon(pr, t) {
     var u = pr.u; gl.useProgram(pr.p);
     if (u.uTime) gl.uniform1f(u.uTime, t); if (u.uCam) gl.uniform3fv(u.uCam, EYE); if (u.uFog) gl.uniform3f(u.uFog, 0.085, 0.11, 0.23);
-    if (u.uLamps) gl.uniform3fv(u.uLamps, lampFlat); if (u.uLantern) gl.uniform3f(u.uLantern, lantern.x, lantern.z, lantern.s);
+    if (u.uLamps) gl.uniform3fv(u.uLamps, lampFlat); if (u.uLantern) gl.uniform3f(u.uLantern, lantern.px, lantern.pz, lantern.s);
     if (u.uMoonDir) gl.uniform3fv(u.uMoonDir, MOON); if (u.uFogNear) gl.uniform1f(u.uFogNear, cam.dist * 0.85); if (u.uReveal) gl.uniform1f(u.uReveal, open.reveal); if (u.uOpenT) gl.uniform1f(u.uOpenT, open.t); if (u.uFar) gl.uniform1f(u.uFar, uFarNow); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, VP);
     if (u.uBloom) gl.uniform1f(u.uBloom, bloom); if (u.uPick) { gl.uniform4f(u.uPick, pick.x, pick.z, pick.w, pick.h); gl.uniform1f(u.uPickA, pick.a); }
   }
@@ -607,6 +611,7 @@
     bloom = reduced.matches ? bloomTo : bloom + (bloomTo - bloom) * (1 - Math.exp(-rdt * 4));
     tickOpening(now); tickDemo(now); tickGarden(now, rdt);
     lantern.s += ((lantern.on ? 1 : 0) - lantern.s) * (1 - Math.exp(-dt * 5));
+    var kp = lantern.s < 0.08 ? 1 : 1 - Math.exp(-dt * 14); lantern.px += (lantern.x - lantern.px) * kp; lantern.pz += (lantern.z - lantern.pz) * kp;
     matrices(); render(now);
     if (debug) { frames.push(dt); if (frames.length > 60) frames.shift(); }
     // A reading page settles to about ten frames a second, to spare the battery.
@@ -702,13 +707,36 @@
   var blooms = [], still = !!(storyEl && storyEl.hasAttribute('data-still')), quiet = !!(storyEl && storyEl.hasAttribute('data-quiet')), look = null;
   var secs = storyEl ? [].slice.call(storyEl.querySelectorAll('[data-stop]')) : [], anchors = [], views = [], hasCard = [];
   function parseStop(s) { var a = s.split(':'), k = a[0]; return k === 'bed' || k === 'ground' ? { k: k, n: +a[1] } : k === 'quarter' ? { k: k, q: +a[1] } : { k: k }; }
+  // On the home page each section's words sit in one fixed place and change where they are, while the page scrolls
+  // under them. If any card is too tall for the screen, the page falls back to ordinary scrolling.
+  var scenes = [], stage = !!(storyEl && storyEl.hasAttribute('data-stage')), staged = false, root = document.documentElement;
+  if (stage) secs.forEach(function (el, i) {
+    var d = document.createElement('div'); d.className = 'gs-scene'; while (el.firstChild) d.appendChild(el.firstChild); el.appendChild(d); scenes.push(d);
+    d.addEventListener('focusin', function () { if (staged && nearSec !== i) window.scrollTo(0, anchors[i]); });
+  });
+  function setStage() {
+    if (!stage) return;
+    root.classList.add('is-staged'); staged = true; scenes[nearSec].classList.add('is-on');
+    var vh = scenes[0].offsetHeight, wide = window.innerWidth > 700;
+    var fits = scenes.every(function (d) {
+      var c = d.querySelector('.gs-card, .gs-in'), f = d.querySelector('.gs-phone'), room = vh - c.offsetHeight - 24 - 76;
+      if (f) f.style.setProperty('--ph', wide ? '' : Math.min(vh * 0.58, 480, room - 16) + 'px');
+      return wide ? c.offsetTop + c.offsetHeight + 16 <= vh : room >= (f ? 230 : 0);
+    });
+    if (!fits) { root.classList.remove('is-staged'); staged = false; }
+  }
+  function showScene(i) {
+    scenes.forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+    document.dispatchEvent(new Event('gs-scene'));
+  }
   function layoutStory() {
     if (!secs.length || mode !== 'story') return;
+    setStage();
     var cards = [].slice.call(storyEl.querySelectorAll('.gs-card, [data-lens]')), wide = window.innerWidth > 700;
     lensX = 0; lensY = 0;
     if (cards.length && wide) lensX = Math.max.apply(null, cards.map(function (c) { return c.getBoundingClientRect().right; })) / W * 0.5 + 0.02;
     else if (cards.length) lensY = (Math.max.apply(null, cards.map(function (c) { return c.offsetHeight; })) + 36) / H * 0.5;
-    anchors = secs.map(function (el) { return el.offsetTop + el.offsetHeight / 2 - window.innerHeight / 2; }); anchors[0] = 0;
+    var VH = staged ? scenes[0].offsetHeight : window.innerHeight; anchors = secs.map(function (el) { return el.offsetTop + el.offsetHeight / 2 - VH / 2; }); anchors[0] = 0;
     lensMix = 1; views = secs.map(function (el) {
       var fig = el.classList.contains('gs-record') && el.querySelector('.gs-phone'), stop = parseStop(el.getAttribute('data-stop'));
       if (!fig) return stopView(stop);
@@ -726,7 +754,9 @@
     if (anchors.length === 1) { anchors.push(1e9); views.push(views[0]); hasCard.push(hasCard[0]); blooms.push(blooms[0]); } // a page of one section
     var y = window.scrollY, i = 0; while (i < anchors.length - 2 && y > anchors[i + 1]) i++;
     var a = anchors[i], b = anchors[i + 1], t = b > a ? Math.min(1, Math.max(0, (y - a) / (b - a))) : 0;
-    nearSec = t < 0.5 ? i : i + 1;
+    nearSec = Math.min(secs.length - 1, t < 0.5 ? i : i + 1);
+    // The camera rests on each scene and travels between them, so a demonstration is watched from a steady view.
+    var rest = staged ? 0.26 : 0.1; t = Math.min(1, Math.max(0, (t - rest) / (1 - 2 * rest)));
     t = reduced.matches ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t);
     // Where the next section has less, hold until the camera is well away, so nothing is seen to shrink.
     var ba = blooms[i], bb = blooms[i + 1]; bloomTo = open.on && open.t < 6.6 ? 0 : bb < ba ? (t < 0.8 ? ba : bb) : ba + (bb - ba) * t;
@@ -738,46 +768,57 @@
   // Each plays by itself when its section is the nearest one; one button carries it on. They use the app's rules:
   // memorised before joining = 7 growth days and no light; growth counts distinct revision days; full light for
   // 3 days, gone by 30; a revision cycle splits what is known into equal portions.
-  var nearSec = 0, shownSec = -1, demo = '', known = false, more = false, mulkDays = 0, KNOWN = [C.juzRange(29)[0], C.juzRange(30)[1]], saved = false, faded = 0, MULK = [C.START[66], C.START[67] - 1];
+  var nearSec = 0, shownSec = -1, demo = '', begun = false, entered = 0, known = false, more = false, saved = false, lampTill = 0;
+  var KNOWN = [C.juzRange(29)[0], C.juzRange(30)[1]], MULK = [C.START[66], C.START[67] - 1];
   function wave(a, b, at, ms, fn) { var n = b - a + 1; for (var i = a; i <= b; i++) fn(i, reduced.matches ? at : at + (i - a) / n * ms); }
   function knowSome(at) { if (known) return; known = true; wave(KNOWN[0], KNOWN[1], at, 1600, function (i, t) { grow(i, 7, t); }); wave(C.START[35], C.START[35] + 11, at, 600, function (i, t) { grow(i, 0, t); }); }
   function knowMore(at) { if (more) return; more = true; wave(0, C.juzRange(5)[1], at, 2200, function (i, t) { grow(i, 7, t); }); }
-  function reviseMulk(at) { mulkDays++; fade = null; faded = 0; wave(MULK[0], MULK[1], at, 700, function (i, t) { grow(i, 7 + mulkDays, t); lightTo(i, 1, t); }); }
-  function fadeMulk(at) { fade = { a: MULK[0], b: MULK[1], at: at, ms: 3200 }; busyTill = Math.max(busyTill, at + 100); }
+  // Light: revised at a time, lit in muṣḥaf order, held, then thirty days pass by the app's own rule.
+  var revisedAt = 0, mulkDays = 0, WAVE = 900, HOLD = 2300, MONTH = 5000;
+  function reviseMulk(at) { revisedAt = at; mulkDays++; wave(MULK[0], MULK[1], at, WAVE, function (i, t) { grow(i, 7 + mulkDays, t); }); }
+  function daysSince(now) { return !revisedAt ? 30 : reduced.matches ? 0 : Math.min(30, Math.max(0, (now - revisedAt - HOLD) / MONTH * 30)); }
+  // The cycle: a day's portion lights in turn. Juz 29 and 30 are 549 lines of the 15-line Madani muṣḥaf, as the app measures them.
+  var cycle = 7, played = 0, PAGES = 549 / 15, LEAD = 700, ROUND = 4600;
+  function litAt(i) { var f = (i - KNOWN[0]) / (KNOWN[1] - KNOWN[0] + 1) * cycle, d = Math.floor(f); return played + LEAD + (d + (f - d) * 0.7) * ROUND / cycle; }
+  function playCycle(at) { played = at; for (var i = KNOWN[0]; i <= KNOWN[1]; i++) grow(i, 8, reduced.matches ? at : litAt(i)); }
+  // How lit an ayah should be now. Scenes without a demonstration leave the garden as it is.
+  lightWanted = function (i, now) {
+    if (!demo) return light[i];
+    if (demo === 'light' && revisedAt && i >= MULK[0] && i <= MULK[1]) return !reduced.matches && now < revisedAt + (i - MULK[0]) / (MULK[1] - MULK[0] + 1) * WAVE ? light[i] : C.ayahLight(daysSince(now));
+    if (demo === 'plan' && played && i >= KNOWN[0] && i <= KNOWN[1]) return reduced.matches || now >= litAt(i) ? 1 : 0;
+    return 0;
+  };
   // One line in the card says what the garden is showing: days since revision, or the day of the cycle.
-  function out(name, text) { var el = secs[nearSec] && secs[nearSec].querySelector('[data-out="' + name + '"]'); if (el) { el.hidden = false; if (el.textContent !== text) el.textContent = text; } }
-  // Juz 29 and 30 are 549 lines of the 15-line Madani muṣḥaf, as the app measures them.
-  var cycle = 7, played = 0, PAGES = 549 / 15;
-  function cycleLine(now) {
-    var d = reduced.matches ? cycle : Math.min(cycle, Math.max(1, Math.floor((now - played - 900) / (3400 / cycle)) + 1));
+  function out(name, text) { [].forEach.call(document.querySelectorAll('[data-out="' + name + '"]'), function (el) { if (el.hidden) el.hidden = false; if (el.textContent !== text) el.textContent = text; }); }
+  function sayLight(now) { var d = Math.floor(daysSince(now)); out('light', d ? C.plural(d, 'day') + ' since revision' : 'Revised today'); }
+  function sayCycle(now) {
+    var d = reduced.matches && played ? cycle : !played ? 1 : Math.min(cycle, Math.max(1, Math.floor((now - played - LEAD) / (ROUND / cycle)) + 1));
     out('plan', (PAGES / cycle).toFixed(1) + ' pages a day. Day ' + d + ' of ' + cycle + '.');
   }
-  function playWeek(at) {
-    played = at; var step = 3400 / cycle;
-    var n = KNOWN[1] - KNOWN[0] + 1;
-    for (var i = KNOWN[0]; i <= KNOWN[1]; i++) lightTo(i, 0, at);
-    for (var d = 0; d < cycle; d++) wave(KNOWN[0] + Math.round(n * d / cycle), KNOWN[0] + Math.round(n * (d + 1) / cycle) - 1, reduced.matches ? at : at + 900 + d * step, step * 0.85, function (i, t) { lightTo(i, 1, t); grow(i, 8, t); });
+  sayLight(0); sayCycle(0); // in place from the start, so the card never changes height
+  function arrived() { return Math.abs(Math.log(cam.dist / goal.dist)) < 0.05 && Math.abs(goal.tx - cam.tx) + Math.abs(goal.tz - cam.tz) < goal.dist * 0.05; }
+  function begin(now) {
+    begun = true;
+    if (demo === 'record') {
+      var b = BEDS[36]; pick.x = b.x + b.w / 2; pick.z = b.y + b.h / 2; pick.w = b.w / 2 + 0.6; pick.h = b.h / 2 + 0.6; pick.to = 1; pick.at = now;
+    }
+    if (demo === 'light') reviseMulk(now + 250);
+    if (demo === 'plan') playCycle(now);
   }
   function tickDemo(now) {
-    if (mode !== 'story' || (open.on && open.t < 7.4)) return;
-    if (nearSec === shownSec) {
-      if (demo === 'plan') cycleLine(now);
-      if (demo === 'light') {
-        var gone = fade ? Math.min(30, Math.max(0, Math.floor(30 * (now - fade.at) / fade.ms))) : faded;
-        faded = gone; out('light', gone ? C.plural(gone, 'day') + ' since revision' : 'Revised today');
-      }
-      return;
+    if (mode !== 'story') return;
+    if (lampTill && now > lampTill) { lampTill = 0; lantern.on = false; }
+    if (nearSec !== shownSec) {
+      shownSec = nearSec; demo = secs[nearSec].getAttribute('data-demo') || ''; begun = false; entered = now; pick.to = 0; revisedAt = 0; if (demo) played = 0;
+      if (staged) showScene(nearSec);
     }
-    shownSec = nearSec; demo = secs[nearSec].getAttribute('data-demo') || ''; fade = null; pick.to = 0;
+    if (open.on && open.t < 7.4) return;
     if (demo) knowSome(now);
-    if (demo === 'record') {
-      var b = BEDS[36]; pick.x = b.x + b.w / 2; pick.z = b.y + b.h / 2; pick.w = b.w / 2 + 0.6; pick.h = b.h / 2 + 0.6; pick.to = 1; pick.at = now + 400;
-    }
-    if (demo === 'light') { if (!mulkDays) reviseMulk(now); else wave(MULK[0], MULK[1], now, 1, function (i, t) { lightTo(i, 1, t); }); fadeMulk(now + 1400); }
-    if (demo === 'plan') playWeek(now);
+    if (!begun && (arrived() || now - entered > 1600)) begin(now);
+    if (demo === 'light') sayLight(now); else if (demo === 'plan') sayCycle(now);
   }
   [].forEach.call(document.querySelectorAll('[data-seg="plan"] button'), function (btn) {
-    btn.addEventListener('click', function () { cycle = +btn.dataset.v; playWeek(performance.now()); if (live) live.textContent = (PAGES / cycle).toFixed(1) + ' pages a day for ' + cycle + ' days.'; });
+    btn.addEventListener('click', function () { cycle = +btn.dataset.v; begun = true; playCycle(performance.now()); if (live) live.textContent = (PAGES / cycle).toFixed(1) + ' pages a day for ' + cycle + ' days.'; });
   });
   [].forEach.call(document.querySelectorAll('[data-act]'), function (btn) {
     btn.hidden = false;
@@ -787,10 +828,10 @@
       else if (act === 'save') {
         if (saved) return; saved = true; btn.closest('.gs-sec').classList.add('is-saved');
         wave(C.START[35] + 12, C.START[35] + 23, now + 500, 1400, function (i, t) { grow(i, 0, t); });
-        var y = BEDS[36]; lantern.on = true; lantern.x = y.x + y.w / 2; lantern.z = y.y + 8;
+        var y = BEDS[36]; lampTill = now + 3200; lantern.on = true; lantern.x = y.x + y.w / 2; lantern.z = y.y + 8;
         btn.textContent = 'Saved'; say = 'Saved. Yaseen 13–24, 12 ayahs, planted.'; btn.setAttribute('aria-disabled', 'true');
       }
-      else { reviseMulk(now); if (act === 'revise') fadeMulk(now + 3200); say = 'Al-Mulk, revised on ' + C.plural(mulkDays, 'day') + '.'; }
+      else { begun = true; reviseMulk(now); say = 'Al-Mulk, revised on ' + C.plural(mulkDays, 'day') + '.'; }
       if (live) live.textContent = say;
     });
   });
@@ -804,13 +845,13 @@
     });
   });
   // The cursor is a lantern even while reading.
-  window.addEventListener('mousemove', function (e) { if (mode !== 'story') return; var g = groundAt(e.clientX, e.clientY); lantern.on = !!g; if (g) { lantern.x = g[0]; lantern.z = g[1]; } }, { passive: true });
+  window.addEventListener('mousemove', function (e) { if (mode !== 'story' || lampTill) return; var g = groundAt(e.clientX, e.clientY); lantern.on = !!g; if (g) { lantern.x = g[0]; lantern.z = g[1]; } }, { passive: true });
   document.addEventListener('mouseleave', function () { if (mode === 'story') lantern.on = false; });
   // On a phone the light follows the finger, scrolling included, and goes out a moment after it lifts.
   var touchOff = 0;
-  function touchLight(e) { if (mode !== 'story' || !e.touches.length) return; clearTimeout(touchOff); var g = groundAt(e.touches[0].clientX, e.touches[0].clientY); if (g) { lantern.on = true; lantern.x = g[0]; lantern.z = g[1]; } }
+  function touchLight(e) { if (mode !== 'story' || !e.touches.length || e.target.closest && e.target.closest('a, button, summary')) return; lampTill = 0; clearTimeout(touchOff); var g = groundAt(e.touches[0].clientX, e.touches[0].clientY); if (g) { lantern.on = true; lantern.x = g[0]; lantern.z = g[1]; } }
   window.addEventListener('touchstart', touchLight, { passive: true }); window.addEventListener('touchmove', touchLight, { passive: true });
-  ['touchend', 'touchcancel'].forEach(function (n) { window.addEventListener(n, function () { clearTimeout(touchOff); touchOff = setTimeout(function () { if (mode === 'story') lantern.on = false; }, 900); }, { passive: true }); });
+  ['touchend', 'touchcancel'].forEach(function (n) { window.addEventListener(n, function () { clearTimeout(touchOff); touchOff = setTimeout(function () { if (mode === 'story' && !lampTill) lantern.on = false; }, 900); }, { passive: true }); });
 
   // Wander: the garden alone, with every gesture of the rail, and one tap back to the page.
   var pageBtn = document.getElementById('glpage'), wanderBtn = document.querySelector('[data-wander]'), savedY = 0;
@@ -834,7 +875,7 @@
   cv.addEventListener('webglcontextlost', function (e) {
     e.preventDefault(); lost = true; cancelAnimationFrame(raf); clearTimeout(slow); raf = 0; endOpening(false);
     if (mode === 'wander') leaveWander();
-    document.documentElement.classList.add('no-webgl');
+    stage = staged = false; root.classList.remove('is-staged'); root.classList.add('no-webgl'); document.dispatchEvent(new Event('gs-scene'));
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); clearTimeout(slow); raf = 0; } else if (!raf && !lost) { last = performance.now(); raf = requestAnimationFrame(frame); } });
   resize();
@@ -849,6 +890,7 @@
     window.__gardenFreeze = function (t) { open.frozen = t; if (t !== null && t < 8.2) { open.walked = false; go({ k: 'whole' }, true); glide = 0.32; } };
     window.__gardenLv = function () { return JSON.stringify(lv) + ' ' + JSON.stringify(cam, function (k, v) { return typeof v === 'number' ? +v.toFixed(2) : v; }); };
     window.__gl = gl; window.__P = P;
+    window.__gardenAt = function (i) { return { l: light[i], g: growth[i], sec: nearSec, begun: begun }; };
     window.__gardenInfo = function () { return { w: cv.width, h: cv.height, dpr: DPR, phase: +PHASE.toFixed(3), plants: NP }; };
   }
   raf = requestAnimationFrame(frame);

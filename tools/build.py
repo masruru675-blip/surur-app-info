@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 44
+V = 45
 BASE = "https://masruru675-blip.github.io/surur-app-info/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -78,7 +78,7 @@ def page(name, meta, body):
 <button type="button" class="gl-back" id="glback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Whole garden</button>""" if home else ""
     if home:
         foot += '<button type="button" class="gs-wander" data-wander>Wander the garden</button>'
-    kind = "" if home else " data-still" + (" data-quiet" if meta.get("quiet") else "")
+    kind = " data-stage" if home else " data-still" + (" data-quiet" if meta.get("quiet") else "")
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
