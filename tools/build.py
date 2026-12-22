@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 42
+V = 44
 BASE = "https://masruru675-blip.github.io/surur-app-info/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -18,6 +18,17 @@ STORE_URL = "https://apps.apple.com/app/id6842627742"
 LINKS = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"), ("faq.html", "Questions"),
          ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
 BAR = ["how-it-works.html", "pricing.html", "faq.html"]
+
+GARDEN_SHOT = '''    <figure class="gs-phone"><img src="assets/img/app-garden.jpg" width="603" height="1311" loading="lazy" alt="The garden in Surūr: beds for each surah inside a wall, with the memorised ayahs planted and the recently revised ones lit."></figure>
+'''
+GARDEN_SECTION = '''  <section class="gs-sec gs-app" data-stop="quarter:3" data-demo="hold">
+    <div class="gs-card">
+      <h2>Your own garden, in the app</h2>
+      <p>It grows from your records. The garden is part of Premium.</p>
+    </div>
+{{GARDEN_PHONE}}  </section>
+
+'''
 
 
 def store():
@@ -50,6 +61,10 @@ def page(name, meta, body):
                      for block in meta.get("schema", []))
     if "{{CONTENTS}}" in body:
         body = contents(body)
+    shot = GARDEN_SHOT if (ROOT / "assets/img/app-garden.jpg").exists() else ""
+    body = body.replace("{{GARDEN_PHONE}}", shot)
+    body = body.replace("{{GARDEN_SHOT}}", GARDEN_SECTION.replace("{{GARDEN_PHONE}}", shot) if shot else "")
+    body = re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', body)  # so a replaced picture is fetched again
     for token, value in store().items():
         body = body.replace(token, value)
     here = lambda href: ' aria-current="page"' if href == name else ""

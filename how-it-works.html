@@ -21,11 +21,11 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=42">
-<link rel="stylesheet" href="assets/story.css?v=42">
-<script src="assets/site.js?v=42" defer></script>
-<script src="assets/garden-core.js?v=42" defer></script>
-<script src="assets/garden-gl.js?v=42" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=44">
+<link rel="stylesheet" href="assets/story.css?v=44">
+<script src="assets/site.js?v=44" defer></script>
+<script src="assets/garden-core.js?v=44" defer></script>
+<script src="assets/garden-gl.js?v=44" defer></script>
 </head>
 <body class="gl-page gl-sub">
 <a class="skip" href="#main">Skip to content</a>
@@ -40,14 +40,14 @@
 <section class="gs-sec gs-hero" id="top" data-stop="hero" data-bloom=".5">
     <div class="gs-in">
       <h1>How Surūr works</h1>
-      <p>You read from your own muṣḥaf or with your teacher. Surūr keeps the record and turns it into the next step.</p>
+      <p>You read from your own muṣḥaf or with your teacher. Surūr keeps the record and works out what to revise next.</p>
     </div>
-    <a class="gs-cue" href="#kinds">Take a look</a>
+    <a class="gs-cue" href="#kinds">Start with recording</a>
   </section>
 
   <section class="gs-sec" id="kinds" data-demo="know" data-stop="quarter:3">
     <div class="gs-card">
-      <h2>Three kinds of practice, kept apart</h2>
+      <h2>Three kinds of practice, counted separately</h2>
       <dl class="gs-kinds">
         <dt>Memorisation</dt><dd>New ayahs you have learned. They join your revision plan.</dd>
         <dt>Revision</dt><dd>What you have gone over again. It moves what is due.</dd>
@@ -60,9 +60,9 @@
     <div class="gs-card">
       <h2>Recording</h2>
       <p>Tap record, choose the kind of practice, then the passage.</p>
-      <button type="button" class="gs-act" data-act="save" hidden>Save Yaseen 1–12</button>
+      <button type="button" class="gs-act" data-act="save" hidden>Save Yaseen 13–24</button>
       <details class="gs-more">
-        <summary>Details</summary>
+        <summary>More about recording</summary>
         <ul class="facts">
           <li>Take a suggestion: continue from where you stopped, today’s plan, due revision or last time.</li>
           <li>Or find the place by surah, juz or page, then tap the first and last ayah. A place alone never means all of it.</li>
@@ -72,8 +72,8 @@
       </details>
     </div>
     <figure class="gs-phone">
-      <img src="assets/img/app-record-2.jpg" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? From 36:1 to 36:12 in Yaseen, 12 ayahs.">
-      <img class="gs-after" src="assets/img/app-saved.jpg" width="603" height="1311" loading="lazy" alt="Saved. Memorisation recorded, Yaseen 1–12, 12 ayahs, added to your revision plan.">
+      <img src="assets/img/app-record.jpg?v=44" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continuing from where you stopped: Yaseen 13–24, 12 ayahs, page 441.">
+      <img class="gs-after" src="assets/img/app-saved.jpg?v=44" width="603" height="1311" loading="lazy" alt="Saved. Memorisation recorded, Yaseen 13–24, 12 ayahs, added to your revision plan, with the Yaseen bed below.">
     </figure>
   </section>
 
@@ -82,7 +82,7 @@
       <h2>Today and your plan</h2>
       <p>Today shows the next memorisation or revision first, then what is due, this week and your goals.</p>
       <details class="gs-more">
-        <summary>Details</summary>
+        <summary>Days, reminders and goals</summary>
         <ul class="facts">
           <li>Choose your days and, if you want one, a daily amount in pages, lines or ayahs.</li>
           <li>Phone reminders are off by default. Gentle, Steady or Firm send one to three a day, only on your days, never in quiet hours, and none once you have recorded that day.</li>
@@ -90,7 +90,24 @@
         </ul>
       </details>
     </div>
-    <figure class="gs-phone"><img src="assets/img/app-today.jpg" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, with a Record revision button."></figure>
+    <figure class="gs-phone"><img src="assets/img/app-today.jpg?v=44" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, overdue since 17 December, with a Record revision button."></figure>
+  </section>
+
+  <section class="gs-sec gs-app" id="cycle" data-stop="quarter:3" data-demo="hold">
+    <div class="gs-card">
+      <h2>Revision cycle</h2>
+      <p>Everything you have memorised, split into equal daily portions. Choose the number of days or the pages a day.</p>
+      <p class="gs-small">Part of Premium.</p>
+      <details class="gs-more">
+        <summary>Order, size and missed days</summary>
+        <ul class="facts">
+          <li>Go in muṣḥaf order, or start with what has waited longest.</li>
+          <li>Portions are measured in lines and pages of your muṣḥaf, or in ayahs.</li>
+          <li>A missed day stays open until you revise it, spread it over the days left or add it to today.</li>
+        </ul>
+      </details>
+    </div>
+    <figure class="gs-phone"><img src="assets/img/app-cycle.jpg?v=44" width="603" height="1311" loading="lazy" alt="The revision cycle in Surūr: day 1 of 7, today’s portion of 10 pages, and choices for 7, 10, 14 or 30 days."></figure>
   </section>
 
   <section class="gs-sec gs-app" id="progress" data-stop="quarter:1" data-bloom=".5">
@@ -98,7 +115,7 @@
       <h2>Progress</h2>
       <p>What you have memorised, what is due, and the 30 juz by what you hold and how fresh it is.</p>
       <details class="gs-more">
-        <summary>Details</summary>
+        <summary>Charts and history</summary>
         <ul class="facts">
           <li>Measure in ayahs, lines or pages. Lines and pages come from your printed layout, never estimated.</li>
           <li>Memorisation added without a date is never called overdue until you revise it.</li>
@@ -107,15 +124,37 @@
         </ul>
       </details>
     </div>
-    <figure class="gs-phone"><img src="assets/img/app-progress.jpg" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 1.7 new pages memorised in the last year, the whole-Qur’an line with new memorisation in gold, and tiles for due now, new in 30 days, revised in 30 days and 2 whole juz."></figure>
+    <figure class="gs-phone"><img src="assets/img/app-progress.jpg?v=44" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 52.9 pages revised in the last year, the whole-Qur’an line with revision in gold, 30 ayahs due, 75 per cent of memorised ayahs revised in 30 days, 7.4 new pages in 30 days and 3 whole juz."></figure>
+  </section>
+
+  <section class="gs-sec gs-app" id="garden" data-stop="ground:67" data-bloom=".6">
+    <div class="gs-card">
+      <h2>The garden</h2>
+      <p>Each ayah grows with every day you revise it. It never shrinks.</p>
+      <p class="gs-small">Days of revision to reach each stage:</p>
+      <ol class="gs-stages">
+        <li>Seedling<span>0</span></li><li>Sprout<span>1</span></li><li>Young<span>3</span></li><li>Growing<span>7</span></li><li>Flowering<span>15</span></li><li>Mature<span>30</span></li><li>Established<span>60</span></li><li>Ancient<span>120</span></li>
+      </ol>
+      <p class="gs-small">Part of Premium.</p>
+    </div>
+    <figure class="gs-phone"><img src="assets/img/app-garden.jpg?v=44" width="603" height="1311" loading="lazy" alt="The garden in Surūr: beds for each surah inside a wall, with the memorised ayahs planted and the recently revised ones lit."></figure>
   </section>
 
   <section class="gs-sec" id="people" data-stop="gate" data-bloom=".6">
     <div class="gs-card">
       <h2>Qur’an buddies</h2>
       <p>Invite someone by their exact username. Each of you decides what the other sees.</p>
+      <div class="gs-seg" role="group" aria-label="What your buddy sees" data-seg="share"><button type="button" data-v="nothing" aria-pressed="false">Nothing</button><button type="button" data-v="totals" aria-pressed="true">Totals</button><button type="button" data-v="sessions" aria-pressed="false">Sessions</button></div>
+      <div class="gs-share" data-share="totals" aria-live="polite">
+        <p class="gs-small">Your buddy sees, for example:</p>
+        <p data-for="nothing">That you are connected.</p>
+        <p data-for="totals sessions"><strong>1,019 ayahs</strong> memorised</p>
+        <p data-for="totals sessions"><strong>4 sessions</strong> this week</p>
+        <p data-for="sessions"><strong>Mon</strong> Revision, Al‑Mulk 1–30</p>
+        <p data-for="sessions"><strong>Tue</strong> Memorisation, Yaseen 13–24</p>
+      </div>
       <details class="gs-more">
-        <summary>Details</summary>
+        <summary>Choosing a buddy</summary>
         <ul class="facts">
           <li>Share totals, or dated sessions as well.</li>
           <li>Choose a buddy to check your new memorisation, and one for revision.</li>
@@ -132,7 +171,7 @@
       <h2>Classes</h2>
       <p>Invitation-only and free at any size. Students keep their personal account.</p>
       <details class="gs-more">
-        <summary>Details</summary>
+        <summary>What teachers and students see</summary>
         <ul class="facts">
           <li>Teachers open each learner and move between them without going back.</li>
           <li>The owner can turn on teacher approval. Students agree first; teachers then see the date, kind of work and passage, and approve or decline it for class figures only.</li>
@@ -148,7 +187,7 @@
       <h2>Offline and your data</h2>
       <p>After one signed-in sync, everyday use works offline. Records upload later with their original time.</p>
       <details class="gs-more">
-        <summary>Details</summary>
+        <summary>On the phone and exports</summary>
         <ul class="facts">
           <li>Private data on the phone is encrypted and removed when you sign out, except unsent records you choose to keep.</li>
           <li>Export a readable spreadsheet or a full copy of your data at any time.</li>
@@ -173,9 +212,10 @@
 
   <section class="gs-sec gs-end" data-stop="hero" data-bloom="1">
     <div class="gs-in">
-      <h2>Start your record</h2>
+      <h2>Start with today’s revision</h2>
       <p>Free on iPhone, in English.</p>
       <a class="gs-join" href="https://apps.apple.com/app/id6842627742" data-store>Download on the App Store</a>
+      <figure class="gs-qr"><img src="assets/img/app-store-qr.svg?v=44" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
     </div>
   </section>
 </main>

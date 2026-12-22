@@ -12,3 +12,15 @@
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); show(); });
   others.forEach(function (o) { io.observe(o); });
 })();
+
+// A row of choices, one pressed at a time. The sharing example is plain text, so it works without the garden.
+(function () {
+  'use strict';
+  [].forEach.call(document.querySelectorAll('[data-seg]'), function (seg) {
+    var all = [].slice.call(seg.querySelectorAll('button'));
+    all.forEach(function (b) { b.addEventListener('click', function () {
+      all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      if (seg.dataset.seg === 'share') seg.nextElementSibling.dataset.share = b.dataset.v;
+    }); });
+  });
+})();

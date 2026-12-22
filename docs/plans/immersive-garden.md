@@ -124,3 +124,12 @@ Each phase ends with a look in the built-in browser at desktop and phone sizes, 
 - How it works: a walk through the garden with the app's screens. Pricing: the two plans side by side. Questions: each answer opens on a different bed. Support, privacy and delete account: solid panels for reading. 404: a bare bed.
 - After changing anything in `assets/`, raise `V` in `tools/build.py`.
 - Not checked: a real iPhone, and prices against App Store Connect.
+
+## Copy, screenshots and demonstrations, 22 December 2026
+
+- Copy rewritten on every page. Home order: what you know, record, Today, light, the app's garden, the revision cycle, sharing, your record, download.
+- Six screenshots retaken in night colours from the masrur2 demo account, with a fuller history recorded through the app (Juz 28–30, Al-Kahf 1–49, Yaseen 1–24, Al-Faatiha). `app-cycle.jpg` and `app-garden.jpg` are new. The recording demonstration is Yaseen 13–24 and must match those pictures.
+- The plan demonstration covers Juz 29 and 30: 549 lines, 36.6 pages of 15 lines.
+- `tools/build.py` adds `?v=` to pictures; raise `V` after replacing one.
+- The QR code points at the App Store page in `STORE_URL`. Remake it if that changes.
+- Still to check before publishing: a real iPhone, and prices against App Store Connect.

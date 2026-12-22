@@ -454,6 +454,7 @@
     }
     if (l.k === 'ground') {
       b = BEDS[l.n]; var gd = Math.max(36, b.h * 0.95 + b.w * 0.3);
+      if (narrow() && mode === 'story') return { tx: b.x + b.w / 2, ty: 4, tz: b.y + b.h * 0.6, dist: Math.max(40, b.w * 1.15), pitch: 0.36, yaw: 0 };
       return { tx: b.x + b.w / 2, ty: 5, tz: Math.min(b.y + b.h * 0.3, 464 - Math.cos(0.17) * gd), dist: gd, pitch: 0.17, yaw: 0 };
     }
     return { tx: 195, ty: 9, tz: 278, dist: 180, pitch: 0.06, yaw: 0 }; // gate: just inside it, under the lintel's line
@@ -737,19 +738,36 @@
   // Each plays by itself when its section is the nearest one; one button carries it on. They use the app's rules:
   // memorised before joining = 7 growth days and no light; growth counts distinct revision days; full light for
   // 3 days, gone by 30; a revision cycle splits what is known into equal portions.
-  var nearSec = 0, shownSec = -1, demo = '', known = false, more = false, mulkDays = 0, KNOWN = [C.juzRange(29)[0], C.juzRange(30)[1]], saved = false, MULK = [C.START[66], C.START[67] - 1];
+  var nearSec = 0, shownSec = -1, demo = '', known = false, more = false, mulkDays = 0, KNOWN = [C.juzRange(29)[0], C.juzRange(30)[1]], saved = false, faded = 0, MULK = [C.START[66], C.START[67] - 1];
   function wave(a, b, at, ms, fn) { var n = b - a + 1; for (var i = a; i <= b; i++) fn(i, reduced.matches ? at : at + (i - a) / n * ms); }
-  function knowSome(at) { if (known) return; known = true; wave(KNOWN[0], KNOWN[1], at, 1600, function (i, t) { grow(i, 7, t); }); }
+  function knowSome(at) { if (known) return; known = true; wave(KNOWN[0], KNOWN[1], at, 1600, function (i, t) { grow(i, 7, t); }); wave(C.START[35], C.START[35] + 11, at, 600, function (i, t) { grow(i, 0, t); }); }
   function knowMore(at) { if (more) return; more = true; wave(0, C.juzRange(5)[1], at, 2200, function (i, t) { grow(i, 7, t); }); }
-  function reviseMulk(at) { mulkDays++; fade = null; wave(MULK[0], MULK[1], at, 700, function (i, t) { grow(i, 7 + mulkDays, t); lightTo(i, 1, t); }); }
+  function reviseMulk(at) { mulkDays++; fade = null; faded = 0; wave(MULK[0], MULK[1], at, 700, function (i, t) { grow(i, 7 + mulkDays, t); lightTo(i, 1, t); }); }
   function fadeMulk(at) { fade = { a: MULK[0], b: MULK[1], at: at, ms: 3200 }; busyTill = Math.max(busyTill, at + 100); }
+  // One line in the card says what the garden is showing: days since revision, or the day of the cycle.
+  function out(name, text) { var el = secs[nearSec] && secs[nearSec].querySelector('[data-out="' + name + '"]'); if (el) { el.hidden = false; if (el.textContent !== text) el.textContent = text; } }
+  // Juz 29 and 30 are 549 lines of the 15-line Madani muṣḥaf, as the app measures them.
+  var cycle = 7, played = 0, PAGES = 549 / 15;
+  function cycleLine(now) {
+    var d = reduced.matches ? cycle : Math.min(cycle, Math.max(1, Math.floor((now - played - 900) / (3400 / cycle)) + 1));
+    out('plan', (PAGES / cycle).toFixed(1) + ' pages a day. Day ' + d + ' of ' + cycle + '.');
+  }
   function playWeek(at) {
+    played = at; var step = 3400 / cycle;
     var n = KNOWN[1] - KNOWN[0] + 1;
     for (var i = KNOWN[0]; i <= KNOWN[1]; i++) lightTo(i, 0, at);
-    for (var d = 0; d < 7; d++) wave(KNOWN[0] + Math.round(n * d / 7), KNOWN[0] + Math.round(n * (d + 1) / 7) - 1, at + 900 + d * 480, 420, function (i, t) { lightTo(i, 1, t); grow(i, 8, t); });
+    for (var d = 0; d < cycle; d++) wave(KNOWN[0] + Math.round(n * d / cycle), KNOWN[0] + Math.round(n * (d + 1) / cycle) - 1, reduced.matches ? at : at + 900 + d * step, step * 0.85, function (i, t) { lightTo(i, 1, t); grow(i, 8, t); });
   }
   function tickDemo(now) {
-    if (mode !== 'story' || nearSec === shownSec || (open.on && open.t < 7.4)) return;
+    if (mode !== 'story' || (open.on && open.t < 7.4)) return;
+    if (nearSec === shownSec) {
+      if (demo === 'plan') cycleLine(now);
+      if (demo === 'light') {
+        var gone = fade ? Math.min(30, Math.max(0, Math.floor(30 * (now - fade.at) / fade.ms))) : faded;
+        faded = gone; out('light', gone ? C.plural(gone, 'day') + ' since revision' : 'Revised today');
+      }
+      return;
+    }
     shownSec = nearSec; demo = secs[nearSec].getAttribute('data-demo') || ''; fade = null; pick.to = 0;
     if (demo) knowSome(now);
     if (demo === 'record') {
@@ -758,6 +776,9 @@
     if (demo === 'light') { if (!mulkDays) reviseMulk(now); else wave(MULK[0], MULK[1], now, 1, function (i, t) { lightTo(i, 1, t); }); fadeMulk(now + 1400); }
     if (demo === 'plan') playWeek(now);
   }
+  [].forEach.call(document.querySelectorAll('[data-seg="plan"] button'), function (btn) {
+    btn.addEventListener('click', function () { cycle = +btn.dataset.v; playWeek(performance.now()); if (live) live.textContent = (PAGES / cycle).toFixed(1) + ' pages a day for ' + cycle + ' days.'; });
+  });
   [].forEach.call(document.querySelectorAll('[data-act]'), function (btn) {
     btn.hidden = false;
     btn.addEventListener('click', function () {
@@ -765,9 +786,9 @@
       if (act === 'more') { if (more) return; knowSome(now); knowMore(now); btn.textContent = say = 'Juz 1–5 added'; btn.setAttribute('aria-disabled', 'true'); }
       else if (act === 'save') {
         if (saved) return; saved = true; btn.closest('.gs-sec').classList.add('is-saved');
-        wave(C.START[35], C.START[35] + 11, now + 500, 1400, function (i, t) { grow(i, 0, t); });
-        var y = BEDS[36]; lantern.on = true; lantern.x = y.x + y.w / 2; lantern.z = y.y + 5;
-        btn.textContent = 'Saved'; say = 'Saved. Yaseen 1–12, 12 ayahs, planted.'; btn.setAttribute('aria-disabled', 'true');
+        wave(C.START[35] + 12, C.START[35] + 23, now + 500, 1400, function (i, t) { grow(i, 0, t); });
+        var y = BEDS[36]; lantern.on = true; lantern.x = y.x + y.w / 2; lantern.z = y.y + 8;
+        btn.textContent = 'Saved'; say = 'Saved. Yaseen 13–24, 12 ayahs, planted.'; btn.setAttribute('aria-disabled', 'true');
       }
       else { reviseMulk(now); if (act === 'revise') fadeMulk(now + 3200); say = 'Al-Mulk, revised on ' + C.plural(mulkDays, 'day') + '.'; }
       if (live) live.textContent = say;
