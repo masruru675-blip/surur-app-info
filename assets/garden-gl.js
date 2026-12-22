@@ -343,12 +343,17 @@
   // ground stop at the entrance. Every gesture ends on a stop, and every stop is one gesture from the next.
   var cam = { tx: 195, ty: 0, tz: 250, dist: 520, pitch: 0.7, yaw: 0 }, goal = { tx: 195, ty: 0, tz: 250, dist: 520, pitch: 0.7, yaw: 0 };
   var lv = { k: 'whole' }, free = false, glide = 3.2, onStop = function () {};
+  var storyEl = document.querySelector('[data-story]'), mode = storyEl ? 'story' : 'wander';
   var VP, INVVP, EYE, KEYS = ['tx', 'ty', 'tz', 'dist', 'pitch', 'yaw'];
+  // Lens shift: while the story's words cover part of the screen, the garden is framed in the part they leave free.
+  var lensX = 0, lensY = 0, lensMix = 1;
+  function freeBox(b) { return [Math.max(b[0], -1 + 2 * lensX + 0.04), Math.max(b[1], -1 + 2 * lensY + 0.04), b[2], b[3]]; }
   function mul4(m, v) { var o = [0, 0, 0, 0]; for (var r = 0; r < 4; r++) for (var k = 0; k < 4; k++) o[r] += m[k * 4 + r] * v[k]; return o; }
   function mats(c) {
     var cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
     var eye = [c.tx + Math.sin(c.yaw) * cp * c.dist, c.ty + sp * c.dist, c.tz + Math.cos(c.yaw) * cp * c.dist];
-    return { vp: mul(persp(0.62, W / H, 2, 4000), lookAt(eye, [c.tx, c.ty, c.tz], [0, 1, 0])), eye: eye };
+    var pm = persp(0.62, W / H, 2, 4000); pm[8] -= lensX * lensMix; pm[9] -= lensY * lensMix;
+    return { vp: mul(pm, lookAt(eye, [c.tx, c.ty, c.tz], [0, 1, 0])), eye: eye };
   }
   function matrices() { var m = mats(cam); VP = m.vp; EYE = m.eye; INVVP = inv(VP); }
   function groundAt(px, py) {
@@ -374,11 +379,20 @@
   function narrow() { return W / H < 0.75; }
   function stopView(l) {
     var b;
-    if (l.k === 'whole') return fitRect(0, 0, 390, 490, narrow() ? 1.0 : 0.7, [-0.94, -0.92, 0.94, 0.74], 0);
+    if (l.k === 'whole') return fitRect(0, 0, 390, 490, narrow() ? 1.0 : 0.7, freeBox([-0.94, -0.92, 0.94, 0.74]), 0);
     if (l.k === 'sky') return { tx: 195, ty: 246, tz: -193, dist: 1200, pitch: -0.105, yaw: 0 };
-    if (l.k === 'quarter') { var r = C.QUADS[l.q]; return fitRect(r[0] - 4, r[1] - 4, r[0] + r[2] + 4, r[1] + r[3] + 4, narrow() ? 0.95 : 0.8, [-0.94, -0.8, 0.94, 0.8], 0); }
-    if (l.k === 'bed') { b = BEDS[l.n]; var c = fitRect(b.x - 3, b.y - 3, b.x + b.w + 3, b.y + b.h + 3, 0.6, [-0.7, -0.5, 0.7, 0.55], 10); c.dist = Math.max(c.dist, 55); return c; }
-    if (l.k === 'ground') { b = BEDS[l.n]; return { tx: b.x + b.w / 2, ty: 5, tz: b.y + b.h * 0.3, dist: Math.max(36, b.h * 0.95 + b.w * 0.3), pitch: 0.17, yaw: 0 }; }
+    if (l.k === 'quarter') { var r = C.QUADS[l.q]; return fitRect(r[0] - 4, r[1] - 4, r[0] + r[2] + 4, r[1] + r[3] + 4, narrow() ? 0.95 : 0.8, freeBox([-0.94, -0.8, 0.94, 0.8]), 0); }
+    if (l.k === 'bed') {
+      // Look down more steeply until the eye is inside the south wall.
+      b = BEDS[l.n]; var c, pt = 0.6;
+      do { c = fitRect(b.x - 3, b.y - 3, b.x + b.w + 3, b.y + b.h + 3, pt, freeBox([-0.7, -0.5, 0.7, 0.55]), 10); c.dist = Math.max(c.dist, 55); pt += 0.08; }
+      while (c.tz + Math.cos(c.pitch) * c.dist > 462 && pt < 1.4);
+      return c;
+    }
+    if (l.k === 'ground') {
+      b = BEDS[l.n]; var gd = Math.max(36, b.h * 0.95 + b.w * 0.3);
+      return { tx: b.x + b.w / 2, ty: 5, tz: Math.min(b.y + b.h * 0.3, 464 - Math.cos(0.17) * gd), dist: gd, pitch: 0.17, yaw: 0 };
+    }
     return { tx: 195, ty: 9, tz: 278, dist: 180, pitch: 0.06, yaw: 0 }; // gate: just inside it, under the lintel's line
   }
   function rank(k) { return k === 'gate' ? 0 : ['ground', 'bed', 'quarter', 'whole', 'sky'].indexOf(k); }
@@ -435,7 +449,7 @@
 
   // ---------- Moon phase for tonight (mean synodic month from the new moon of 6 Jan 2000, 18:14 UTC) ----------
   var PHASE = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1;
-  var MOON = norm([-0.24, 0.4, -1]);
+  var MOON = norm([-0.17, 0.32, -1]);
 
   // ---------- The opening ----------
   // Darkness; one light; “The Qur’an has 6,236 ayahs.”; the light breaks into a seed for every ayah, each flying to
@@ -459,6 +473,11 @@
       return;
     }
     open.t = t;
+    if (mode === 'story' || open.story) {
+      open.story = true; var q = Math.min(1, Math.max(0, (t - 0.15) / 1.6)); open.reveal = q * q * (3 - 2 * q);
+      if (t > 9) endOpening(false);
+      return;
+    }
     var r = Math.min(1, Math.max(0, (t - 3.9) / 3.4)); open.reveal = r * r * (3 - 2 * r);
     if (lineEl) lineEl.classList.toggle('on', t > 2.2 && t < 6.8);
     if (t > 8.2 && !open.walked) { open.walked = true; glide = 0.75; go({ k: 'gate' }); }
@@ -505,6 +524,7 @@
     raf = 0;
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     var rdt = Math.min(1, (now - (frame.prev || now)) / 1000); frame.prev = now;
+    if (mode === 'story') storyGoal();
     var k = reduced.matches || free ? 1 : 1 - Math.exp(-rdt * glide);
     ['tx', 'ty', 'tz', 'pitch', 'yaw'].forEach(function (p) { cam[p] += (goal[p] - cam[p]) * k; });
     cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(goal.dist) - Math.log(cam.dist)) * k);
@@ -523,6 +543,7 @@
   function freeMode() { if (!free) { free = true; KEYS.forEach(function (k) { goal[k] = cam[k]; }); } }
   function clampFree() { goal.tx = Math.max(-40, Math.min(430, goal.tx)); goal.tz = Math.max(-40, Math.min(560, goal.tz)); goal.dist = Math.max(25, Math.min(2200, goal.dist)); }
   cv.addEventListener('pointerdown', function (e) {
+    if (mode !== 'wander') return;
     if (endOpening(true)) return;
     ptrs[e.pointerId] = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     var ids = Object.keys(ptrs);
@@ -574,8 +595,10 @@
     if (inward) stepIn(groundAt(e.clientX, e.clientY)); else stepOut();
   }, { passive: false });
   window.addEventListener('keydown', function (e) {
+    if (mode !== 'wander' || e.target.closest && e.target.closest('button, a') && e.key === 'Enter') return;
     var k = e.key;
-    if (open.on && k !== 'Tab' && k !== 'Shift') { endOpening(true); e.preventDefault(); return; }
+    if (open.on && k !== 'Tab' && k !== 'Shift' && k !== 'Escape') { endOpening(true); e.preventDefault(); return; }
+    if (k === 'Escape' && (lv.k === 'whole' || lv.k === 'sky') && storyEl) { leaveWander(); e.preventDefault(); return; }
     if (k === 'ArrowLeft') move(-1, 0); else if (k === 'ArrowRight') move(1, 0); else if (k === 'ArrowUp') move(0, -1); else if (k === 'ArrowDown') move(0, 1);
     else if (k === 'Enter' || k === '+' || k === '=') stepIn(null); else if (k === 'Escape' || k === '-' || k === 'Backspace') stepOut(); else if (k === 'Home') go({ k: 'whole' });
     else return;
@@ -585,15 +608,73 @@
   if (back) back.addEventListener('click', function () { go({ k: 'whole' }); cv.focus({ preventScroll: true }); });
   var live = document.getElementById('gllive');
   onStop = function (l) {
-    if (back) back.hidden = l.k === 'whole';
+    if (back) back.hidden = mode !== 'wander' || l.k === 'whole';
+    if (mode !== 'wander') return;
     if (live) live.textContent = l.k === 'whole' ? 'The whole garden.' : l.k === 'sky' ? 'Above the garden.' : l.k === 'gate' ? 'At the gate.' :
       l.k === 'quarter' ? ['North-west', 'North-east', 'South-west', 'South-east'][l.q] + ' quarter.' : C.NAMES[l.n - 1] + (l.k === 'ground' ? ', close up.' : '.');
   };
 
-  window.addEventListener('resize', function () { resize(); if (!free) go(lv, true); });
+  // ---------- The story: scrolling moves the camera ----------
+  // Each section names a stop. Between two sections the camera blends from one stop to the next as the page
+  // scrolls, so scrolling back plays it back. With Reduce Motion it moves straight to the nearer section's stop.
+  var secs = storyEl ? [].slice.call(storyEl.querySelectorAll('[data-stop]')) : [], anchors = [], views = [], hasCard = [];
+  function parseStop(s) { var a = s.split(':'), k = a[0]; return k === 'bed' || k === 'ground' ? { k: k, n: +a[1] } : k === 'quarter' ? { k: k, q: +a[1] } : { k: k }; }
+  function layoutStory() {
+    if (!secs.length || mode !== 'story') return;
+    var cards = [].slice.call(storyEl.querySelectorAll('.gs-card')), wide = window.innerWidth > 700;
+    lensX = 0; lensY = 0;
+    if (cards.length && wide) lensX = Math.max.apply(null, cards.map(function (c) { return c.getBoundingClientRect().right; })) / W * 0.5 + 0.02;
+    else if (cards.length) lensY = (Math.max.apply(null, cards.map(function (c) { return c.offsetHeight; })) + 36) / H * 0.5;
+    anchors = secs.map(function (el) { return el.offsetTop + el.offsetHeight / 2 - window.innerHeight / 2; }); anchors[0] = 0;
+    lensMix = 1; views = secs.map(function (el) { return stopView(parseStop(el.getAttribute('data-stop'))); });
+    hasCard = secs.map(function (el) { return el.querySelector('.gs-card') ? 1 : 0; });
+  }
+  function storyGoal() {
+    if (!anchors.length) return;
+    var y = window.scrollY, i = 0; while (i < anchors.length - 2 && y > anchors[i + 1]) i++;
+    var a = anchors[i], b = anchors[i + 1], t = b > a ? Math.min(1, Math.max(0, (y - a) / (b - a))) : 0;
+    t = reduced.matches ? (t < 0.5 ? 0 : 1) : t * t * (3 - 2 * t);
+    var A = views[i], B = views[i + 1]; lensMix = hasCard[i] + (hasCard[i + 1] - hasCard[i]) * t;
+    KEYS.forEach(function (k) { goal[k] = k === 'dist' ? Math.exp(Math.log(A.dist) + (Math.log(B.dist) - Math.log(A.dist)) * t) : A[k] + (B[k] - A[k]) * t; });
+  }
+  // The bar gains its Join the beta once the first screen's button has scrolled away.
+  // It hides again whenever another Join the beta is on screen, so there is never more than one.
+  var bar = document.querySelector('[data-bar]'), joins = storyEl ? [].slice.call(storyEl.querySelectorAll('[data-beta]')) : [];
+  if (bar && joins.length && 'IntersectionObserver' in window) {
+    var barJoin = bar.querySelector('.gs-join'), seen = new Set();
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      var show = seen.size === 0; bar.classList.toggle('has-join', show); barJoin.tabIndex = show ? 0 : -1;
+    });
+    joins.forEach(function (j) { io.observe(j); });
+  }
+  if (bar) window.addEventListener('scroll', function () { bar.classList.toggle('is-solid', window.scrollY > 40); }, { passive: true });
+  // The cursor is a lantern even while reading.
+  window.addEventListener('mousemove', function (e) { if (mode !== 'story') return; var g = groundAt(e.clientX, e.clientY); lantern.on = !!g; if (g) { lantern.x = g[0]; lantern.z = g[1]; } }, { passive: true });
+  document.addEventListener('mouseleave', function () { if (mode === 'story') lantern.on = false; });
+
+  // Wander: the garden alone, with every gesture of the rail, and one tap back to the page.
+  var pageBtn = document.getElementById('glpage'), wanderBtn = document.querySelector('[data-wander]'), savedY = 0;
+  function enterWander() {
+    savedY = window.scrollY; mode = 'wander'; document.body.classList.add('is-wander'); lensX = 0; lensY = 0; lensMix = 1;
+    cv.setAttribute('role', 'img'); cv.removeAttribute('aria-hidden'); cv.tabIndex = 0;
+    if (pageBtn) pageBtn.hidden = false; go({ k: 'whole' }); cv.focus({ preventScroll: true });
+  }
+  function leaveWander() {
+    mode = 'story'; document.body.classList.remove('is-wander'); free = false; lantern.on = false;
+    cv.removeAttribute('role'); cv.setAttribute('aria-hidden', 'true'); cv.tabIndex = -1;
+    if (pageBtn) pageBtn.hidden = true; if (back) back.hidden = true;
+    window.scrollTo(0, savedY); layoutStory(); if (wanderBtn) wanderBtn.focus({ preventScroll: true });
+  }
+  if (wanderBtn) wanderBtn.addEventListener('click', enterWander);
+  if (pageBtn) pageBtn.addEventListener('click', leaveWander);
+
+  window.addEventListener('resize', function () { resize(); layoutStory(); if (!free && mode === 'wander') go(lv, true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
-  resize(); go({ k: 'whole' }, true);
-  if (!reduced.matches) { cam.dist *= 1.18; cam.ty = 30; glide = 0.32; }
+  resize();
+  if (mode === 'story') { layoutStory(); storyGoal(); KEYS.forEach(function (k) { cam[k] = goal[k]; }); if (!reduced.matches) cam.dist *= 1.12; }
+  else { go({ k: 'whole' }, true); if (!reduced.matches) { cam.dist *= 1.18; cam.ty = 30; glide = 0.32; } }
+  window.addEventListener('load', layoutStory);
   if (debug) {
     // Measures GPU time per frame by rendering n frames and waiting for each to finish.
     window.__gardenBench = function (n) { n = n || 30; matrices(); var a = performance.now(); var px = new Uint8Array(4); for (var i = 0; i < n; i++) { render(a + i * 16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - a) / n).toFixed(2); };

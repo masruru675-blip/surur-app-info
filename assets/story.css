@@ -1,0 +1,73 @@
+/* The garden page: the garden stays full-screen behind the words, and scrolling moves its camera. */
+.gl-page { margin: 0; background: #070A14; color: #F4EEDD; font-family: var(--sans); }
+#gl { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: block; z-index: 0; pointer-events: none; }
+.is-wander #gl { pointer-events: auto; touch-action: none; }
+.is-wander { overflow: hidden; }
+
+/* The bar: the name, and Join the beta once the first screen's button has scrolled away. */
+.gs-bar { position: fixed; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: max(.7rem, env(safe-area-inset-top)) max(1.1rem, env(safe-area-inset-right)) .7rem max(1.1rem, env(safe-area-inset-left));
+  transition: background-color .3s ease, backdrop-filter .3s ease; }
+.gs-bar.is-solid { background: rgb(8 11 26 / .62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.gs-mark { font: 600 1.35rem/1 var(--display); color: #F4EEDD; text-decoration: none; letter-spacing: -.01em; }
+.gs-bar .gs-join { min-height: 40px; padding: 0 1.05rem; font-size: .95rem; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+.gs-bar.has-join .gs-join { opacity: 1; transform: none; pointer-events: auto; }
+.is-wander .gs-bar { display: none; }
+
+.gs-join { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.5rem; border-radius: 999px;
+  background: #D8B465; color: #251A04; font: 600 1.05rem/1 var(--sans); text-decoration: none; border: 0; cursor: pointer; }
+.gs-join:hover { background: #E4C479; }
+.gs-quiet { display: inline-flex; align-items: center; min-height: 50px; padding: 0 .4rem; color: #F4EEDD; font: 600 1.05rem/1 var(--sans);
+  background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgb(244 238 221 / .4); text-underline-offset: .3em; }
+.gs-quiet:hover { text-decoration-color: currentColor; }
+.gs-join:focus-visible, .gs-quiet:focus-visible, .gs-mark:focus-visible, .gs-foot a:focus-visible, .gl-back:focus-visible, #gl:focus-visible { outline: 3px solid #D8B465; outline-offset: 3px; }
+
+/* The story. */
+.gs-story { position: relative; z-index: 1; }
+.is-wander .gs-story { display: none; }
+.gs-sec { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 6rem max(1.25rem, 6vw); box-sizing: border-box; }
+.gs-card { max-width: 25rem; padding: 1.6rem 1.7rem 1.7rem; border-radius: 22px; background: rgb(8 11 26 / .6); border: 1px solid rgb(244 238 221 / .1);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.gs-card h2 { margin: 0 0 .6rem; font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--display); letter-spacing: -.01em; color: #F4EEDD; }
+.gs-card p { margin: 0; font-size: 1.08rem; line-height: 1.55; color: #D6DAE8; }
+.gs-card p + p { margin-top: .6rem; }
+
+.gs-hero { justify-content: center; align-items: flex-start; text-align: center; padding-top: max(15vh, 6.5rem); }
+.gs-hero .gs-in { max-width: 34rem; }
+.gs-hero h1 { margin: 0; font: 600 clamp(3.4rem, 9vw, 5.6rem)/1 var(--display); letter-spacing: -.02em; color: #F4EEDD; text-shadow: 0 2px 30px rgb(0 0 0 / .5); }
+.gs-hero p { margin: 1rem auto 1.6rem; max-width: 24rem; font-size: clamp(1.1rem, 2.2vw, 1.3rem); line-height: 1.5; color: #DDE0EC; text-shadow: 0 1px 18px rgb(0 0 0 / .6); }
+.gs-hero .gs-note { margin: .8rem 0 0; font-size: .95rem; color: #AEB4CC; }
+.gs-cue { text-shadow: 0 1px 12px rgb(0 0 0 / .8); position: absolute; left: 50%; bottom: max(1.4rem, env(safe-area-inset-bottom)); transform: translateX(-50%); color: #C9CEDF; font-size: .98rem; text-decoration: none; }
+.gs-cue::after { content: ""; display: block; width: 9px; height: 9px; margin: .5rem auto 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.gs-hero { position: relative; }
+
+.gs-end { justify-content: center; text-align: center; align-items: flex-start; padding-top: max(16vh, 6.5rem); }
+.gs-end .gs-in { max-width: 30rem; }
+.gs-end h2 { margin: 0 0 .5rem; font: 600 clamp(2.2rem, 5vw, 3.2rem)/1.1 var(--display); color: #F4EEDD; }
+.gs-end p { margin: 0 0 1.5rem; font-size: 1.12rem; color: #D6DAE8; }
+.gs-acts { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; justify-content: center; align-items: center; }
+.gs-foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.4rem; padding: 0 1rem max(2rem, env(safe-area-inset-bottom)); margin-top: -7rem; }
+.gs-foot a { text-shadow: 0 1px 10px rgb(0 0 0 / .9); color: #C9CEDF; font-size: .95rem; text-decoration: none; padding: .4rem 0; }
+.gs-foot a:hover { color: #F4EEDD; }
+.is-wander .gs-foot { display: none; }
+
+/* Wander: the garden alone, with the way back. */
+.gl-back { position: fixed; z-index: 3; top: max(1rem, env(safe-area-inset-top)); display: inline-flex; align-items: center; gap: .4rem;
+  min-height: 46px; padding: 0 1.1rem 0 .85rem; border-radius: 999px; border: 1px solid rgb(244 238 221 / .22); background: rgb(10 14 32 / .5); color: #F4EEDD;
+  font: 600 1rem/1 var(--sans); cursor: pointer; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.gl-back[hidden] { display: none; }
+.gl-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#glpage { left: max(1rem, env(safe-area-inset-left)); }
+#glback { right: max(1rem, env(safe-area-inset-right)); }
+
+.gl-note { display: none; }
+.no-webgl .gl-note { display: block; position: fixed; z-index: 2; inset: auto 1rem 1rem; text-align: center; color: #AEB4CC; font-size: .95rem; }
+.no-webgl body, .no-webgl .gl-page { background: #0B1024 radial-gradient(ellipse at 50% 120%, #1B2550 0%, #0B1024 60%) fixed; }
+.no-webgl .gs-wander { display: none; }
+
+@media (max-width: 700px) {
+  .gs-sec:not(.gs-hero):not(.gs-end) { align-items: flex-end; padding: 5rem 1rem max(1.5rem, env(safe-area-inset-bottom)); }
+  .gs-card { max-width: none; width: 100%; padding: 1.3rem 1.35rem 1.4rem; }
+  .gs-card p { font-size: 1.02rem; }
+}
+@media (prefers-reduced-motion: reduce) { .gs-bar, .gs-bar .gs-join { transition: none; } }
