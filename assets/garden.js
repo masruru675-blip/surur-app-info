@@ -131,185 +131,9 @@
   var GRAIN = (function () { var r = rng(11), out = []; for (var i = 0; i < 700; i++) out.push({ x: r(), y: r(), a: 0.03 + r() * 0.05 }); return out; })();
   var FROST = (function () { var r = rng(5), out = []; for (var i = 0; i < 900; i++) out.push([r(), r(), 0.2 + r() * 0.5]); return out; })();
 
-  // ---------- State ----------
-  var S = {
-    planted: new Uint8Array(TOTAL), days: new Uint16Array(TOTAL), last: new Int32Array(TOTAL).fill(-1),
-    count: new Uint16Array(115), today: 0,
-    skin: 'qiyam', sky: 'night', skyTouched: false, season: 'turning', layout: 'mine',
-    sel: 0, open: false, revisions: 0, keepShown: false
-  };
-  var plantAt = new Float64Array(TOTAL), growAt = new Float64Array(TOTAL);
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var dirty = true;
-
-  function setPlanted(idx, on) {
-    if (!!S.planted[idx] === !!on) return;
-    S.planted[idx] = on ? 1 : 0; S.count[SURAH_OF[idx]] += on ? 1 : -1;
-    if (!on) { S.days[idx] = 0; S.last[idx] = -1; }
-  }
-  function plantedTotal() { var t = 0; for (var n = 1; n <= 114; n++) t += S.count[n]; return t; }
-  function surahsPlanted() { var t = 0; for (var n = 1; n <= 114; n++) if (S.count[n]) t++; return t; }
-  function season() { return S.season === 'turning' ? SEASON_ORDER[Math.floor((S.today % 364) / 91)] : S.season; }
-  function skin() { return seasonSkin(S.skin, season()); }
-  function since(idx) { return S.last[idx] < 0 ? null : S.today - S.last[idx]; }
-
-  // ---------- Elements ----------
-  function q(sel) { return root.querySelector(sel); }
-  function qa(sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
-  var el = {
-    plantSec: q('.gd-plant'), playSec: q('.gd-play'), grid: q('[data-surah-grid]'), juzGrid: q('[data-juz-grid]'), filter: q('[data-filter]'),
-    picked: q('[data-picked]'), plant: q('[data-plant]'), canvas: q('[data-canvas]'), stage: q('[data-stage]'), day: q('[data-day]'),
-    whole: q('[data-whole]'), toast: q('[data-toast]'), card: q('[data-card]'), ladder: q('[data-ladder]'),
-    days: q('[data-days]'), daysOut: q('[data-days-out]'), since: q('[data-since]'), sinceOut: q('[data-since-out]'),
-    revise: q('[data-revise]'), pass: q('[data-pass]'), year: q('[data-year]'), miss: q('[data-miss]'), keep: q('[data-keep]')
-  };
-
-  // ---------- Picker ----------
-  var surahButtons = [];
-  (function buildPicker() {
-    var frag = document.createDocumentFragment();
-    for (var n = 1; n <= 114; n++) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'gd-surah'; b.dataset.n = n;
-      b.innerHTML = '<span class="gd-sn num">' + n + '</span><span class="gd-sname">' + NAMES[n - 1] + '</span><span class="gd-sar ar" lang="ar">' + ARABIC[n - 1] + '</span><span class="gd-scount num"><span class="gd-sn2">' + n + ' · </span>' + AYAHS[n - 1] + '</span>';
-      b.setAttribute('aria-label', n + ', ' + NAMES[n - 1] + ', ' + plural(AYAHS[n - 1], 'ayah'));
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', onSurahTap);
-      surahButtons.push(b); frag.appendChild(b);
-    }
-    el.grid.innerHTML = ''; el.grid.appendChild(frag);
-    for (var j = 1; j <= 30; j++) {
-      var jb = document.createElement('button');
-      jb.type = 'button'; jb.className = 'gd-juzb num'; jb.dataset.juz = j; jb.textContent = j;
-      jb.setAttribute('aria-label', 'Juz ' + j); jb.setAttribute('aria-pressed', 'false');
-      jb.addEventListener('click', function (e) { toggleRange(juzRange(+e.currentTarget.dataset.juz)); });
-      el.juzGrid.appendChild(jb);
-    }
-  })();
-  function surahRange(n) { return [START[n - 1], START[n] - 1]; }
-  function rangeState(r) { var c = 0; for (var i = r[0]; i <= r[1]; i++) c += S.planted[i]; return c === 0 ? 'false' : c === r[1] - r[0] + 1 ? 'true' : 'mixed'; }
-  function toggleRange(r) { var on = rangeState(r) !== 'true'; for (var i = r[0]; i <= r[1]; i++) setPlanted(i, on); syncPicker(); }
-  function onSurahTap(e) { toggleRange(surahRange(+e.currentTarget.dataset.n)); }
-  function syncPicker() {
-    surahButtons.forEach(function (b, i) { b.setAttribute('aria-pressed', rangeState(surahRange(i + 1))); });
-    qa('.gd-juzb').forEach(function (b) { b.setAttribute('aria-pressed', rangeState(juzRange(+b.dataset.juz))); });
-    qa('[data-pick]').forEach(function (b) {
-      var p = b.dataset.pick; if (p === 'none') return;
-      var r = p === 'all' ? [0, TOTAL - 1] : p.indexOf('juz') === 0 ? juzRange(+p.slice(3)) : surahRange(+p.slice(1));
-      b.setAttribute('aria-pressed', rangeState(r) === 'true' ? 'true' : 'false');
-    });
-    var t = plantedTotal(), s = surahsPlanted();
-    el.picked.textContent = t ? plural(s, 'surah') + ' · ' + plural(t, 'ayah') : 'Nothing picked yet';
-    el.plant.disabled = !t;
-    el.plant.textContent = t ? 'Plant ' + plural(t, 'ayah') : 'Plant';
-  }
-  qa('[data-pick]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var p = b.dataset.pick, i;
-      if (p === 'all' || p === 'none') { for (i = 0; i < TOTAL; i++) setPlanted(i, p === 'all'); syncPicker(); return; }
-      if (p.indexOf('juz') === 0) toggleRange(juzRange(+p.slice(3)));
-      else toggleRange(surahRange(+p.slice(1)));
-    });
-  });
-  el.filter.addEventListener('input', function () {
-    var v = el.filter.value.trim().toLowerCase().replace(/[-'\s]/g, '');
-    surahButtons.forEach(function (b, i) {
-      var hay = (String(i + 1) + NAMES[i] + ENGLISH[i] + ARABIC[i]).toLowerCase().replace(/[-'\s]/g, '');
-      b.hidden = v !== '' && hay.indexOf(v) < 0;
-    });
-  });
-  el.plant.addEventListener('click', function () { enterGarden(); });
-  q('[data-replant]').addEventListener('click', function () {
-    stopYear(); root.dataset.step = 'plant'; el.playSec.hidden = true; el.plantSec.hidden = false; syncPicker();
-    window.scrollTo(0, 0); el.plant.focus();
-  });
-
-  // ---------- Layout and camera ----------
-  var LAYOUT = { beds: {}, pos: null, order: [] }, FROM = null, layoutT0 = 0;
-  var cam = { s: 1, cx: 195, cy: 246 }, camTarget = null, freeCam = false;
-  var W = 0, H = 0, DPR = 1;
-
-  function layoutOrder(mode) {
-    var all = []; for (var n = 1; n <= 114; n++) all.push(n);
-    if (mode === 'mine') return all.filter(function (n) { return S.count[n] > 0; });
-    if (mode === 'long') return all.slice().sort(function (a, b) { return AYAHS[b - 1] - AYAHS[a - 1] || a - b; });
-    return all;
-  }
-  function applyLayout(animate) {
-    var order = layoutOrder(S.layout), beds = computeBeds(order), pos = computePlants(beds);
-    if (animate && LAYOUT.pos && !reduced.matches) { FROM = { beds: currentBeds(), pos: currentPos() }; layoutT0 = performance.now(); }
-    else FROM = null;
-    LAYOUT = { beds: beds, pos: pos, order: order };
-    // Draw back to front.
-    var idx = []; for (var i = 0; i < TOTAL; i++) if (!isNaN(pos[i * 3])) idx.push(i);
-    idx.sort(function (a, b) { return pos[a * 3 + 1] - pos[b * 3 + 1]; });
-    LAYOUT.drawOrder = idx;
-    if (S.sel && !beds[S.sel]) { S.sel = 0; S.open = false; }
-    dirty = true;
-  }
-  function layoutK() { if (!FROM) return 1; var k = (performance.now() - layoutT0) / 900; if (k >= 1) { FROM = null; return 1; } return easeIO(k); }
-  var _curBeds = null, _curBedsAt = -1;
-  function currentBeds() {
-    var k = layoutK(); if (k >= 1) return LAYOUT.beds;
-    var out = {}, n, a, b;
-    for (n = 1; n <= 114; n++) {
-      a = FROM.beds[n]; b = LAYOUT.beds[n];
-      if (a && b) out[n] = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k, a: 1 };
-      else if (b) out[n] = { x: b.x, y: b.y, w: b.w, h: b.h, a: k };
-      else if (a) out[n] = { x: a.x, y: a.y, w: a.w, h: a.h, a: 1 - k };
-    }
-    return out;
-  }
-  function currentPos() {
-    var k = layoutK(); if (k >= 1) return LAYOUT.pos;
-    var p = new Float32Array(TOTAL * 3), A = FROM.pos, B = LAYOUT.pos;
-    for (var i = 0; i < TOTAL * 3; i++) { var a = A[i], b = B[i]; p[i] = isNaN(a) ? b : isNaN(b) ? a : a + (b - a) * k; }
-    return p;
-  }
-
-  function fitScale() { return Math.min(W / VIEW.w, H / VIEW.h) * 0.98; }
-  function targetCam() {
-    if (S.open && S.sel && LAYOUT.beds[S.sel]) {
-      var b = LAYOUT.beds[S.sel], cardH = el.card.hidden || getComputedStyle(el.card).position !== 'absolute' ? 0 : el.card.offsetHeight + 24, avail = Math.max(120, H - cardH - 60);
-      var sc = Math.min(W * 0.8 / b.w, avail * 0.8 / b.h, fitScale() * 14); sc = Math.max(sc, fitScale() * 1.2);
-      return { s: sc, cx: b.x + b.w / 2, cy: b.y + b.h / 2 + (cardH / 2 - 10) / sc };
-    }
-    if (freeCam && camTarget) return camTarget;
-    return { s: fitScale(), cx: VIEW.x + VIEW.w / 2, cy: VIEW.y + VIEW.h / 2 };
-  }
-  function xf() { return { s: cam.s, tx: W / 2 - cam.cx * cam.s, ty: H / 2 - cam.cy * cam.s }; }
-  function resize() {
-    var r = el.canvas.getBoundingClientRect();
-    DPR = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.max(1, r.width); H = Math.max(1, r.height);
-    el.canvas.width = Math.round(W * DPR); el.canvas.height = Math.round(H * DPR);
-    if (!freeCam && !S.open) { var t = targetCam(); cam.s = t.s; cam.cx = t.cx; cam.cy = t.cy; }
-    dirty = true;
-    drawLadder();
-  }
-
   // ---------- Drawing ----------
-  var ctx = el.canvas.getContext('2d');
   var touch = null, touchFade = 0, touchW = null, lit = [];
 
-  function draw(t) {
-    var sk = skin(), x = xf(), zoom = clamp01((x.s / fitScale() - 1) / 2), beds = currentBeds(), pos = currentPos();
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = sk.bg; ctx.fillRect(0, 0, W, H);
-    ctx.setTransform(DPR * x.s, 0, 0, DPR * x.s, DPR * x.tx, DPR * x.ty);
-    surroundings(sk, x);
-    grounds(sk, t, beds);
-    lit.length = 0;
-    plants(sk, t, x, pos, beds);
-    wallsFront(sk);
-    if (sk.caustics && t) caustics(t);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    light(sk, t);
-    sky(sk, t, x);
-    if (zoom > 0.15 || S.layout !== 'mine') labels(sk, x, beds, S.layout !== 'mine' ? Math.max(0.8, clamp01((zoom - 0.15) / 0.5)) : clamp01((zoom - 0.15) / 0.5));
-    highlight(sk, t, x, beds);
-    atmosphere(sk, t);
-    touchLight(sk);
-  }
 
   function surroundings(sk) {
     var R = rng(41), i, cy;
@@ -337,28 +161,6 @@
     g = ctx.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.3, W / 2, H * 0.48, Math.max(W, H) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + sk.vignette + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
   // Night over a day skin, or morning over Qiyam. At night, revised plants glow.
-  function sky(sk, t, x) {
-    var night = S.sky === 'night';
-    if (night && !sk.night) {
-      ctx.fillStyle = 'rgba(10,14,38,.5)'; ctx.fillRect(0, 0, W, H);
-    } else if (!night && sk.night) {
-      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(120,135,180,.42)'; ctx.fillRect(0, 0, W, H);
-      var g = ctx.createRadialGradient(W * 0.85, -H * 0.15, 0, W * 0.85, -H * 0.15, Math.max(W, H)); g.addColorStop(0, 'rgba(255,220,160,.35)'); g.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
-    }
-    if (!(night && !sk.night) || !lit.length) return;
-    // Drawn at a third of the size, then scaled up: soft light needs no detail, and it keeps a whole Qur'an fast.
-    var gw = Math.max(1, Math.ceil(W / 3)), gh = Math.max(1, Math.ceil(H / 3));
-    if (glowCv.width !== gw || glowCv.height !== gh) { glowCv.width = gw; glowCv.height = gh; }
-    var g2 = glowCv.getContext('2d');
-    g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, gw, gh);
-    g2.setTransform(x.s / 3, 0, 0, x.s / 3, x.tx / 3, x.ty / 3); g2.globalCompositeOperation = 'lighter';
-    var spr = glowSprite(sk.litColor || sk.lamp), flick, rr;
-    for (var i = 0; i < lit.length; i += 4) {
-      flick = t ? 0.85 + 0.15 * Math.sin(t * 2.3 + i) : 1; rr = lit[i + 2] * 2.6;
-      g2.globalAlpha = 0.55 * lit[i + 3] * flick; g2.drawImage(spr, lit[i] - rr, lit[i + 1] - rr, rr * 2, rr * 2);
-    }
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowCv, 0, 0, gw * 3, gh * 3); ctx.restore();
-  }
   var sprites = {}, glowCv = document.createElement('canvas');
   function glowSprite(c) {
     if (sprites[c]) return sprites[c];
@@ -367,13 +169,6 @@
     gr.addColorStop(0, 'rgba(' + c + ',1)'); gr.addColorStop(0.25, 'rgba(' + c + ',.55)'); gr.addColorStop(0.6, 'rgba(' + c + ',.14)'); gr.addColorStop(1, 'rgba(' + c + ',0)');
     g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
     return (sprites[c] = cv);
-  }
-  function touchLight(sk) {
-    if (!touch || touchFade <= 0) return;
-    var c = sk.lamp, r = S.sky === 'night' || sk.night ? 110 : 80, g = ctx.createRadialGradient(touch.x, touch.y, 0, touch.x, touch.y, r);
-    ctx.save(); if (S.sky === 'night' && !sk.night) ctx.globalCompositeOperation = 'lighter';
-    g.addColorStop(0, 'rgba(' + c + ',' + (0.34 * touchFade) + ')'); g.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(touch.x, touch.y, r, 0, 6.283); ctx.fill();
-    ctx.restore();
   }
   function grounds(sk, t, beds) {
     var i, j;
@@ -607,18 +402,6 @@
     }
     ctx.globalAlpha = 1;
   }
-  function highlight(sk, t, x, beds) {
-    var list = [];
-    if (find && find.hintOn) list = find.targets;
-    if (find && find.found) list = [find.found];
-    list.forEach(function (n) {
-      var b = beds[n]; if (!b) return;
-      var pulse = t ? 0.5 + 0.5 * Math.sin(t * 3) : 0.8, bx = b.x * x.s + x.tx, by = b.y * x.s + x.ty, bw = b.w * x.s, bh = b.h * x.s, pad = 4 + 4 * pulse;
-      ctx.fillStyle = 'rgba(255,236,170,' + (0.18 + 0.2 * pulse) + ')'; ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 5; ctx.strokeRect(bx - pad, by - pad, bw + pad * 2, bh + pad * 2);
-      ctx.strokeStyle = '#F2C75C'; ctx.lineWidth = 2.5; ctx.strokeRect(bx - pad, by - pad, bw + pad * 2, bh + pad * 2);
-    });
-  }
   function atmosphere(sk, t) {
     var i, d, nightish = sk.night || S.sky === 'night';
     if (!t) {
@@ -646,391 +429,446 @@
     }
   }
 
-  // The eight stages in the current skin, with the garden's middle stage marked.
-  function drawLadder() {
-    var cv = el.ladder; if (!cv || !cv.offsetWidth) return;
-    var w = cv.offsetWidth, h = Math.round(w * 0.34), dpr = DPR || 1, c = cv.getContext('2d'), sk = skin();
-    cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    var save = ctx; ctx = c;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = sk.soil; c.fillRect(0, 0, w, h);
-    c.fillStyle = sk.furrow; for (var fy = 10; fy < h - 18; fy += 7) c.fillRect(0, fy, w, 1);
-    var cur = medianStage(), col = w / 8, days = [0, 1, 3, 7, 15, 30, 60, 120];
-    for (var i = 0; i < 8; i++) {
-      var cx = col * (i + 0.5), g = ayahGrowth(days[i]), r = Math.min(col * 0.24, h * 0.11);
-      if (i === cur) { c.fillStyle = 'rgba(' + sk.lamp + ',.22)'; c.fillRect(col * i + 1, 0, col - 2, h); }
-      var p = { x: cx, y: h * 0.52, r: r * 1.25, kind: 'tree', seed: 7 + i * 3 };
-      c.globalAlpha = 1; curLight = 1; plant(sk, p, g, 0); lightOn(sk, p, g, 1, 0);
-      p = { x: cx, y: h * 0.78, r: r * 0.95, kind: 'flower', seed: 9 + i * 3 };
-      plant(sk, p, g, 0);
-      c.globalAlpha = 1; c.fillStyle = sk.night ? '#F4E6BF' : '#FFFFFF'; c.font = '600 ' + Math.max(9, Math.min(12, col * 0.2)) + 'px "Source Sans 3", system-ui, sans-serif'; c.textAlign = 'center';
-      c.fillText(String(days[i]), cx, h - 6);
-    }
-    ctx = save;
+  // ---------- State ----------
+  // Time runs on its own: a day every DAY_MS. Holding the time button lets a year pass in seconds,
+  // revising the garden in a week's round. Growth comes from distinct days revised; light fades by 30 days.
+  var DAY_MS = 10000, FAST_DAYS_PER_S = 12;
+  var S = {
+    planted: new Uint8Array(TOTAL), days: new Uint16Array(TOTAL), last: new Int32Array(TOTAL).fill(-1),
+    count: new Uint16Array(115), time: 0.3, skin: 'qiyam', sky: 'night', sel: 0, revisions: 0, plantedEver: 0
+  };
+  var plantAt = new Float64Array(TOTAL), growAt = new Float64Array(TOTAL);
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var NIGHT = 1, fast = null, find = null;
+
+  function today() { return Math.floor(S.time); }
+  function since(idx) { return S.last[idx] < 0 ? null : today() - S.last[idx]; }
+  function season() { return SEASON_ORDER[Math.floor((today() % 364) / 91)]; }
+  function skin() { return seasonSkin(S.skin, season()); }
+  function plantedTotal() { var t = 0; for (var n = 1; n <= 114; n++) t += S.count[n]; return t; }
+  function surahsPlanted() { var t = 0; for (var n = 1; n <= 114; n++) if (S.count[n]) t++; return t; }
+  function plantedIn(n) { var out = []; for (var i = START[n - 1]; i < START[n]; i++) if (S.planted[i]) out.push(i); return out; }
+  function medianDays(list) { if (!list.length) return -1; var d = list.map(function (i) { return S.days[i]; }).sort(function (a, b) { return a - b; }); return d[Math.floor((d.length - 1) / 2)]; }
+
+  // ---------- Elements ----------
+  function q(sel) { return root.querySelector(sel); }
+  var el = {
+    canvas: q('[data-canvas]'), intro: q('[data-intro]'), whisper: q('[data-whisper]'), label: q('[data-label]'),
+    world: q('[data-world]'), time: q('[data-time]'), clock: q('[data-clock]'), live: q('[data-live]')
+  };
+  var ctx = el.canvas.getContext('2d');
+
+  // ---------- Layout and camera: all 114 beds in muṣḥaf order ----------
+  var ORDER = []; for (var on = 1; on <= 114; on++) ORDER.push(on);
+  var LAYOUT = (function () {
+    var beds = computeBeds(ORDER), pos = computePlants(beds), idx = [];
+    for (var i = 0; i < TOTAL; i++) idx.push(i);
+    idx.sort(function (a, b) { return pos[a * 3 + 1] - pos[b * 3 + 1]; });
+    return { beds: beds, pos: pos, order: ORDER, drawOrder: idx };
+  })();
+  var W = 1, H = 1, DPR = 1, cam = { s: 1, cx: 195, cy: 246 }, view = null, entering = true;
+  function fitScale() { return Math.min(W / VIEW.w, H / (VIEW.h + 30)) * 0.96; }
+  function fitView() { var f = fitScale(), free = Math.max(0, H - (VIEW.h + 30) * f); return { s: f, cx: 195, cy: 252 - free * 0.35 / f }; }
+  // With nothing chosen by hand, the camera frames the planted beds, up to 2.6 times closer than the whole garden.
+  var autoV = null;
+  function frameplanted() {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false;
+    for (var n = 1; n <= 114; n++) if (S.count[n]) { var b = LAYOUT.beds[n]; any = true; x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }
+    if (!any) { autoV = null; return; }
+    var pad = 14, w = x1 - x0 + pad * 2, h = y1 - y0 + pad * 2 + 20, f = fitScale();
+    var sc = Math.max(f, Math.min(f * 4, Math.min(W / w, (H - 140) / h)));
+    autoV = { s: sc, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + 6 };
   }
-  function medianStage() {
-    var list = []; for (var i = 0; i < TOTAL; i++) if (S.planted[i]) list.push(S.days[i]);
-    if (!list.length) return -1; list.sort(function (a, b) { return a - b; });
-    return stageIndex(list[Math.floor((list.length - 1) / 2)]);
+  function targetCam() { return view || autoV || fitView(); }
+  function xf() { return { s: cam.s, tx: W / 2 - cam.cx * cam.s, ty: H / 2 - cam.cy * cam.s }; }
+  function clampView(c) { var f = fitScale(); c.s = Math.max(f * 0.95, Math.min(f * 18, c.s)); c.cx = Math.max(0, Math.min(390, c.cx)); c.cy = Math.max(0, Math.min(500, c.cy)); return c; }
+  function zoomed() { return cam.s > fitScale() * 1.5; }
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, window.innerWidth); H = Math.max(1, window.innerHeight);
+    el.canvas.width = Math.round(W * DPR); el.canvas.height = Math.round(H * DPR);
+    frameplanted();
+    if (!view && !entering) { var t = fitView(); cam.s = t.s; cam.cx = t.cx; cam.cy = t.cy; }
+    kick();
+  }
+  function currentBeds() { return LAYOUT.beds; }
+  function currentPos() { return LAYOUT.pos; }
+
+  // ---------- Drawing (frame) ----------
+  var touch = null, touchFade = 0, touchW = null, lit = [], motes = [], fadeFrom = null, fadeT0 = 0;
+  function draw(t) {
+    var sk = skin(), x = xf(), beds = LAYOUT.beds, pos = LAYOUT.pos;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = sk.bg; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(DPR * x.s, 0, 0, DPR * x.s, DPR * x.tx, DPR * x.ty);
+    surroundings(sk, x);
+    grounds(sk, t, beds);
+    lit.length = 0;
+    plants(sk, t, x, pos, beds);
+    wallsFront(sk);
+    if (sk.caustics && t) caustics(t);
+    drawMotes(sk);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    light(sk, t);
+    sky(sk, t, x);
+    var zoom = clamp01((x.s / fitScale() - 1.6) / 1.4);
+    if (zoom > 0) labels(sk, x, beds, zoom);
+    highlight(sk, t, x, beds);
+    atmosphere(sk, t);
+    touchLight(sk);
+    if (fadeFrom) { var k = (performance.now() - fadeT0) / 900; if (k >= 1) fadeFrom = null; else { ctx.globalAlpha = 1 - easeIO(k); ctx.drawImage(fadeFrom, 0, 0, W, H); ctx.globalAlpha = 1; } }
+  }
+  // Day skins darken at night and their revised plants glow. Qiyam is always night.
+  function sky(sk, t, x) {
+    if (sk.night || NIGHT <= 0.01) return;
+    var dusk = Math.sin(Math.PI * clamp01(NIGHT * 1.6));
+    if (dusk > 0.01) { var g = ctx.createLinearGradient(0, H, 0, 0); g.addColorStop(0, 'rgba(255,150,100,' + (0.22 * dusk) + ')'); g.addColorStop(1, 'rgba(110,60,120,' + (0.18 * dusk) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    ctx.save(); ctx.globalCompositeOperation = 'multiply';
+    var mr = Math.round(255 - (255 - 70) * NIGHT), mg = Math.round(255 - (255 - 82) * NIGHT), mb = Math.round(255 - (255 - 140) * NIGHT);
+    ctx.fillStyle = 'rgb(' + mr + ',' + mg + ',' + mb + ')'; ctx.fillRect(0, 0, W, H); ctx.restore();
+    if (!lit.length) return;
+    var gw = Math.max(1, Math.ceil(W / 3)), gh = Math.max(1, Math.ceil(H / 3));
+    if (glowCv.width !== gw || glowCv.height !== gh) { glowCv.width = gw; glowCv.height = gh; }
+    var g2 = glowCv.getContext('2d');
+    g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, gw, gh);
+    g2.setTransform(x.s / 3, 0, 0, x.s / 3, x.tx / 3, x.ty / 3); g2.globalCompositeOperation = 'lighter';
+    var spr = glowSprite(sk.litColor || sk.lamp), flick, rr;
+    for (var i = 0; i < lit.length; i += 4) {
+      flick = t ? 0.85 + 0.15 * Math.sin(t * 2.3 + i) : 1; rr = lit[i + 2] * 1.9;
+      g2.globalAlpha = 0.42 * NIGHT * lit[i + 3] * flick; g2.drawImage(spr, lit[i] - rr, lit[i + 1] - rr, rr * 2, rr * 2);
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowCv, 0, 0, gw * 3, gh * 3); ctx.restore();
+  }
+  function touchLight(sk) {
+    if (!touch || touchFade <= 0) return;
+    var dark = sk.night || NIGHT > 0.5, r = dark ? 120 : 90, g = ctx.createRadialGradient(touch.x, touch.y, 0, touch.x, touch.y, r);
+    ctx.save(); if (!sk.night && NIGHT > 0.3) ctx.globalCompositeOperation = 'lighter';
+    g.addColorStop(0, 'rgba(' + sk.lamp + ',' + (0.34 * touchFade) + ')'); g.addColorStop(1, 'rgba(' + sk.lamp + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(touch.x, touch.y, r, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  function highlight(sk, t, x, beds) {
+    var list = find ? (find.found ? [find.found] : find.hint ? find.targets : []) : [];
+    list.forEach(function (n) {
+      var b = beds[n]; if (!b) return;
+      var pulse = t ? 0.5 + 0.5 * Math.sin(t * 3) : 0.8, bx = b.x * x.s + x.tx, by = b.y * x.s + x.ty, bw = b.w * x.s, bh = b.h * x.s, pad = 4 + 4 * pulse;
+      ctx.fillStyle = 'rgba(255,236,170,' + (0.18 + 0.2 * pulse) + ')'; ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 5; ctx.strokeRect(bx - pad, by - pad, bw + pad * 2, bh + pad * 2);
+      ctx.strokeStyle = '#F2C75C'; ctx.lineWidth = 2.5; ctx.strokeRect(bx - pad, by - pad, bw + pad * 2, bh + pad * 2);
+    });
+  }
+  // Motes of light rising from a bed just revised, and seeds falling into a bed just planted.
+  function burst(n, kind) {
+    if (reduced.matches) return;
+    var b = LAYOUT.beds[n], now = performance.now(), cnt = Math.min(40, 8 + Math.round(Math.sqrt(AYAHS[n - 1]) * 3)), R = Math.random;
+    for (var i = 0; i < cnt; i++) motes.push({ x: b.x + R() * b.w, y: b.y + R() * b.h, t0: now + R() * 400, life: 1200 + R() * 900, kind: kind, r: 0.5 + R() * 0.9, dx: (R() - 0.5) * 4 });
+    if (motes.length > 900) motes.splice(0, motes.length - 900);
+  }
+  function drawMotes(sk) {
+    if (!motes.length) return;
+    var now = performance.now(), keep = [];
+    ctx.save();
+    for (var i = 0; i < motes.length; i++) {
+      var m = motes[i], k = (now - m.t0) / m.life; if (k >= 1) continue; keep.push(m); if (k < 0) continue;
+      if (m.kind === 'light') { ctx.fillStyle = 'rgb(' + (sk.litColor || sk.lamp) + ')'; ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9; ctx.beginPath(); ctx.arc(m.x + m.dx * k, m.y - k * 22, m.r * (1 - k * 0.5), 0, 6.283); ctx.fill(); }
+      else { ctx.fillStyle = sk.night ? '#F4E6BF' : sk.trunk; ctx.globalAlpha = 1 - k; var fy = m.y - 30 * (1 - k) * (1 - k); ctx.beginPath(); ctx.arc(m.x, fy, m.r * 0.6, 0, 6.283); ctx.fill(); }
+    }
+    ctx.restore(); motes = keep;
   }
 
   // ---------- Frame loop ----------
-  var last = performance.now(), raf = 0, running = false;
+  var last = performance.now(), raf = 0, running = true, prevDay = -1;
+  function nightTarget() {
+    if (SKINS[S.skin].night) return 1;
+    if (reduced.matches || fast) return 0.15;
+    var ph = S.time % 1, n = 0.5 + 0.5 * Math.cos(2 * Math.PI * (ph - 0.82));
+    var e = clamp01((n - 0.55) / 0.4); return e * e * (3 - 2 * e);
+  }
   function frame(now) {
     raf = 0;
     var rdt = Math.min(1, (now - last) / 1000), dt = Math.min(0.05, rdt); last = now;
     var anim = !reduced.matches, t = anim ? now / 1000 : 0;
-    var tg = targetCam(), k = anim ? 1 - Math.exp(-rdt * 7) : 1;
-    var moving = Math.abs(Math.log(cam.s / tg.s)) > 0.002 || Math.abs(tg.cx - cam.cx) > 0.05 || Math.abs(tg.cy - cam.cy) > 0.05;
+    // Time
+    if (plantedTotal()) S.time += fast ? FAST_DAYS_PER_S * rdt : rdt * 1000 / DAY_MS;
+    if (today() !== prevDay) { var from = prevDay; prevDay = today(); if (fast && from >= 0) for (var d = from + 1; d <= prevDay; d++) fastRevise(d); onNewDay(); }
+    var nt = nightTarget(); NIGHT += (nt - NIGHT) * (anim ? 1 - Math.exp(-rdt * 1.5) : 1);
+    S.sky = NIGHT > 0.5 ? 'night' : 'day';
+    // Camera
+    var tg = targetCam(), k = anim ? 1 - Math.exp(-rdt * (entering ? 1.1 : 7)) : 1;
     cam.s = Math.exp(Math.log(cam.s) + (Math.log(tg.s) - Math.log(cam.s)) * k); cam.cx += (tg.cx - cam.cx) * k; cam.cy += (tg.cy - cam.cy) * k;
-    var tf = touchFade; touchFade = touch && touch.on ? Math.min(1, touchFade + dt * 5) : Math.max(0, touchFade - dt * 1.6);
-    if (year) stepYear(now);
-    if (anim || dirty || moving || tf !== touchFade || FROM) { draw(t); dirty = false; }
-    if (running && (anim || moving || FROM || touchFade > 0 || year)) raf = requestAnimationFrame(frame);
+    if (entering && Math.abs(Math.log(cam.s / tg.s)) < 0.01) entering = false;
+    touchFade = touch && touch.on ? Math.min(1, touchFade + dt * 5) : Math.max(0, touchFade - dt * 1.6);
+    draw(t);
+    if (fast) el.time.style.setProperty('--p', ((S.time - fast.t0) / 365).toFixed(3));
+    if (running) raf = requestAnimationFrame(frame);
   }
-  function kick() { dirty = true; if (running && !raf) raf = requestAnimationFrame(frame); }
-  function setRunning(on) { running = on; if (on) { last = performance.now(); kick(); } else if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-  document.addEventListener('visibilitychange', function () { if (!el.playSec.hidden) setRunning(!document.hidden); });
-  if (reduced.addEventListener) reduced.addEventListener('change', kick);
+  function kick() { if (running && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running) kick(); });
 
-  // ---------- Entering the garden ----------
-  function enterGarden() {
-    root.dataset.step = 'play'; el.plantSec.hidden = true; el.playSec.hidden = false;
-    var now = performance.now(), order = [], i;
-    for (i = 0; i < TOTAL; i++) if (S.planted[i]) order.push(i);
-    var span = Math.min(2600, order.length * 40);
-    order.forEach(function (idx, k) { plantAt[idx] = now + (order.length > 1 ? span * k / (order.length - 1) : 0); });
-    freeCam = false; S.sel = 0; S.open = false; closeCard();
-    applyLayout(false);
-    window.scrollTo(0, 0);
-    resize(); setRunning(true); syncAll();
-    el.canvas.focus({ preventScroll: true });
-    say(plural(surahsPlanted(), 'surah') + ' planted, ' + plural(plantedTotal(), 'ayah') + '.');
+  // ---------- Planting and revising ----------
+  function plantSurah(n) {
+    var now = performance.now(), list = [], i;
+    for (i = START[n - 1]; i < START[n]; i++) if (!S.planted[i]) list.push(i);
+    if (!list.length) return false;
+    list.forEach(function (idx, k) { S.planted[idx] = 1; S.days[idx] = 0; S.last[idx] = -1; plantAt[idx] = now + k * Math.min(40, 1400 / list.length); });
+    S.count[n] += list.length; burst(n, 'seed'); frameplanted();
+    return true;
   }
-
-  // ---------- Revising ----------
-  function reviseRange(list) {
-    var now = performance.now(), changed = 0;
-    list.forEach(function (i) {
-      if (!S.planted[i] || S.last[i] === S.today) return;
-      S.days[i] = Math.min(9999, S.days[i] + 1); S.last[i] = S.today; growAt[i] = now + (changed % 400) * 3; changed++;
-    });
+  function reviseSurah(n) {
+    var list = plantedIn(n), now = performance.now(), changed = 0, d = today();
+    list.forEach(function (i, k) { if (S.last[i] === d) return; S.days[i] = Math.min(9999, S.days[i] + 1); S.last[i] = d; growAt[i] = now + k * 6; changed++; });
+    if (changed) burst(n, 'light');
     return changed;
   }
-  function plantedIn(n) { var out = []; for (var i = START[n - 1]; i < START[n]; i++) if (S.planted[i]) out.push(i); return out; }
-  function allPlanted() { var out = []; for (var i = 0; i < TOTAL; i++) if (S.planted[i]) out.push(i); return out; }
-  function revise() {
-    stopYear();
-    var scope = S.open && S.sel ? plantedIn(S.sel) : allPlanted();
-    var already = scope.length && scope.every(function (i) { return S.last[i] === S.today; });
-    if (already) { S.today++; }
-    var before = medianStageOf(scope);
-    reviseRange(scope);
-    S.revisions++;
-    var after = medianStageOf(scope);
-    say((already ? 'Day ' + (S.today + 1) + '. ' : '') + (S.open && S.sel ? NAMES[S.sel - 1] + ' revised.' : 'Revised.') + (after > before ? ' Now ' + STAGES[after][0] + '.' : ''));
-    maybeKeep();
-    syncAll(); kick();
-  }
-  function medianStageOf(list) { if (!list.length) return -1; var d = list.map(function (i) { return S.days[i]; }).sort(function (a, b) { return a - b; }); return stageIndex(d[Math.floor((d.length - 1) / 2)]); }
-  el.revise.addEventListener('click', revise);
-  q('[data-c-revise]').addEventListener('click', revise);
-  el.pass.addEventListener('click', function () { stopYear(); S.today++; say('Day ' + (S.today + 1) + '.'); syncAll(); kick(); });
-
-  el.days.addEventListener('input', function () {
-    stopYear(); var v = +el.days.value;
-    for (var i = 0; i < TOTAL; i++) if (S.planted[i]) { S.days[i] = v; S.last[i] = v > 0 ? S.today - Math.min(+el.since.value, 9999) : -1; growAt[i] = 0; }
-    syncAll(true); kick();
-  });
-  el.since.addEventListener('input', function () {
-    stopYear(); var v = +el.since.value;
-    for (var i = 0; i < TOTAL; i++) if (S.planted[i] && S.days[i] > 0) S.last[i] = S.today - v;
-    syncAll(true); kick();
-  });
-
-  // ---------- A year in a minute ----------
-  var year = null, rhythm = 7;
-  function startYear() {
-    var list = allPlanted(); if (!list.length) return;
-    S.open = false; closeCard(); freeCam = false;
-    year = { t0: performance.now(), d0: S.today, list: list, done: 0, miss: el.miss.checked, R: rng(S.today + 99) };
-    el.year.textContent = 'Stop'; el.year.setAttribute('aria-pressed', 'true');
-    say('Playing a year.'); kick();
-  }
-  function stopYear(finished) {
-    if (!year) return;
-    year = null; el.year.textContent = 'Play a year'; el.year.removeAttribute('aria-pressed');
-    if (finished) { say('A year of revision, day ' + (S.today + 1) + '.'); maybeKeep(true); }
-    syncAll();
-  }
-  function stepYear(now) {
-    var per = reduced.matches ? 7 : 1; // under Reduce Motion, a week at a time
-    var want = Math.min(365, Math.floor((now - year.t0) / 1000 * 10 / per) * per);
-    while (year.done < want) {
-      var day = year.done;
-      S.today++; year.done++;
-      if (year.miss && year.R() < 0.3) continue;
-      var L = year.list, chunk = Math.ceil(L.length / rhythm), from = (day % rhythm) * chunk;
-      for (var k = from; k < Math.min(L.length, from + chunk); k++) { var i = L[k]; if (S.last[i] !== S.today) { S.days[i]++; S.last[i] = S.today; } }
+  var stroke = null;
+  function act(n) {
+    if (!n) return;
+    if (find) { answer(n); return; }
+    if (!stroke) stroke = { mode: S.count[n] ? 'revise' : 'plant', done: {} };
+    if (stroke.done[n]) return; stroke.done[n] = true;
+    if (stroke.mode === 'plant') {
+      if (S.count[n]) return;
+      plantSurah(n); S.plantedEver++;
+      if (S.plantedEver === 1) { hideIntro(); later('first', 2200, 'Tap it again to revise.'); }
+    } else {
+      if (!S.count[n]) return;
+      var before = medianDays(plantedIn(n));
+      if (reviseSurah(n)) {
+        S.revisions++;
+        var after = medianDays(plantedIn(n));
+        if (stageIndex(after) > stageIndex(before)) whisperOnce(null, STAGES[stageIndex(after)][0] + '. ' + NAMES[n - 1] + ' has been revised on ' + plural(after, 'day') + '.');
+        guide();
+      } else whisperOnce('again', 'Revised today. Growth counts days, not taps.');
     }
-    syncHud();
-    if (year.done % 7 === 0) syncSliders();
-    if (year.done >= 365) stopYear(true);
+    showLabel(n);
   }
-  el.year.addEventListener('click', function () { if (year) stopYear(); else startYear(); });
-
-  // ---------- Segmented controls ----------
-  function radios(sel, cur, onPick) {
-    var group = q(sel); if (!group) return;
-    var btns = Array.prototype.slice.call(group.querySelectorAll('[role="radio"]'));
-    function set(v) { btns.forEach(function (b) { var on = b.dataset.v === String(v); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); }
-    btns.forEach(function (b, i) {
-      b.addEventListener('click', function () { set(b.dataset.v); onPick(b.dataset.v); });
-      b.addEventListener('keydown', function (e) {
-        var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-        if (!d) return; e.preventDefault(); var nb = btns[(i + d + btns.length) % btns.length]; nb.focus(); nb.click();
-      });
-    });
-    set(cur);
-    return set;
+  function onNewDay() {
+    el.clock.textContent = 'Day ' + fmt(today() + 1) + ' · ' + season().charAt(0).toUpperCase() + season().slice(1);
+    if (S.sel) showLabel(S.sel, true);
   }
-  radios('[data-rhythm]', 7, function (v) { rhythm = +v; });
-  var setSky = radios('[data-sky]', 'night', function (v) { S.sky = v; S.skyTouched = true; kick(); });
-  radios('[data-season]', 'turning', function (v) { S.season = v; syncAll(); kick(); });
-  radios('[data-layout]', 'mine', function (v) { S.layout = v; freeCam = false; applyLayout(true); syncFind(); kick(); });
 
-  (function buildSkins() {
-    var box = q('[data-skins]');
-    SKIN_ORDER.forEach(function (k) {
-      var s = SKINS[k], b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = k; b.className = 'gd-skin';
-      b.innerHTML = '<span class="gd-swatch" style="background:' + s.swatch + '"></span><span><span class="gd-skin-name">' + s.name + '</span><span class="gd-skin-desc">' + s.desc + '</span></span>';
-      box.appendChild(b);
-    });
-    radios('[data-skins]', 'qiyam', function (v) {
-      S.skin = v;
-      if (!S.skyTouched) { S.sky = SKINS[v].night ? 'night' : 'day'; setSky(S.sky); }
-      root.dataset.skin = v; syncAll(); kick();
-    });
-    root.dataset.skin = 'qiyam';
-  })();
-
-  // Tabs
-  var tabs = qa('[role="tab"]');
-  function pickTab(tab) {
-    tabs.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
-    if (tab.dataset.tab === 'learn') { if (!find) newFind(); } else if (find) { find.hintOn = false; }
-    if (tab.dataset.tab !== 'learn') { find = null; }
-    if (tab.dataset.tab === 'grow') drawLadder();
-    kick();
+  // ---------- A year, held ----------
+  function fastRevise(d) {
+    var L = fast.list; if (!L.length) return;
+    var chunk = Math.ceil(L.length / 7), from = (d % 7) * chunk;
+    for (var k = from; k < Math.min(L.length, from + chunk); k++) { var i = L[k]; if (S.last[i] !== d) { S.days[i]++; S.last[i] = d; } }
   }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { pickTab(t); });
-    t.addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
-      e.preventDefault(); var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pickTab(n);
-    });
+  function startFast() {
+    if (fast || !plantedTotal()) { if (!plantedTotal()) whisperOnce('plantfirst', 'Plant a surah first.'); return; }
+    var list = []; for (var i = 0; i < TOTAL; i++) if (S.planted[i]) list.push(i);
+    fast = { t0: S.time, list: list }; root.classList.add('is-fast'); el.time.setAttribute('aria-pressed', 'true');
+    say('A year passes, revised in a week’s round.');
+  }
+  function stopFast() {
+    if (!fast) return;
+    var days = Math.round(S.time - fast.t0); fast = null; root.classList.remove('is-fast'); el.time.setAttribute('aria-pressed', 'false'); el.time.style.setProperty('--p', 0);
+    if (days > 0) { say(plural(days, 'day') + ' passed.'); S.yearsHeld = (S.yearsHeld || 0) + days; guide(); }
+  }
+  el.time.addEventListener('pointerdown', function (e) { e.preventDefault(); try { el.time.setPointerCapture(e.pointerId); } catch (err) {} startFast(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { el.time.addEventListener(ev, stopFast); });
+  el.time.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startFast(); } });
+  el.time.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') stopFast(); });
+  el.time.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // ---------- Worlds ----------
+  function setWorld(k) {
+    if (!reduced.matches && W > 1) { var snap = document.createElement('canvas'); snap.width = el.canvas.width; snap.height = el.canvas.height; snap.getContext('2d').drawImage(el.canvas, 0, 0); fadeFrom = snap; fadeT0 = performance.now(); }
+    S.skin = k; root.dataset.skin = k; NIGHT = SKINS[k].night ? 1 : nightTarget();
+    var nx = SKINS[SKIN_ORDER[(SKIN_ORDER.indexOf(k) + 1) % SKIN_ORDER.length]];
+    el.world.style.setProperty('--sw', SKINS[k].swatch); el.world.style.setProperty('--sw2', nx.swatch);
+    el.world.setAttribute('aria-label', 'World: ' + SKINS[k].name + '. Change to ' + nx.name);
+    if (S.sel) showLabel(S.sel, true);
+  }
+  el.world.addEventListener('click', function () {
+    var k = SKIN_ORDER[(SKIN_ORDER.indexOf(S.skin) + 1) % SKIN_ORDER.length]; setWorld(k);
+    whisper(SKINS[k].name + ' · ' + SKINS[k].desc.charAt(0).toLowerCase() + SKINS[k].desc.slice(1));
   });
 
-  // ---------- Find it ----------
-  var find = null;
-  function bedsNow() { return LAYOUT.order.slice(); }
-  function newFind() {
-    var beds = bedsNow(); if (!beds.length) return;
-    var R = Math.random, kind = Math.floor(R() * 5), n = beds[Math.floor(R() * beds.length)], f = { hintOn: false, found: 0, tries: 0 };
-    if (beds.length < 3 && kind > 1) kind = 0;
-    if (kind === 0) { f.ask = 'Find ' + NAMES[n - 1]; f.ar = ARABIC[n - 1]; f.targets = [n]; }
-    else if (kind === 1) { f.ask = 'Find surah ' + n; f.targets = [n]; }
-    else if (kind === 2) { var c = AYAHS[n - 1]; f.ask = 'Find a surah with ' + plural(c, 'ayah'); f.targets = beds.filter(function (m) { return AYAHS[m - 1] === c; }); }
-    else if (kind === 3) { f.ask = 'Find “' + ENGLISH[n - 1] + '”'; f.targets = beds.filter(function (m) { return ENGLISH[m - 1] === ENGLISH[n - 1]; }); }
-    else {
-      var longest = R() < 0.5, best = beds.reduce(function (a, m) { return longest ? (AYAHS[m - 1] > AYAHS[a - 1] ? m : a) : (AYAHS[m - 1] < AYAHS[a - 1] ? m : a); }, beds[0]);
-      f.ask = 'Find the ' + (longest ? 'longest' : 'shortest') + ' surah here';
-      f.targets = beds.filter(function (m) { return AYAHS[m - 1] === AYAHS[best - 1]; });
-    }
-    find = f; S.open = false; closeCard(); freeCam = false; syncFind(); kick();
+  // ---------- Words: one at a time ----------
+  var wTimer = 0, seen = {}, laterTimers = {};
+  function say(text) { el.live.textContent = text; }
+  function whisper(text, opts) {
+    opts = opts || {};
+    el.whisper.innerHTML = ''; var p = document.createElement('p'); p.textContent = text; el.whisper.appendChild(p);
+    if (opts.action) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gd-wlink'; b.textContent = opts.action[0]; b.addEventListener('click', opts.action[1]); el.whisper.appendChild(b); }
+    if (opts.link) { var a = document.createElement('a'); a.className = 'gd-wlink'; a.href = opts.link[1]; a.textContent = opts.link[0]; el.whisper.appendChild(a); }
+    el.whisper.classList.add('on'); say(text);
+    clearTimeout(wTimer); if (!opts.stay) wTimer = setTimeout(function () { el.whisper.classList.remove('on'); }, opts.ms || 3600);
   }
-  function syncFind() {
-    var box = q('[data-find]'); if (!find) return;
-    q('[data-find-ask]').textContent = find.ask;
-    q('[data-find-ar]').textContent = find.ar || '';
-    if (!find.found && !find.tries) q('[data-find-say]').textContent = '';
-    q('[data-find-note]').textContent = S.layout === 'mine' && LAYOUT.order.length < 20 ? 'Tap a bed in the garden. For more to find, show all 114 beds under Look.' : 'Tap a bed in the garden.';
-    box.dataset.found = find.found ? 'true' : 'false';
+  function whisperOnce(key, text, opts) { if (key && seen[key]) return; if (key) seen[key] = 1; whisper(text, opts); }
+  function later(key, ms, text, opts) { if (seen[key]) return; clearTimeout(laterTimers[key]); laterTimers[key] = setTimeout(function () { whisperOnce(key, text, opts); }, ms); }
+  function guide() {
+    if (S.revisions === 3) later('fade', 800, 'Light fades between revisions. Plants never shrink.', { ms: 4800 });
+    if (S.revisions === 6) later('hold', 800, 'Hold the sun to let a year pass.', { ms: 5000 });
+    if ((S.yearsHeld || 0) >= 120 || S.revisions >= 14) later('surur', 1400, 'In Surūr, this garden grows from your real revision.', { link: ['About Surūr', 'about.html'], ms: 9000 });
+    if (S.revisions === 9 || S.revisions === 20) setTimeout(offerFind, 3000);
+  }
+  // A question, sometimes: find a surah in the garden.
+  function offerFind() {
+    if (find || fast) return;
+    var R = Math.random, n = 1 + Math.floor(R() * 114), kind = Math.floor(R() * 4), f = { found: 0, tries: 0, hint: false };
+    if (kind === 0) { f.ask = 'Where is ' + NAMES[n - 1] + '?'; f.targets = [n]; }
+    else if (kind === 1) { f.ask = 'Where is surah ' + n + '?'; f.targets = [n]; }
+    else if (kind === 2) { var c = AYAHS[n - 1]; f.ask = 'Which surahs have ' + plural(c, 'ayah') + '?'; f.targets = ORDER.filter(function (m) { return AYAHS[m - 1] === c; }); }
+    else { f.ask = 'Where is “' + ENGLISH[n - 1] + '”?'; f.targets = ORDER.filter(function (m) { return ENGLISH[m - 1] === ENGLISH[n - 1]; }); }
+    whisper(f.ask, { action: ['Find it', function () { find = f; whisper(f.ask + ' Tap its bed.', { action: ['Show me', function () { if (find) { find.hint = true; kick(); } }], stay: true }); }], ms: 7000 });
   }
   function answer(n) {
-    if (!find || find.found) return false;
-    var line = n + ' · ' + NAMES[n - 1] + ', ' + plural(AYAHS[n - 1], 'ayah') + ', “' + ENGLISH[n - 1] + '”';
+    var line = NAMES[n - 1] + ', ' + plural(AYAHS[n - 1], 'ayah');
+    showLabel(n);
     if (find.targets.indexOf(n) >= 0) {
-      find.found = n; find.hintOn = false;
-      q('[data-find-say]').textContent = 'Yes. ' + line + '.';
-      S.sel = n; S.open = true; openCard(); syncFind();
+      find.found = n; whisper('Yes. ' + line + '.', { ms: 3200 });
+      var f = find; setTimeout(function () { if (find === f) find = null; }, 2600);
     } else {
-      find.tries++;
-      q('[data-find-say]').textContent = 'That one is ' + line + '.';
-      S.sel = n;
-      if (find.tries >= 3) find.hintOn = true;
+      find.tries++; if (find.tries >= 3) find.hint = true;
+      whisper('That is ' + line + '. ' + find.ask, { action: ['Show me', function () { if (find) { find.hint = true; kick(); } }], stay: true });
     }
-    kick(); return true;
   }
-  q('[data-find-next]').addEventListener('click', newFind);
-  q('[data-find-hint]').addEventListener('click', function () { if (find && !find.found) { find.hintOn = true; kick(); } });
+  // The question comes after a quiet minute of play.
+  var idleTimer = 0;
+  function poke() { clearTimeout(idleTimer); idleTimer = setTimeout(function () { if (S.plantedEver) offerFind(); poke(); }, 45000); }
 
-  // ---------- Bed card ----------
-  function openCard() {
-    var n = S.sel; if (!n) return;
+  // ---------- The name under your finger ----------
+  var labelTimer = 0;
+  function showLabel(n, quiet) {
+    if (!n) return;
+    S.sel = n;
     var list = plantedIn(n), cnt = AYAHS[n - 1], j0 = juzOf(START[n - 1]), j1 = juzOf(START[n] - 1);
-    q('[data-c-ar]').textContent = ARABIC[n - 1];
-    q('[data-c-name]').textContent = n + ' · ' + NAMES[n - 1];
-    q('[data-c-en]').textContent = ENGLISH[n - 1];
-    q('[data-c-facts]').textContent = plural(cnt, 'ayah') + ' · ' + (j0 === j1 ? 'Juz ' + j0 : 'Juz ' + j0 + '–' + j1) + ' · ' + (MEDINAN.indexOf(n) >= 0 ? 'Medinan' : 'Meccan') + ' · surah ' + n + ' of 114';
-    var mark = q('[data-c-mark]'); mark.style.left = (START[n - 1] / TOTAL * 100) + '%'; mark.style.width = Math.max(0.5, cnt / TOTAL * 100) + '%';
-    var g;
-    if (!list.length) g = 'Not planted.';
-    else {
-      var st = medianStageOf(list), d = list.map(function (i) { return S.days[i]; }).sort(function (a, b) { return a - b; })[Math.floor((list.length - 1) / 2)];
-      var sn = list.map(function (i) { return since(i); }).filter(function (v) { return v !== null; });
-      var lastTxt = sn.length ? (Math.min.apply(null, sn) === 0 ? 'Last revised today' : 'Last revised ' + plural(Math.min.apply(null, sn), 'day') + ' ago') : 'Not revised yet';
-      g = (list.length < cnt ? plural(list.length, 'ayah') + ' planted · ' : '') + STAGES[st][0] + ' · revised on ' + plural(d, 'day') + ' · ' + lastTxt;
+    var grow = '';
+    if (list.length) {
+      var md = medianDays(list), sn = list.map(since).filter(function (v) { return v !== null; }), mn = sn.length ? Math.min.apply(null, sn) : null;
+      grow = STAGES[stageIndex(md)][0] + (md > 0 ? ' · revised on ' + plural(md, 'day') : '') + (mn === null ? '' : mn === 0 ? ' · today' : ' · ' + plural(mn, 'day') + ' ago');
     }
-    q('[data-c-growth]').textContent = g;
-    q('[data-c-revise]').hidden = !list.length;
-    q('[data-c-revise]').textContent = 'Revise ' + NAMES[n - 1];
-    el.card.hidden = false; el.whole.hidden = false;
-    el.revise.textContent = 'Revise ' + NAMES[n - 1];
+    el.label.innerHTML = '<span class="ar" lang="ar" dir="rtl"></span><span class="gd-l-name"></span><span class="gd-l-en"></span><span class="gd-l-facts"></span>' + (grow ? '<span class="gd-l-grow"></span>' : '');
+    var parts = el.label.children;
+    parts[0].textContent = ARABIC[n - 1];
+    parts[1].textContent = n + ' · ' + NAMES[n - 1];
+    parts[2].textContent = ENGLISH[n - 1];
+    parts[3].textContent = plural(cnt, 'ayah') + ' · ' + (j0 === j1 ? 'Juz ' + j0 : 'Juz ' + j0 + '–' + j1) + ' · ' + (MEDINAN.indexOf(n) >= 0 ? 'Medinan' : 'Meccan');
+    if (grow) parts[4].textContent = grow;
+    placeLabel();
+    el.label.classList.add('on');
+    if (!quiet) say(NAMES[n - 1] + ', ' + plural(cnt, 'ayah') + (grow ? ', ' + grow : ', not planted') + '.');
+    clearTimeout(labelTimer); labelTimer = setTimeout(function () { el.label.classList.remove('on'); }, 3200);
   }
-  function closeCard() { el.card.hidden = true; el.whole.hidden = true; el.revise.textContent = 'Revise all'; }
-  function step(d) {
-    var order = LAYOUT.order; if (!order.length) return;
-    var i = order.indexOf(S.sel); i = i < 0 ? 0 : (i + d + order.length) % order.length;
-    S.sel = order[i]; S.open = true; openCard(); announceBed(); kick();
-  }
-  q('[data-prev]').addEventListener('click', function () { step(-1); });
-  q('[data-next]').addEventListener('click', function () { step(1); });
-  q('[data-c-close]').addEventListener('click', function () { S.open = false; closeCard(); kick(); el.canvas.focus({ preventScroll: true }); });
-  el.whole.addEventListener('click', function () { S.open = false; freeCam = false; closeCard(); kick(); });
-  function announceBed() {
-    var n = S.sel, list = plantedIn(n);
-    say(NAMES[n - 1] + ', ' + plural(AYAHS[n - 1], 'ayah') + (list.length ? ', ' + STAGES[medianStageOf(list)][0] : ', not planted') + '.');
+  function placeLabel() {
+    var b = LAYOUT.beds[S.sel]; if (!b) return;
+    var x = xf(), cx = (b.x + b.w / 2) * x.s + x.tx, top = b.y * x.s + x.ty, bottom = (b.y + b.h) * x.s + x.ty;
+    var lw = el.label.offsetWidth || 220, lh = el.label.offsetHeight || 120;
+    var y = top - lh - 14; if (y < 70) y = Math.min(H - lh - 90, bottom + 14);
+    el.label.style.transform = 'translate(' + Math.round(Math.max(10, Math.min(W - lw - 10, cx - lw / 2))) + 'px,' + Math.round(Math.max(10, y)) + 'px)';
   }
 
   // ---------- Pointer, wheel, keys ----------
   var pointers = {}, drag = null, pinch = null;
-  function local(e) { var r = el.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function local(e) { return { x: e.clientX, y: e.clientY }; }
   function setTouch(pt, on) { var x = xf(); touch = { x: pt.x, y: pt.y, on: on }; touchW = { x: (pt.x - x.tx) / x.s, y: (pt.y - x.ty) / x.s, reach: 60 / x.s + 6 }; }
   function bedAt(pt) {
-    var x = xf(), wx = (pt.x - x.tx) / x.s, wy = (pt.y - x.ty) / x.s, best = 0, bd = 1e9, tol = 10 / x.s;
-    for (var n in LAYOUT.beds) { var b = LAYOUT.beds[n], dx = Math.max(b.x - wx, 0, wx - b.x - b.w), dy = Math.max(b.y - wy, 0, wy - b.y - b.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = +n; } }
+    var x = xf(), wx = (pt.x - x.tx) / x.s, wy = (pt.y - x.ty) / x.s, best = 0, bd = 1e9, tol = 6 / x.s;
+    for (var n = 1; n <= 114; n++) { var b = LAYOUT.beds[n], dx = Math.max(b.x - wx, 0, wx - b.x - b.w), dy = Math.max(b.y - wy, 0, wy - b.y - b.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = n; } }
     return best && bd <= tol ? best : 0;
   }
-  function tap(pt) {
-    var n = bedAt(pt);
-    if (find) { if (n) answer(n); return; }
-    if (!n) { if (S.open) { S.open = false; closeCard(); } kick(); return; }
-    S.sel = n; S.open = true; openCard(); announceBed(); kick();
-  }
-  function freeze() { if (!freeCam) { freeCam = true; } S.open = false; closeCard(); camTarget = { s: cam.s, cx: cam.cx, cy: cam.cy }; }
-  function clampCam(c) { var f = fitScale(); c.s = Math.max(f * 0.9, Math.min(f * 16, c.s)); c.cx = Math.max(0, Math.min(390, c.cx)); c.cy = Math.max(0, Math.min(492, c.cy)); return c; }
+  function setView(v) { view = clampView(v); entering = false; }
+  function paintScale() { return Math.max(fitScale() * 1.5, autoV ? autoV.s * 1.08 : 0); }
   el.canvas.addEventListener('pointerdown', function (e) {
-    var pt = local(e); pointers[e.pointerId] = pt;
+    var pt = local(e); pointers[e.pointerId] = pt; poke();
     try { el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
     var ids = Object.keys(pointers);
-    if (ids.length === 2) { var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: cam.s, cx: cam.cx, cy: cam.cy, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; return; }
-    drag = { x: pt.x, y: pt.y, cx: cam.cx, cy: cam.cy, moved: false };
-    setTouch(pt, true); kick();
+    if (ids.length === 2) { var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: cam.s, cx: cam.cx, cy: cam.cy, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; stroke = null; return; }
+    var n = bedAt(pt);
+    // At the whole-garden view a drag paints; zoomed in, a drag moves the view.
+    drag = { x: pt.x, y: pt.y, cx: cam.cx, cy: cam.cy, moved: false, paint: !!n && cam.s <= paintScale(), start: n };
+    stroke = null; setTouch(pt, true); kick();
   });
   el.canvas.addEventListener('pointermove', function (e) {
     var pt = local(e);
     if (pointers[e.pointerId]) pointers[e.pointerId] = pt;
     if (pinch) {
       var ids = Object.keys(pointers); if (ids.length < 2) return;
-      var a = pointers[ids[0]], b = pointers[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
-      freeze(); var ns = pinch.s * d / Math.max(10, pinch.d), wx = (pinch.mx - W / 2) / pinch.s + pinch.cx, wy = (pinch.my - H / 2) / pinch.s + pinch.cy;
-      camTarget = clampCam({ s: ns, cx: wx - (pinch.mx - W / 2) / ns, cy: wy - (pinch.my - H / 2) / ns }); cam.s = camTarget.s; cam.cx = camTarget.cx; cam.cy = camTarget.cy; kick(); return;
+      var a = pointers[ids[0]], b = pointers[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y), ns = pinch.s * d / Math.max(10, pinch.d);
+      var wx = (pinch.mx - W / 2) / pinch.s + pinch.cx, wy = (pinch.my - H / 2) / pinch.s + pinch.cy;
+      setView({ s: ns, cx: wx - (pinch.mx - W / 2) / ns, cy: wy - (pinch.my - H / 2) / ns }); var tv = targetCam(); cam.s = tv.s; cam.cx = tv.cx; cam.cy = tv.cy; return;
     }
+    setTouch(pt, !!drag || e.pointerType === 'mouse');
     if (drag) {
       var dx = pt.x - drag.x, dy = pt.y - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) > 7) { drag.moved = true; if (!freeCam || S.open) freeze(); drag.cx = cam.cx; drag.cy = cam.cy; drag.x = pt.x; drag.y = pt.y; dx = dy = 0; }
-      if (drag.moved && cam.s > fitScale() * 1.05) { camTarget = clampCam({ s: cam.s, cx: drag.cx - dx / cam.s, cy: drag.cy - dy / cam.s }); cam.cx = camTarget.cx; cam.cy = camTarget.cy; }
-      setTouch(pt, true);
-    } else if (e.pointerType === 'mouse') setTouch(pt, true);
-    kick();
+      if (!drag.moved && Math.hypot(dx, dy) > 6) { drag.moved = true; if (drag.paint) act(drag.start); }
+      if (drag.moved) {
+        if (drag.paint) { var n = bedAt(pt); if (n) act(n); }
+        else { setView({ s: cam.s, cx: drag.cx - dx / cam.s, cy: drag.cy - dy / cam.s }); cam.cx = view ? view.cx : cam.cx; cam.cy = view ? view.cy : cam.cy; }
+      }
+    } else if (e.pointerType === 'mouse') {
+      var h = bedAt(pt); el.canvas.style.cursor = h ? 'pointer' : 'default';
+      if (h && h !== hoverBed) { hoverBed = h; showLabel(h, true); }
+    }
   });
+  var hoverBed = 0;
   function up(e) {
     delete pointers[e.pointerId];
     if (pinch) { if (Object.keys(pointers).length < 2) pinch = null; return; }
     var dr = drag; drag = null;
     if (touch && e.pointerType !== 'mouse') touch.on = false;
-    if (dr && !dr.moved && e.type === 'pointerup') tap(local(e));
-    kick();
+    if (dr && !dr.moved && e.type === 'pointerup') { stroke = null; act(bedAt(local(e))); }
+    stroke = null;
   }
   el.canvas.addEventListener('pointerup', up);
   el.canvas.addEventListener('pointercancel', up);
-  el.canvas.addEventListener('pointerleave', function () { if (touch) touch.on = false; kick(); });
+  el.canvas.addEventListener('pointerleave', function () { if (touch) touch.on = false; hoverBed = 0; });
   el.canvas.addEventListener('wheel', function (e) {
-    e.preventDefault();
-    var pt = local(e); freeze();
-    var ns = cam.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), wx = (pt.x - W / 2) / cam.s + cam.cx, wy = (pt.y - H / 2) / cam.s + cam.cy;
-    camTarget = clampCam({ s: ns, cx: wx - (pt.x - W / 2) / ns, cy: wy - (pt.y - H / 2) / ns });
-    if (camTarget.s <= fitScale() * 1.0) { freeCam = false; }
-    cam.s = camTarget.s; cam.cx = camTarget.cx; cam.cy = camTarget.cy; kick();
+    e.preventDefault(); poke();
+    var pt = local(e), ns = cam.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018));
+    var wx = (pt.x - W / 2) / cam.s + cam.cx, wy = (pt.y - H / 2) / cam.s + cam.cy;
+    setView({ s: ns, cx: wx - (pt.x - W / 2) / ns, cy: wy - (pt.y - H / 2) / ns });
+    var tv = targetCam(); cam.s = tv.s; cam.cx = tv.cx; cam.cy = tv.cy;
   }, { passive: false });
+  el.canvas.addEventListener('dblclick', function (e) { zoomTo(bedAt(local(e))); });
+  function zoomTo(n) {
+    if (!n || cam.s > paintScale()) { view = null; return; }
+    var b = LAYOUT.beds[n], s = Math.min(W * 0.7 / b.w, H * 0.55 / b.h, fitScale() * 12);
+    setView({ s: Math.max(s, fitScale() * 2), cx: b.x + b.w / 2, cy: b.y + b.h / 2 });
+  }
   el.canvas.addEventListener('keydown', function (e) {
-    var order = LAYOUT.order; if (!order.length) return;
-    var k = e.key;
+    var k = e.key; poke();
     if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); keyMove(k === 'ArrowRight' ? 1 : -1, 0); }
     else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); keyMove(0, k === 'ArrowDown' ? 1 : -1); }
-    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (!S.sel) S.sel = order[0]; if (find) answer(S.sel); else { S.open = true; openCard(); announceBed(); } kick(); }
-    else if (k === 'Escape') { S.open = false; freeCam = false; closeCard(); kick(); }
-    else if (k === 'r' || k === 'R') { if (!S.open && S.sel) { S.open = true; openCard(); } revise(); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (!S.sel) keyMove(0, 0); stroke = null; act(S.sel); stroke = null; }
+    else if (k === '+' || k === '=') { zoomTo(S.sel || 1); }
+    else if (k === '-' || k === 'Escape') { if (view) view = null; else if (autoV) view = fitView(); }
   });
   function keyMove(dx, dy) {
-    var order = LAYOUT.order, beds = LAYOUT.beds;
-    if (!S.sel || !beds[S.sel]) { S.sel = order[0]; }
-    else if (dx) { var i = order.indexOf(S.sel); S.sel = order[(i + dx + order.length) % order.length]; }
-    else {
+    var beds = LAYOUT.beds;
+    if (!S.sel) S.sel = 1;
+    else if (dx) S.sel = ((S.sel - 1 + dx + 114) % 114) + 1;
+    else if (dy) {
       var b = beds[S.sel], cx = b.x + b.w / 2, cy = b.y + b.h / 2, best = 0, bd = 1e9;
-      for (var n in beds) { var c = beds[n], ny = c.y + c.h / 2, nx = c.x + c.w / 2; if (dy > 0 ? ny <= cy + 1 : ny >= cy - 1) continue; var d = Math.abs(ny - cy) + Math.abs(nx - cx) * 2; if (d < bd) { bd = d; best = +n; } }
+      for (var n = 1; n <= 114; n++) { var c = beds[n], ny = c.y + c.h / 2, nx = c.x + c.w / 2; if (dy > 0 ? ny <= cy + 1 : ny >= cy - 1) continue; var d = Math.abs(ny - cy) + Math.abs(nx - cx) * 2; if (d < bd) { bd = d; best = n; } }
       if (best) S.sel = best;
     }
-    if (S.open) openCard();
-    announceBed(); kick();
+    showLabel(S.sel);
   }
 
-  // ---------- Text ----------
-  var toastTimer = 0;
-  function say(text) {
-    el.toast.textContent = text; el.toast.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.toast.classList.remove('on'); }, 2600);
+  // ---------- Opening ----------
+  function hideIntro() { el.intro.classList.add('gone'); setTimeout(function () { el.intro.hidden = true; }, 900); }
+  function plantMany(list, label) {
+    var k = 0;
+    hideIntro();
+    if (reduced.matches) { list.forEach(plantSurah); S.plantedEver += list.length; done(); return; }
+    (function next() { if (k >= list.length) { done(); return; } plantSurah(list[k]); k++; setTimeout(next, Math.max(12, 900 / list.length)); })();
+    function done() { S.plantedEver += 1; later('first', 1200, label + ' planted. Tap a bed to revise it.'); }
   }
-  function syncHud() {
-    var tot = plantedTotal();
-    el.day.textContent = 'Day ' + fmt(S.today + 1) + ' · ' + season().charAt(0).toUpperCase() + season().slice(1);
-    el.canvas.setAttribute('aria-label', 'Your walled garden: ' + plural(LAYOUT.order.length, 'bed') + ', ' + plural(tot, 'plant') + '. ' + (medianStage() >= 0 ? 'Most plants are at ' + STAGES[medianStage()][0] + '.' : '') + (S.sel ? ' Selected: ' + NAMES[S.sel - 1] + '.' : ''));
-  }
-  function median(arr) { if (!arr.length) return 0; arr.sort(function (a, b) { return a - b; }); return arr[Math.floor((arr.length - 1) / 2)]; }
-  function syncSliders() {
-    var d = [], s = [];
-    for (var i = 0; i < TOTAL; i++) if (S.planted[i]) { d.push(S.days[i]); var v = since(i); if (v !== null) s.push(v); }
-    var md = median(d), ms = s.length ? median(s) : 0;
-    el.days.value = Math.min(150, md); el.since.value = Math.min(40, ms);
-    outputs(md, s.length ? ms : null);
-  }
-  function outputs(md, ms) {
-    el.daysOut.textContent = fmt(md) + ' · ' + STAGES[stageIndex(md)][0];
-    el.sinceOut.textContent = ms === null ? 'Not revised' : ms === 0 ? 'Today' : ms >= 30 ? plural(ms, 'day') + ' · no light' : plural(ms, 'day');
-  }
-  function syncAll(fromSlider) {
-    syncHud();
-    if (fromSlider) outputs(+el.days.value, +el.days.value > 0 ? +el.since.value : null); else syncSliders();
-    if (S.open && S.sel) openCard();
-    drawLadder();
-  }
-  function maybeKeep(force) {
-    if (S.keepShown) return;
-    if (force || S.revisions >= 6) { S.keepShown = true; el.keep.hidden = false; }
-  }
-  q('[data-keep-close]').addEventListener('click', function () { el.keep.hidden = true; el.revise.focus(); });
+  root.querySelectorAll('[data-plant]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.dataset.plant, list = [];
+      if (v === 'juz30') for (var n = 78; n <= 114; n++) list.push(n);
+      else for (var m = 1; m <= 114; m++) list.push(m);
+      plantMany(list, v === 'juz30' ? 'Juz 30' : 'The whole Qur’an');
+      el.canvas.focus({ preventScroll: true });
+    });
+  });
 
-  window.addEventListener('resize', function () { if (!el.playSec.hidden) resize(); });
-  syncPicker();
+  window.addEventListener('resize', function () { resize(); if (S.sel) placeLabel(); });
+  if (reduced.addEventListener) reduced.addEventListener('change', kick);
+  resize();
+  setWorld('qiyam'); fadeFrom = null;
+  if (reduced.matches) entering = false;
+  else { var f0 = fitScale(); cam = { s: f0 * 3.2, cx: 195, cy: 470 }; }
+  onNewDay(); poke(); kick();
 })();

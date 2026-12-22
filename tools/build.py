@@ -12,10 +12,10 @@ BASE = "https://masruru675-blip.github.io/surur-app-info/"
 MARK = ('<svg viewBox="263 343 497 337" aria-hidden="true" focusable="false">'
         '<path fill="currentColor" d="M263 461h73v146h74V431h72v176h66V431h73v176h66V343h73v337H263z"/></svg>')
 
-NAV = [("garden.html", "Garden", ""), ("how-it-works.html", "How it works", ""), ("pricing.html", "Pricing", "hide-sm"),
+NAV = [("index.html", "Garden", ""), ("about.html", "About", ""), ("how-it-works.html", "How it works", "hide-sm"), ("pricing.html", "Pricing", "hide-sm"),
        ("faq.html", "Questions", "hide-sm"), ("support.html", "Support", "hide-sm")]
 
-FOOT = [("index.html", "Home"), ("garden.html", "Garden"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"),
+FOOT = [("index.html", "Garden"), ("about.html", "About"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"),
         ("faq.html", "Questions"), ("support.html", "Support"), ("privacy.html", "Privacy"),
         ("delete-account.html", "Delete account")]
 
@@ -41,6 +41,7 @@ def page(name, meta, body):
     title = meta["title"]
     desc = meta["description"]
     url = BASE + ("" if name == "index.html" else name)
+    bare = meta.get("bare")
     nav = "".join(
         f'<li><a href="{href}"{" aria-current=\"page\"" if href == name else ""}{f" class=\"{cls}\"" if cls else ""}>{label}</a></li>'
         for href, label, cls in NAV)
@@ -55,6 +56,21 @@ def page(name, meta, body):
         script = f'<link rel="stylesheet" href="assets/{sheet}">\n' + script
     body = body.replace("{{STARS}}", stars()).replace("{{SKY}}", stars(seed=11, n=64, w=1600, h=900, cls="sky", twinkle=14))
     body_cls = f' class="{meta["body_class"]}"' if meta.get("body_class") else ""
+    header = "" if bare else f"""<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" translate="no">{MARK}<span>Surūr</span></a>
+    <nav aria-label="Main"><ul class="nav">{nav}</ul></nav>
+  </div>
+</header>
+"""
+    footer = "" if bare else f"""<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer"><ul>{foot}</ul></nav>
+    <p>Surūr is a private Qur’an hifdh journal for iPhone. It is in beta and not yet on the App Store.</p>
+  </div>
+</footer>
+"""
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -82,23 +98,10 @@ def page(name, meta, body):
 <link rel="stylesheet" href="assets/site.css?v=19">
 {schema}{script}</head>
 <body{body_cls}>
-<a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html" translate="no">{MARK}<span>Surūr</span></a>
-    <nav aria-label="Main"><ul class="nav">{nav}</ul></nav>
-  </div>
-</header>
-<main id="main">
+{header}<main id="main">
 {body.strip()}
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <nav aria-label="Footer"><ul>{foot}</ul></nav>
-    <p>Surūr is a private Qur’an hifdh journal for iPhone. It is in beta and not yet on the App Store.</p>
-  </div>
-</footer>
-</body>
+{footer}</body>
 </html>
 """
 
