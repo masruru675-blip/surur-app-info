@@ -1,12 +1,12 @@
-// The home page: one scene behind the words. What you know, today's revision, a buddy, the garden, then the whole Qur'an. Nothing chosen here is kept or sent.
+// The home page: one scene behind the words. What you know, today's revision, one surah's trees, then a small garden with a bed for each part of the app. Nothing chosen here is kept or sent.
 (function () {
   'use strict';
   var S = window.SururGarden, Q = window.SururQuran, C = window.SururCycle, cv = document.getElementById('grove'), root = document.documentElement;
   if (!S || !cv) return;
-  var w = new S.Garden(cv, { ground: true, size: 512 }); if (!w.ok) { root.classList.add('is-plain'); return; }
+  var w = new S.Garden(cv, { ground: true, size: 512, extra: [12, 12, 12, 12, 12, 12] }); if (!w.ok) { root.classList.add('is-plain'); return; }
   var MULK = 67, secs = [].slice.call(document.querySelectorAll('.scene')), words = secs.map(function (s) { return s.querySelector('.words'); });
   w.first(MULK, 58); // the garden spreads out from here, Juz 28 to 30 before the rest
-  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], closer = false, grownTo = 0, cycle = el('.is-cycle');
+  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], closer = false, grownTo = 0, cycle = el('.is-cycle'), spot = -1, PLOT = 115;
   function el(q) { return document.querySelector(q); }
   function out(n, t) { var o = el('[data-out="' + n + '"]'); if (o.textContent !== t) o.textContent = t; }
   function all(q, t) { [].forEach.call(document.querySelectorAll(q), function (e) { e.textContent = t; }); }
@@ -58,45 +58,46 @@
   el('[data-act="record"]').addEventListener('click', function () {
     if (done) return; done = S.clock(); mark(); say('Recorded. ' + plan.today.name + ' revised today.');
     var first = plan.today.ranges[0][0], wait = S.calm() ? 0 : wide ? 250 : 900, many = plan.today.ranges.reduce(function (s, r) { return s + r[1] - r[0] + 1; }, 0), at = 0;
-    setTimeout(function () { if (name !== 'today') return; if (scrub) leave(); closer = true; poses = {}; device.classList.toggle('is-away', !wide); if (scrub) fly(); else w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
+    setTimeout(function () { if (name !== 'today') return; if (scrub) leave(); closer = true; poses = {}; if (!wide) device.classList.remove('is-up'); if (scrub) fly(); else w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
     w.set(0, { fresh: function (i) { return today(i) ? 1 : S.fresh(chance(surahOf[i] + 9) * 20); }, at: function (i) { return today(i) && i >= first ? wait + 500 + 1100 * (at++ / many) : 0; } }); play(S.clock());
   });
 
   // ---------- The scenes: one swipe moves one screen, and each scene plays by itself once you arrive. p runs from 0 to 1 over its time. ----------
-  var TIME = { hero: 2600, check: 2200, record: 2200, end: 5000 }, began = 0, came = false, times = 0, revised = 0, HOLD = 700, MONTH = 1500, DAYS = [3, 9, 20, 40, 75, 120], PHONE = { hero: 1, today: 1, check: 1 };
+  var GROW = 1900, HOLD = 400, MONTH = 1500, TIME = { hero: 2600, garden: GROW + HOLD + MONTH, end: 1500 }, began = 0, came = false, times = 0, revised = 0, DAYS = [3, 9, 20, 40, 75, 120], PHONE = { hero: 'today', today: 'cycle', spot: true };
   function index(n) { return secs.findIndex(function (s) { return s.dataset.scene === n; }); }
   // Where a scene's garden goes: below its words, or beside them on a wide screen.
   function room(n) {
     if (wide) { var x = PHONE[n] ? device.offsetLeft + device.offsetWidth + 26 : Math.round(VW * 0.43); return { x: x, y: 84, w: VW - x - 26, h: VH - 112 }; }
-    var y = under(index(n)) + 8; return { x: 12, y: y, w: VW - 24, h: VH - y - 70 };
+    var y = (n === 'spot' ? spotUnder(spot) : under(index(n))) + 8; return { x: 12, y: y, w: VW - 24, h: VH - y - (n === 'end' ? 76 : 70) };
   }
   function grown() { return S.growth(DAYS[Math.min(DAYS.length - 1, times)]); }
-  function age(now) { return S.calm() ? (revised ? 0 : 30) : 30 * clamp((now - revised - HOLD) / MONTH); } // days since the last revision
+  function age(now) { return S.calm() ? (times ? 0 : 30) : 30 * clamp((now - revised - HOLD) / MONTH); } // days since the last revision
   function days(n) { n = Math.floor(n); return n < 1 ? 'Revised today' : 'Revised ' + n + (n === 1 ? ' day ago' : ' days ago'); }
   function about(v, b, s) { var k = s / v.scale, x = b.x + b.w / 2, y = b.y + b.h / 2; return { scale: s, x: x - (x - v.x) * k, y: y - (y - v.y) * k }; }
   // The beds of today's part: near them at first, then right up to them.
   function near(close) { var b = room('today'), v = w.beds(plan.today.from, plan.today.to, b), most = wide ? 2.6 : 3.2; return about(v, b, Math.min(most, v.scale * 0.94) * (close ? 1 : 0.7)); }
   function crop(n) { var b = room(n), a = 58, many = 56; if (!held[Q.START[57]]) { many = 22; for (var k = 1, best = -1; k <= 92; k++) { var full = 0; for (var s = k; s < k + many; s++) if (held[Q.START[s] - 1] || held[Q.START[s - 1]]) full++; if (full > best) { best = full; a = k; } } } return w.beds(a, a + many, { x: b.x, y: b.y, w: b.w, h: b.h + 60 }, true); }
   function whole(n) { return w.beds(1, 114, room(n)); }
+  // The six beds of the last scene, as large as its room allows. Each one's trees are pale until it has been visited.
+  function plots() { return w.beds(PLOT, PLOT + 5, room('end')); }
+  var visited = [];
+  function tend() { for (var i = 0; i < 6; i++) w.set(PLOT + i, { count: 12, grow: wide ? 0.55 : 0.9, fresh: visited[i] ? 1 : 0.42 }); }
   var enter = {
-    hero: function () { plant(); }, know: function () { plant(); }, today: function () { plant(); }, check: function () { if (!done) { done = S.clock(); setTimeout(mark, 450); } plant(); },
-    record: function () { plant(); w.set(MULK, { count: 1, grow: grown(), fresh: 1, marks: true, now: scrub }); w.open(MULK, 0.62); },
-    revise: function () { plant(); revised = S.calm() ? 0 : S.clock() - HOLD + (came ? 1300 : 0); /* the fading starts with the move; coming back from the whole garden, once the trees can be seen */ w.set(MULK, { count: 30, grow: grown(), fresh: 1, again: true, ms: 600 }); w.open(MULK, 0.62); },
-    end: function () { plant(); w.set(MULK, { count: 30, grow: Math.max(0.6, grown()), fresh: 1 }); }
+    hero: function () { plant(); }, know: function () { plant(); }, today: function () { plant(); },
+    garden: function () { plant(); times = 0; if (came || S.calm()) began -= GROW; revised = began + GROW; w.set(MULK, { count: came || S.calm() ? 30 : 1, grow: grown(), fresh: 1, marks: true, now: scrub && !came }); w.open(MULK, 0.62); },
+    end: function () { plant(); w.set(MULK, { count: 30, grow: Math.max(0.6, grown()), fresh: 1 }); tend(); }
   };
   var view = {
-    hero: function () { return crop('hero'); }, know: function () { return whole('know'); }, today: function () { return wide || done ? near(done) : crop('today'); }, check: function () { return wide ? near(true) : crop('today'); }, // on a phone the garden stays still behind the screens
-   
-    record: function (q) { var b = room('record'), tall = Math.min(b.h * 0.7, 330); return w.between(w.tree(MULK, 0, { x: b.x, y: b.y + (b.h - tall) / 2, w: b.w, h: tall }), w.bed(MULK, b), ease((q || 0) * 1.1)); },
-    revise: function () { return w.bed(MULK, room('revise')); }, end: function () { return whole('end'); }
+    hero: function () { return crop('hero'); }, know: function () { return whole('know'); }, today: function () { return wide || done ? near(done) : crop('today'); },
+    garden: function (q) { var b = room('garden'), tall = Math.min(b.h * 0.7, 330); return w.between(w.tree(MULK, 0, { x: b.x, y: b.y + (b.h - tall) / 2, w: b.w, h: tall }), w.bed(MULK, b), ease((q || 0) * 1.1)); },
+    end: plots, spot: function () { var b = room('spot'); return wide ? w.bed(PLOT + spot, b) : w.bed(PLOT + spot, { x: -VW * 0.16, y: b.y - 24, w: VW * 1.32, h: b.h + 60 }); }
   };
   var scenes = {
-    check: function (p) { device.classList.toggle('is-approved', p > 0.72); },
-    record: function (p) { var q = clamp((p - 0.1) / 0.85), n = 1 + Math.round(29 * q); w.set(MULK, { count: n }); grownTo = q; if (!scrub) w.look(view.record(q)); out('record', 'Al\u2011Mulk: ' + n + ' of 30 ayahs'); },
-    // In the app a tree's colour pales over about a month. Here that passes in a few seconds. Growth is never taken away.
-    revise: function (p, now) { var a = age(now); w.set(MULK, { grow: grown(), fresh: S.fresh(a) }); out('revise', days(a)); el('[data-act="revise"]').classList.toggle('is-due', a >= 30); },
-    // The rest of the Qur'an fills in through the night, then it is morning.
-    end: function (p) { var q = clamp((p - 0.16) / 0.72), start = 0; function keep(i) { return held[i] || mulk(i); } for (var i = 0; i < Q.TOTAL; i++) if (keep(i)) start++; var n = Math.round(start + (Q.TOTAL - start) * Math.pow(q, 1.5)); w.crowd(n, keep); out('end', n.toLocaleString('en-GB') + ' of 6,236 ayahs'); tone(q < 1 ? 'night' : 'morning'); }
+    // An ayah at a time, then a month without revision. In the app a tree's colour pales over about a month; here that passes in seconds. Growth is never taken away.
+    garden: function (p, now) {
+      var e = now - began, b = el('[data-act="revise"]'); if (e < GROW) { var q = clamp(e / GROW / 0.94), n = 1 + Math.round(29 * q); w.set(MULK, { count: n }); grownTo = q; if (!scrub) w.look(view.garden(q)); out('garden', 'Al\u2011Mulk: ' + n + ' of 30 ayahs'); b.classList.remove('is-near', 'is-due'); return; }
+      if (grownTo !== 1) { grownTo = 1; if (!scrub) w.look(view.garden(1)); } var a = age(now); w.set(MULK, { count: 30, grow: grown(), fresh: S.fresh(a) }); out('garden', now < revised + HOLD && !times ? 'Al\u2011Mulk: 30 of 30 ayahs' : days(a)); if (a > 6 || times) b.classList.add('is-near'); b.classList.toggle('is-due', a >= 30);
+    }
   };
   // On a phone each swipe is one slow flight through the garden. In Low Power Mode an iPhone lets a page draw only 30 times a second, but moves finished
   // pictures at full speed. So the garden is drawn where the flight starts and ends (and halfway, on a long one) and the browser moves those pictures.
@@ -114,7 +115,7 @@
   }
   function raised(v) { return risen ? { scale: v.scale, x: v.x, y: v.y - risen } : v; }
   ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (k) { window.addEventListener(k, function () { lifted = true; }, { passive: true }); });
-  function pose(n) { if (n === 'hero' && risen) return raised(view.hero()); if (n === 'record') return view.record(grownTo); if (!poses[n]) poses[n] = n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
+  function pose(n) { if (n === 'hero' && risen) return raised(view.hero()); if (n === 'garden') return view.garden(grownTo); if (n === 'spot') n += spot; if (!poses[n]) poses[n] = n.slice(0, 4) === 'spot' ? view.spot() : n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
   function follow() { w.look(pose(name)); }
   function land() { if (!flight) return; flight.moves.forEach(function (m) { m.cancel(); }); clearTimeout(flight.end); flight = null; sky.classList.remove('is-flying'); }
   // Before anything in the garden changes: a picture of it as it is now, from wherever the last flight has got to.
@@ -125,14 +126,14 @@
     w.shot(from, shots[0]); left = { view: from, moving: moving, name: name };
   }
   function fly() {
-    var from = left.view, moving = left.moving, to = pose(name), top = unders[cur];
+    var from = left.view, moving = left.moving, to = pose(name), top = headroom();
     var far = Math.abs(Math.log(to.scale / from.scale)); if (far < 0.01 && Math.hypot(to.x - from.x, to.y - from.y) < 4) { w.look(to, 0); w.roof(top, true); return; }
-    var bed = { record: 1, revise: 1 }, glide = 2100 + 350 * far; if (far < 0.6 || (bed[left.name] && bed[name])) { w.look(to, glide); w.roof(top); flight = { from: from, to: to, start: performance.now(), ms: glide, curve: ease, moves: [], end: setTimeout(land, glide + 30) }; return; }
+    var brisk = name === 'spot' || left.name === 'spot', glide = brisk ? 1300 : 2100 + 350 * far; if (far < 0.6) { w.look(to, glide); w.roof(top); flight = { from: from, to: to, start: performance.now(), ms: glide, curve: ease, moves: [], end: setTimeout(land, glide + 30) }; return; }
     var list = [{ el: shots[0], view: from }], closing = to.scale > from.scale; if (far > 1.7) { list.push({ el: shots[1], view: w.between(from, to, 0.5) }); w.shot(list[1].view, shots[1]); } shots[1].style.display = far > 1.7 ? '' : 'none';
     w.look(to, 0); w.roof(top, true); w.shot(to, closing ? shots[2] : null); if (!closing) { var g = shots[2]; g.width = shots[0].width; g.height = shots[0].height; g.getContext('2d').drawImage(shots[0], 0, 0); }
     list.push({ el: closing ? shots[2] : cv, view: to }); list.sort(function (a, b) { return a.view.scale - b.view.scale; });
     list.push(closing ? { el: cv, view: to, show: function (t) { return ease((t - 0.7) / 0.3); } } : { el: shots[2], view: from, show: function (t) { return 1 - ease(t / 0.3); } });
-    var ms = Math.min(3200, 2100 + 350 * far), curve = moving ? function (t) { return 1 - Math.pow(1 - t, 3); } : function (t) { return t * t * (6 - 8 * t + 3 * t * t); }, many = 36;
+    var ms = brisk ? 1700 : Math.min(3200, 2100 + 350 * far), curve = moving ? function (t) { return 1 - Math.pow(1 - t, 3); } : function (t) { return t * t * (6 - 8 * t + 3 * t * t); }, many = 36;
     var moves = list.map(function (l, z) {
       l.el.style.zIndex = z; l.el.classList.toggle('is-soft', z > 0 && !l.show); var f = [];
       for (var i = 0; i <= many; i++) { var c = w.between(from, to, curve(i / many)), k = c.scale / l.view.scale; f.push({ transform: 'translate(' + (c.x - l.view.x * k).toFixed(2) + 'px,' + (c.y - l.view.y * k).toFixed(2) + 'px) scale(' + k.toFixed(5) + ')', opacity: l.show ? l.show(i / many).toFixed(3) : z ? (ease((k - 0.3) / 0.55) * (closing ? ease(i / many / 0.35) : 1 - ease((i / many - 0.6) / 0.4))).toFixed(3) : 1 }); }
@@ -144,15 +145,15 @@
   // Draws the scene for this moment and says whether it is still playing.
   function play(now) {
     if (!staged || !name) return false; var p = S.calm() ? 1 : clamp((now - began) / (TIME[name] || 1)); if (scenes[name]) scenes[name](p, now);
-    var on = p < 1 || (name === 'revise' && !S.calm() && age(now) < 30) || (name === 'today' && !done && now - began < 6000); root.classList.toggle('is-ready', !on); return on;
+    var on = p < 1 || (name === 'garden' && !S.calm() && age(now) < 30) || (name === 'today' && !done && now - began < 6000); root.classList.toggle('is-ready', !on); return on;
   }
-  el('[data-act="revise"]').addEventListener('click', function () { var now = S.clock(); if (age(now) >= 1) times++; revised = now; w.set(MULK, { grow: grown(), fresh: 1, again: true, ms: 600 }); play(now); say('Revised today'); });
+  el('[data-act="revise"]').addEventListener('click', function () { var now = S.clock(); if (age(now) >= 1 || S.calm()) times++; revised = now; w.set(MULK, { grow: grown(), fresh: 1, again: true, ms: 600 }); play(now); say('Revised today'); });
 
   // ---------- Names: point at a bed, or hold a finger on it ----------
   var label = el('.bed-name'), shown = 0, hold = 0, press = null;
   function tell(x, y) {
-    var b = staged && w.at(x, y); if (!b || (wide && PHONE[name] && x < device.offsetLeft + device.offsetWidth)) return hush(); if (b.surah !== shown) { shown = b.surah; label.firstChild.textContent = Q.NAMES[b.surah - 1]; label.lastChild.textContent = Q.ARABIC[b.surah - 1]; }
-    label.classList.add('is-on'); var half = label.offsetWidth / 2 + 8, top = Math.max(b.y, wide ? 70 : under(cur)) - 8; label.style.transform = 'translate(' + Math.round(Math.max(half, Math.min(VW - half, b.x + b.w / 2))) + 'px,' + Math.round(top) + 'px) translate(-50%, -100%)';
+    var b = staged && w.at(x, y); if (!b || b.surah > 114 || (wide && PHONE[name] && x < device.offsetLeft + device.offsetWidth)) return hush(); if (b.surah !== shown) { shown = b.surah; label.firstChild.textContent = Q.NAMES[b.surah - 1]; label.lastChild.textContent = Q.ARABIC[b.surah - 1]; }
+    label.classList.add('is-on'); var half = label.offsetWidth / 2 + 8, top = Math.max(b.y, wide ? 70 : headroom()) - 8; label.style.transform = 'translate(' + Math.round(Math.max(half, Math.min(VW - half, b.x + b.w / 2))) + 'px,' + Math.round(top) + 'px) translate(-50%, -100%)';
   }
   function hush() { shown = 0; label.classList.remove('is-on'); }
   window.addEventListener('pointermove', function (e) {
@@ -166,24 +167,43 @@
   // ---------- Scrolling ----------
   function low() { var b = el('.scene .hero-links'); return b.offsetTop + b.offsetHeight + (b.offsetParent === words[0] ? words[0].offsetTop : 0) + 24; } // the end of the first words, when the page is not staged
   function under(k) { return words[k].offsetTop + words[k].offsetHeight + 14; }
-  function tone(t) { if (root.dataset.tone === t) return; root.dataset.tone = t; el('meta[name="theme-color"]').content = t === 'night' ? '#1A2036' : '#E0E5F0'; w.light(t); }
+  function spotUnder(k) { var e = spots[k]; return e.offsetTop + e.offsetHeight + 14; }
+  function headroom() { return spot < 0 ? unders[cur] || under(cur) : spotUnder(spot); }
   // Beds stop at the words: above them on a phone, to their right on a wide screen.
-  function edge(first) { if (!scrub) w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
-   }
-  function go(k) {
-    if (k === cur) return; var first = cur < 0, back = k < cur; came = back; if (scrub && !first) leave(); if (!first) { lifted = true; liftAt = risen = 0; } if (scrub) grownTo = back ? 1 : 0; if (closer) { closer = false; poses = {}; } device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
-    words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.classList.toggle('is-past', i < k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
-    device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
+  function edge(first) {
+    if (!scrub) w.roof(wide ? 62 : headroom(), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first);
+    if (wide) { device.style.setProperty('--y', '0px'); device.style.setProperty('--cut', '0px'); } else if (PHONE[name]) { var y = headroom() + 12; device.style.setProperty('--y', y - 180 + 'px'); device.style.setProperty('--cut', Math.max(0, y + device.offsetHeight - VH + (name === 'spot' ? 66 : 0)) + 'px'); } // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
+  }
+  /** Moves to a scene, or within the last one to one of its beds. */
+  function go(k, s) {
+    if (s === undefined) { if (k === cur) return; s = -1; } else if (k === cur && s === spot) return;
+    var first = cur < 0, back = k < cur, was = spot, up = device.classList.contains('is-up'); came = back; if (scrub && !first) leave(); if (!first) { lifted = true; liftAt = risen = 0; } if (closer) { closer = false; poses = {}; }
+    cur = k; spot = s; name = s < 0 ? secs[k].dataset.scene : 'spot'; if (name === 'garden') grownTo = back || S.calm() ? 1 : 0; hush();
+    words.forEach(function (d, i) { d.classList.toggle('is-on', i === k && s < 0); d.classList.toggle('is-past', i < k || (i === k && s >= 0)); d.style.opacity = d.style.transform = ''; d.inert = i !== k || s >= 0; });
+    spots.forEach(function (d, i) { d.classList.toggle('is-on', i === s); d.inert = i !== s; }); root.classList.toggle('is-spot', s >= 0); nav.inert = s < 0; root.classList.remove('is-plots');
+    device.classList.toggle('is-cut', !up); device.classList.toggle('is-brisk', s >= 0 || was >= 0); screen(s >= 0 ? spots[s].dataset.spot : PHONE[name]); cycle.inert = name !== 'today'; w.open(s < 0 ? 0 : PLOT + s, 0.5); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
-    began = S.clock(); if (scrub && !first) began += name === 'record' ? (back ? -TIME.record : 2600) : 1700; /* a scene plays once the garden is nearly there */ enter[name](); if (scrub) { if (first) { w.look(pose(name), 0); w.roof(unders[cur], true); } else fly(); } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
+    began = S.clock(); if (scrub && !first) began += name === 'garden' ? (back ? 1300 : 2300) : name === 'spot' ? 700 : 1700; /* a scene plays once the garden is nearly there */
+    if (name === 'spot') { if (!visited[s]) { visited[s] = true; w.set(PLOT + s, { fresh: 1, wait: 700, ms: 900 }); } } else if (was < 0 || name !== 'end') enter[name]();
+    if (scrub) { if (first) { w.look(pose(name), 0); w.roof(headroom(), true); } else fly(); } else w.look(view[name](), first ? 0 : name === 'spot' || was >= 0 ? 1300 : name === 'garden' || !wide ? 1050 : 1500);
+    if (name === 'end') { clearTimeout(signs); signs = setTimeout(function () { if (name !== 'end') return; label6(); setTimeout(function () { if (name === 'end' && window.SururApp) window.SururApp.early(); }, 700); }, S.calm() || first ? 0 : scrub ? (flight ? flight.ms : 0) + 40 : was >= 0 ? 1300 : 1500); }
     play(began); document.dispatchEvent(new Event('scene'));
   }
+
+  // ---------- The beds to explore ----------
+  var spots = [].slice.call(document.querySelectorAll('.spot')), nav = el('.spot-nav'), holder = el('.plots'), signs = 0;
+  spots.forEach(function (e, i) { var b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; t.textContent = e.querySelector('h2').textContent; b.appendChild(t); b.addEventListener('click', function () { open(i); }); holder.appendChild(b); e.inert = true; });
+  function label6() { var v = view.end(); [].forEach.call(holder.children, function (b, i) { var r = w.box(PLOT + i, v); b.style.width = r.w + 'px'; b.style.height = r.h + 'px'; b.style.transform = 'translate(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px)'; }); root.classList.add('is-plots'); }
+  function open(i) { go(secs.length - 1, i); el('[data-spot-go="next"]').textContent = i < 5 ? spots[i + 1].querySelector('h2').textContent : 'Done'; spots[i].querySelector('h2').focus({ preventScroll: true }); }
+  function shut() { var i = spot; if (i < 0) return; go(secs.length - 1, -1); holder.children[i].focus({ preventScroll: true }); }
+  function next() { if (spot < 5) open(spot + 1); else shut(); }
+  nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { if (b.dataset.spotGo === 'back') shut(); else next(); } });
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
     if (!staged) return; var y = window.scrollY, k = 0; root.classList.toggle('is-below', y > tops[secs.length - 1] + 2);
     if (scrub) { go(Math.max(0, Math.min(secs.length - 1, Math.round(y / VH)))); return; }
     while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
-    go(k);  var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
+    go(k); if (spot >= 0) return; var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
   w.ontick = function (now) { play(now); lift(now); if (scrub && cur >= 0) follow(); };
   // On a phone one swipe is one scene, and the next waits until this one has had time to arrive. Left to itself, an iPhone scrolls on to the next
@@ -192,7 +212,7 @@
   function slide(y) { var a = window.scrollY, t = performance.now(); (function step() { var p = clamp((performance.now() - t) / 450); window.scrollTo(0, a + (y - a) * ease(p)); if (p < 1) requestAnimationFrame(step); })(); }
   function turn(by) {
     var wait = ready - performance.now(); if (wait > 0) { asked = by; clearTimeout(later); later = setTimeout(function () { if (scrub && asked) { var b = asked; asked = 0; turn(b); } }, wait); return; }
-    asked = 0; var last = secs.length - 1, k = cur + by; below = window.scrollY > tops[last] + 2; if (k < 0) return;
+    asked = 0; if (spot >= 0) { if (by > 0) next(); else shut(); ready = performance.now() + 900; return; } var last = secs.length - 1, k = cur + by; below = window.scrollY > tops[last] + 2; if (k < 0) return;
     if (k > last || (below && by < 0)) { below = by > 0; slide(below ? document.documentElement.scrollHeight - window.innerHeight : tops[last]); return; } // the links under the last scene
     go(k); window.scrollTo(0, tops[k]); ready = performance.now() + (flight ? flight.ms * 0.85 : 1500);
   }
@@ -206,9 +226,9 @@
   var moved = 0, wheelAt = 0, wheelBy = 0;
   window.addEventListener('wheel', function (e) {
     if (!staged || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var last = secs.length - 1, down = e.deltaY > 0;
-    if (window.scrollY > tops[last] + 2 || (cur === last && down && window.scrollY >= tops[last] - 2 && performance.now() - moved > 700)) return;
+    if (spot < 0 && (window.scrollY > tops[last] + 2 || (cur === last && down && window.scrollY >= tops[last] - 2 && performance.now() - moved > 700))) return;
     e.preventDefault(); var now = performance.now(), size = Math.abs(e.deltaY), fresh = now - wheelAt > 140 || size > wheelBy * 1.6 + 8; wheelAt = now; wheelBy = size;
-    if (now - moved < 700 || !fresh) return; var k = Math.max(0, Math.min(last, cur + (down ? 1 : -1))); if (k !== cur) { moved = now; to(k); }
+    if (now - moved < 700 || !fresh) return; if (spot >= 0) { moved = now; if (down) next(); else shut(); return; } var k = Math.max(0, Math.min(last, cur + (down ? 1 : -1))); if (k !== cur) { moved = now; to(k); }
   }, { passive: false });
   // So does the arrow at the foot of the screen; from the last scene it goes to the links.
   el('.on').addEventListener('click', function () { if (scrub) turn(1); else if (cur < secs.length - 1) to(cur + 1); else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: S.calm() ? 'auto' : 'smooth' }); });
@@ -216,23 +236,28 @@
   window.addEventListener('keydown', function (e) {
     if (!staged || e.altKey || e.ctrlKey || e.metaKey) return; var j = e.target.closest && e.target.closest('[data-juz]'), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 10, ArrowUp: -10 }[e.key];
     if (j && step) { var c = cells[+j.dataset.juz - 1 + step]; if (c) { e.preventDefault(); c.focus(); } return; }
+    if (e.target.closest && e.target.closest('[data-look]')) return; if (spot >= 0) { var d = { ArrowDown: 1, PageDown: 1, ArrowRight: 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1, Escape: -1 }[e.key]; if (d) { e.preventDefault(); if (d > 0) next(); else shut(); } return; }
     var by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!by || (cur === secs.length - 1 && by > 0) || window.scrollY > tops[secs.length - 1] + 2) return; var k = Math.max(0, cur + by); if (k !== cur) { e.preventDefault(); to(k); }
   });
   function measure() {
     land();    root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 820 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide);
-    staged = VH >= 480 && words.every(function (d) { return wide ? d.offsetHeight < VH - 130 : d.offsetTop + d.offsetHeight < VH * 0.62; }); // beside the garden the words are centred, so only their height counts
+    staged = VH >= 480 && words.every(function (d, i) { return wide ? d.offsetHeight < VH - 130 : d.offsetTop + d.offsetHeight < VH * (i ? 0.62 : 0.72); }); // beside the garden the words are centred, so only their height counts
    
     root.classList.toggle('is-staged', staged); if (!staged) root.classList.remove('is-wide-view'); tops = secs.map(function (s) { return s.offsetTop; });
     // One size of garden for both full views, between the room each leaves.
-    w.resize(function (W, H) { if (staged && wide) return room('know'); if (staged) { var a = room('know'), b = room('end'); return { x: a.x, y: (a.y + b.y) / 2, w: a.w, h: (a.h + b.h) / 2 }; } var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; });
-    if (!staged) { scrub = false; root.classList.remove('is-scrub'); cur = -1; name = ''; cycle.inert = true; root.dataset.tone = 'night'; w.light('night'); w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
+    w.resize(function (W, H) { if (!staged) { var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; } var a = room('know'), b = room('end'); return { x: a.x, y: a.y, w: a.w, h: a.h, plots: { w: b.w, h: b.h, across: wide ? 3 : 2, gap: wide ? 16 : 10 } }; });
+    if (!staged) { scrub = false; root.classList.remove('is-scrub'); cur = -1; name = ''; cycle.inert = true; w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
     scrub = !wide && !S.calm(); root.classList.toggle('is-scrub', scrub); poses = {}; unders = words.map(function (_, i) { return under(i); });
-    if (cur >= 0) { edge(false); if (scrub) { land(); w.look(pose(name), 0); w.roof(unders[cur], true); } else if (name !== 'record') w.look(view[name](), 0); } scroll();
+    if (cur >= 0) { edge(false); if (scrub) { land(); w.look(pose(name), 0); w.roof(headroom(), true); } else w.look(view[name](name === 'garden' ? grownTo : undefined), 0); if (name === 'end') label6(); } scroll();
   }
-  secs.forEach(function (s, i) { s.addEventListener('focusin', function () { if (staged && i !== cur) { window.scrollTo(0, tops[i]); scroll(); } }); });
+  secs.forEach(function (s, i) { s.addEventListener('focusin', function (e) { if (spot >= 0 || (e.target.closest && e.target.closest('.spot'))) return; if (staged && i !== cur) { window.scrollTo(0, tops[i]); scroll(); } }); });
   var lastW = 0, lastH = 0; window.addEventListener('resize', function () { var W = window.innerWidth, h = el('#svh').offsetHeight; if (W === lastW && h === lastH) return; lastW = W; lastH = h; measure(); });
-  setTimeout(function () { w.ready([0, 1]); }, 1200);
+  function screen(id) { if (window.SururApp) window.SururApp.show(id, name === 'hero', name === 'spot' && !S.calm() ? (device.classList.contains('is-up') ? 500 : 1100) : 0); }
+  // Five small plants to choose from, drawn like the garden's own. The choice itself is made in site.js.
+  function samples() { [].forEach.call(document.querySelectorAll('.skins button'), function (b) { var c = b.firstChild, g = c.getContext('2d'), k = b.dataset.look; c.width = c.height = 132; g.drawImage(S.plant(132, k, root.dataset.tone !== 'day', true, 1), 0, 0); }); }
+  samples(); document.addEventListener('look', function (e) { land(); w.light(e.detail.tone); w.skin(e.detail.skin); }); document.addEventListener('worn', function () { samples(); poses = {}; measure(); });
+  setTimeout(function () { w.ready([0, 1]); }, 1800);
   choose(); window.addEventListener('scroll', scroll, { passive: true }); measure(); requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('is-live'); }); }); lastW = window.innerWidth; lastH = el('#svh').offsetHeight;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  if (new URLSearchParams(location.search).has('debug')) window.__home = { w: w, step: w.step, at: function (i) { window.scrollTo({ top: tops[i], behavior: 'instant' }); scroll(); }, state: function () { var s = w.state(); s.name = name; s.staged = staged; s.wide = wide; return s; } };
+  if (new URLSearchParams(location.search).has('debug')) window.__home = { w: w, open: open, shut: shut, step: w.step, at: function (i) { window.scrollTo({ top: tops[i], behavior: 'instant' }); scroll(); }, state: function () { var s = w.state(); s.name = name; s.spot = spot; s.staged = staged; s.wide = wide; return s; } };
 })();

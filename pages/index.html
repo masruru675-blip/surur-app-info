@@ -1,15 +1,16 @@
 {"title": "Surūr: hifdh tracker and Qur’an revision planner for iPhone", "card": "Surūr: keep your hifdh alive", "card_text": "Tell it what you know. It works out what to revise each day.", "description": "A hifdh (hifz) tracker for iPhone. Tell Surūr what you’ve memorised and it works out your Qur’an revision day by day. Share it with a buddy, teacher or class.", "schema": [{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "{{BASE}}#site", "name": "Surūr", "alternateName": ["Surur", "surur.app"], "url": "{{BASE}}", "inLanguage": "en-GB"}, {"@type": "MobileApplication", "@id": "{{BASE}}#app", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationalApplication", "operatingSystem": "iOS", "description": "A hifdh (hifz) tracker for iPhone. It records Qur’an memorisation, revision and recitation, plans revision, and can share progress with a buddy or a class.", "url": "{{BASE}}", "image": "{{BASE}}assets/img/link-preview.jpg", "screenshot": ["{{BASE}}assets/img/app-today.jpg", "{{BASE}}assets/img/app-progress.jpg"], "installUrl": "{{STORE_URL}}", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}]}
 ---
-  <section class="scene is-hero" data-scene="hero" data-tone="night" id="top">
+  <section class="scene is-hero" data-scene="hero" id="top">
     <div class="words">
-      <h1>Keep your hifdh alive</h1>
+      <h1>Keep your<br>hifdh alive</h1>
       <p>Surūr keeps track of what you know and tells you what to go over today.</p>
       <div class="hero-links">{{STORE_JOIN}}</div>
+      <div class="skins" role="radiogroup" aria-label="Choose a garden for the site"><button type="button" role="radio" data-look="qiyam" aria-checked="true" aria-label="Qiyam, orange trees"><canvas></canvas></button><button type="button" role="radio" data-look="ward" aria-checked="false" aria-label="Ward, roses"><canvas></canvas></button><button type="button" role="radio" data-look="riwaya" aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas></button><button type="button" role="radio" data-look="hajar" aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas></button><button type="button" role="radio" data-look="bahr" aria-checked="false" aria-label="Bahr, palms"><canvas></canvas></button></div>
       <p class="sr-only">The Today screen in Surūr: New is done, Recent is next with a Record button, and Older follows.</p>
     </div>
   </section>
 
-  <section class="scene is-know" data-scene="know" data-tone="night" id="start">
+  <section class="scene is-know" data-scene="know" id="start">
     <div class="words">
       <h2>Which juz do you know?</h2>
       <p>Tap them all, even the rusty ones.</p>
@@ -18,7 +19,7 @@
     </div>
   </section>
 
-  <section class="scene is-today" data-scene="today" data-tone="night">
+  <section class="scene is-today" data-scene="today">
     <div class="words">
       <h2>Here’s your revision for today</h2>
       <p data-from>It’s from the juz you picked, and the rest is spread over the days after.</p>
@@ -27,37 +28,28 @@
     </div>
   </section>
 
-  <section class="scene is-check" data-scene="check" data-tone="night">
-    <div class="words">
-      <h2>Read it to someone</h2>
-      <p>Once a buddy or your teacher has heard you, they can approve it in the app.</p>
-      <p class="sr-only">All activity in Surūr: today’s revision is waiting for Maryam, then approved by Maryam.</p>
-    </div>
-  </section>
-
-  <section class="scene is-record" data-scene="record" data-tone="night">
+  <section class="scene is-garden" data-scene="garden" id="grow">
     <div class="words">
       <h2>Every ayah gets a tree</h2>
-      <p>So Al‑Mulk gets 30, and anyone doing Al‑Baqarah will be here a while.</p>
-      <p class="out" data-out="record">Al‑Mulk: 30 of 30 ayahs</p>
-    </div>
-  </section>
-
-  <section class="scene is-revise" data-scene="revise" data-tone="night">
-    <div class="words">
-      <h2>Leave it a month and it fades</h2>
-      <p>We’ve all got a surah like this, and the colour comes back when you revise it.</p>
-      <p class="out" data-out="revise">Revised today</p>
+      <p>Leave it a month and it fades. We’ve all got a surah like that, and the colour comes back when you revise it.</p>
+      <p class="out" data-out="garden">Al‑Mulk: 30 of 30 ayahs</p>
       <button type="button" class="act" data-act="revise">Revise</button>
     </div>
   </section>
 
-  <section class="scene is-end" data-scene="end" data-tone="night">
+  <section class="scene is-end" data-scene="end" id="explore">
     <div class="words">
-      <h2>Then there’s the rest of the Qur’an</h2>
-      <p class="out" data-out="end">6,236 of 6,236 ayahs</p>
+      <h2>Have a look round</h2>
+      <p>Each bed is a different part of the app, so tap whichever one you fancy.</p>
       <div class="hero-links">{{STORE_JOIN}}</div>
-      <p>There are no ads, and it works offline for when the masjid has no signal.</p>
       {{STORE_QR}}
+    </div>
+    <div class="spots">
+      <article class="spot" data-spot="today"><h2 tabindex="-1">Today</h2><p>You’ll get your new passage, what you learned lately and something older. If one was weak or you missed a day, that’s waiting here too.</p></article>
+      <article class="spot" data-spot="recording"><h2 tabindex="-1">Recording</h2><p>Find the page in your own muṣḥaf and save it. It works offline as well, for when the masjid has no signal.</p></article>
+      <article class="spot" data-spot="progress"><h2 tabindex="-1">Progress</h2><p>See how much you know and which juz you’ve been quietly avoiding, then print a report for your teacher.</p></article>
+      <article class="spot" data-spot="garden"><h2 tabindex="-1">Garden</h2><p>Open any surah to see when you last went over it, and revise it from there.</p></article>
+      <article class="spot" data-spot="buddies"><h2 tabindex="-1">Buddies</h2><p>A friend can approve what you’ve read to them, and you can go and look round each other’s gardens.</p></article>
+      <article class="spot" data-spot="classes"><h2 tabindex="-1">Classes</h2><p>If you teach, you can see what all your students did this week in one place, and look after your groups and attendance from here too.</p></article>
     </div>
   </section>

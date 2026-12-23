@@ -4,11 +4,12 @@
 Run from the repository root:  python3 tools/build.py
 Each page file starts with a JSON block of metadata, then a line '---', then its sections.
 """
-import json, pathlib, re, html
+import json
+import math, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 92
+V = 100
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -21,24 +22,59 @@ LINKS = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricin
          ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
 BAR = ["how-it-works.html", "pricing.html", "faq.html"]
 
-# The home page's scene: the garden, and a phone that shows the app. The Revision cycle and Activity screens are the app's own, rebuilt so they can answer to the visitor.
+LOOK = json.loads((ROOT / "tools/look.json").read_text(encoding="utf-8"))  # the app's icons, emblems and ground colours, from tools/look-from-app.mjs
+
+
+def icons(text):
+    """{{i:name}} is one of the app's icons, and {{emblem:shape:tone}} one of the pictures people choose."""
+    def emblem(m):
+        art, dark, light = LOOK["emblems"][m[1]], LOOK["tones"]["dark"][m[2]], LOOK["tones"]["light"][m[2]]
+        return f'<svg viewBox="0 0 24 24" style="--n:{dark["fill"]};--n-ink:{dark["ink"]};--d:{light["fill"]};--d-ink:{light["ink"]}"><path fill-rule="evenodd" d="{art["fill"]}"/></svg>'
+    text = re.sub(r"\{\{i:([a-z-]+)\}\}", lambda m: f'<i class="i">&#x{LOOK["icons"][m[1]]};</i>', text)
+    return re.sub(r"\{\{emblem:(\w+):(\w+)\}\}", emblem, text)
+
+
+SCREENS = icons((ROOT / "tools/screens.html").read_text(encoding="utf-8")).strip()
+
+
+def screen(name):
+    """One of the app's screens from tools/screens.html, as it stands for the tour on How it works."""
+    if name == "clock":
+        return SCREENS[: SCREENS.index("</div>") + 6]
+    html = re.search(rf'<div class="shot[^>]*data-screen="{name}".*?\n</div>', SCREENS, re.S)[0].replace('class="shot', 'class="shot is-shown', 1)
+    if name == "today":
+        for part, state in (("new", "is-done"), ("recent", "is-open"), ("weak", "is-done"), ("older", "is-later")):
+            html = html.replace(f'class="part" data-part="{part}"', f'class="part {state}" data-part="{part}"')
+        html = re.sub(r'\n\s*<div class="note-a">.*?</div>', "", html, flags=re.S)
+    if name == "progress":
+        html = html.replace('class="step" data-step="0"', 'class="step is-on" data-step="0"')
+        html = html[: html.index('\n  <div class="step" data-step="1"')] + "\n</div>"
+    return html
+
+
+def ring():
+    """Day 2 of a 14-day cycle: day 1 left open, some later days already revised in passing."""
+    def arc(a, b, r):
+        pt = lambda d: f"{98 + math.cos(math.radians(d - 90)) * r:.2f} {98 + math.sin(math.radians(d - 90)) * r:.2f}"
+        return f"M{pt(a)}A{r} {r} 0 0 1 {pt(b)}"
+    day, done = 360 / 14, {3: (0.35, 0.6), 4: (0, 0), 5: (0, 1), 6: (0.3, 0.8), 7: (0.35, 0.95), 8: (0.35, 0.65), 9: (0.35, 0.75), 13: (0, 0.12)}
+    out = "".join(f'<path d="{arc(day * i + 1.5, day * (i + 1) - 1.5, 85)}"/>' for i in range(14)) + f'<path class="seg-open" d="{arc(1.5, day * 0.82, 85)}"/>'
+    out += "".join(f'<path class="seg-was" d="{arc(day * i + 1.5 + (day - 3) * a, day * i + 1.5 + (day - 3) * b, 85)}"/>' for i, (a, b) in done.items() if b > a)
+    return f'<svg viewBox="0 0 196 196">{out}<path class="seg-now" d="{arc(day + 1.5, day * 2 - 1.5, 96)}"/></svg>'
+
+
+TOUR = icons((ROOT / "tools/tour.html").read_text(encoding="utf-8")).strip().replace("{{RING}}", ring())
+TOUR = re.sub(r"\{\{SCREEN:(\w+)\}\}", lambda m: screen(m[1]), TOUR)
+# The home page's scene: the garden, and a phone with the app's own screens, rebuilt so they can move, answer to the visitor and change with the skin.
 STAGE = f"""<canvas id="grove" aria-hidden="true"></canvas>
 <div class="device">
-  <img class="is-hero" src="assets/img/app-today.jpg?v={{{{V}}}}" width="603" height="1311" alt="" aria-hidden="true">
-  <div class="shot is-cycle" inert>
-    <div class="head" aria-hidden="true"></div>
-    <div class="ring"><svg viewBox="0 0 196 196" aria-hidden="true"><g data-ring></g></svg><p><b>1</b><span data-of>of 7</span><i data-share>0%</i></p></div>
-    <div class="card"><p class="line"><span>Today</span><span data-size></span></p><p class="passage" data-passage></p><div class="track"><i></i></div><button type="button" data-act="record">Record</button><p class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.5 14.2L6.3 12l1.5-1.5 2.7 2.7 5.700-5.700 1.500 1.500z"/></svg>Done</p></div>
-    <div class="card is-next"><p class="line"><span>Day 2</span><span data-size2></span></p><p data-passage2></p></div>
-    <div class="card is-next"><p class="line"><span>Day 3</span><span data-size3></span></p><p data-passage3></p></div>
-  </div>
-  <div class="shot is-checked" aria-hidden="true">
-    <div class="head"></div><p class="back">Today</p><h3>All activity</h3>
-    <h5>Today</h5><div class="log"><i></i><div><p class="line"><b>Revision</b><span>18:30</span></p><p data-passage></p><p class="small" data-size></p><p class="state"><span>Waiting for Maryam</span><span>Approved by Maryam</span></p></div></div>
-    <h5>Yesterday</h5><div class="log is-new"><i></i><div><p class="line"><b>Already memorised</b><span>20:05</span></p><p data-held></p><p class="small" data-held-size></p></div></div>
-  </div>
+{SCREENS}
 </div>
-<div id="svh"></div><button type="button" class="on" aria-label="Next"></button><p class="bed-name" aria-hidden="true"><b></b><span lang="ar" dir="rtl"></span></p><p class="sr-only" id="live" aria-live="polite"></p>"""
+<div id="svh"></div><div class="plots" role="group" aria-label="Parts of the app"></div><div class="spot-nav" inert><button type="button" data-spot-go="back">Back</button><button type="button" data-spot-go="next">Next</button></div>
+<button type="button" class="on" aria-label="Next"></button><p class="bed-name" aria-hidden="true"><b></b><span lang="ar" dir="rtl"></span></p><p class="sr-only" id="live" aria-live="polite"></p>"""
+# The skin and time of day someone picked travel in the last part of the address (#~ward.day), which browsers never send to a server. This reads them before anything is drawn.
+WEAR = "(function(d,s,m){m=/~(\\w+)\\.(night|day)$/.exec(location.hash);if(m&&s[m[1]]){d.skin=m[1];d.tone=m[2]}window.SururSky=s;document.querySelector('meta[name=theme-color]').content=s[d.skin][d.tone]})(document.documentElement.dataset," + json.dumps(LOOK["sky"], separators=(",", ":")) + ")"
+TONE = '<button type="button" class="tone" data-tone-switch aria-pressed="false" aria-label="Daytime" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="bite"><rect width="24" height="24" fill="#fff"/><circle cx="17.5" cy="7" r="7.500" fill="#000"/></mask><circle class="orb" cx="12" cy="12" r="9" mask="url(#bite)"/><g><path d="M12 1.500v2.600M12 19.900v2.600M1.500 12h2.600M19.900 12h2.600M4.600 4.600l1.800 1.800M17.600 17.600l1.800 1.800M4.600 19.400l1.800-1.800M17.600 6.400l1.800-1.800"/></g></svg></button>'
 
 
 def store():
@@ -80,6 +116,8 @@ def page(name, meta, body):
         desc = desc.replace(" Free to download.", " Coming soon to the App Store.")
     home = name == "index.html"
     url = BASE + ("" if home else name)
+    tour = "{{TOUR}}" in body
+    body = body.replace("{{TOUR}}", TOUR)
     for token, value in store().items():
         body = body.replace(token, value)
     schema = "".join('<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False).replace("{{STORE_URL}}", STORE_URL).replace("{{BASE}}", BASE) + "</script>\n"
@@ -96,7 +134,7 @@ def page(name, meta, body):
         bar = '<nav aria-label="Main">' + "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if h in BAR) + "</nav>"
     foot = "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if not (home and h in ("index.html", "delete-account.html")))
     return f"""<!doctype html>
-<html lang="en-GB"{" class=\"is-home\"" if home else ""}>
+<html lang="en-GB" data-skin="qiyam" data-tone="night"{" class=\"is-home\"" if home else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -104,6 +142,7 @@ def page(name, meta, body):
 <meta name="description" content="{html.escape(desc)}">
 {'<meta name="robots" content="noindex">' if meta.get("noindex") else f'<link rel="canonical" href="{url}">'}
 <meta name="theme-color" content="#1A2036">
+<script>{WEAR}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="{html.escape(meta.get("card", title))}">
@@ -118,18 +157,19 @@ def page(name, meta, body):
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/skins.css?v={V}">
 <link rel="stylesheet" href="assets/site.css?v={V}">
-{schema}<script src="assets/site.js?v={V}" defer></script>
+{f'<link rel="stylesheet" href="assets/app.css?v={V}">{chr(10)}' if home or "class=\"shot" in body else ""}{schema}<script src="assets/site.js?v={V}" defer></script>
 <script src="assets/quran-data.js?v={V}" defer></script>
 <script src="assets/garden-plan.js?v={V}" defer></script>
-<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else ''}
+<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else f'{chr(10)}<script src="assets/app.js?v={V}" defer></script>' if tour else ''}
 </head>
 <body class="{'home' if home else 'sub'}">
 <a class="skip" href="#main">Skip to content</a>
-{STAGE.replace('{{V}}', str(V)) if home else ''}
+{re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', STAGE) if home else ''}
 <header class="bar" data-bar>
   <a class="mark" href="{'#top' if home else 'index.html'}">Surūr</a>
-  <span class="top">{bar}{store()["{{STORE_BAR}}"]}</span>
+  <span class="top">{TONE}{bar}{store()["{{STORE_BAR}}"]}</span>
 </header>
 
 <main id="main">

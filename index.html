@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB" class="is-home">
+<html lang="en-GB" data-skin="qiyam" data-tone="night" class="is-home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,12 +7,13 @@
 <meta name="description" content="A hifdh (hifz) tracker for iPhone. Tell Surūr what you’ve memorised and it works out your Qur’an revision day by day. Share it with a buddy, teacher or class.">
 <link rel="canonical" href="https://surur.app/">
 <meta name="theme-color" content="#1A2036">
+<script>(function(d,s,m){m=/~(\w+)\.(night|day)$/.exec(location.hash);if(m&&s[m[1]]){d.skin=m[1];d.tone=m[2]}window.SururSky=s;document.querySelector('meta[name=theme-color]').content=s[d.skin][d.tone]})(document.documentElement.dataset,{"qiyam":{"night":"#1A2036","day":"#E0E5F0"},"riwaya":{"night":"#1B1511","day":"#EADFCB"},"hajar":{"night":"#131518","day":"#DBDBD6"},"ward":{"night":"#1A1116","day":"#EFDDE3"},"bahr":{"night":"#0B1417","day":"#D6E6E7"}})</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="Surūr: keep your hifdh alive">
 <meta property="og:description" content="Tell it what you know. It works out what to revise each day.">
 <meta property="og:url" content="https://surur.app/">
-<meta property="og:image" content="https://surur.app/assets/img/link-preview.jpg?v=92">
+<meta property="og:image" content="https://surur.app/assets/img/link-preview.jpg?v=100">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Surūr. Keep your hifdh alive. The app’s Today screen in a garden at night.">
@@ -21,51 +22,112 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=92">
+<link rel="stylesheet" href="assets/skins.css?v=100">
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/app.css?v=100">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://surur.app/#site", "name": "Surūr", "alternateName": ["Surur", "surur.app"], "url": "https://surur.app/", "inLanguage": "en-GB"}, {"@type": "MobileApplication", "@id": "https://surur.app/#app", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationalApplication", "operatingSystem": "iOS", "description": "A hifdh (hifz) tracker for iPhone. It records Qur’an memorisation, revision and recitation, plans revision, and can share progress with a buddy or a class.", "url": "https://surur.app/", "image": "https://surur.app/assets/img/link-preview.jpg", "screenshot": ["https://surur.app/assets/img/app-today.jpg", "https://surur.app/assets/img/app-progress.jpg"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}</script>
-<script src="assets/site.js?v=92" defer></script>
-<script src="assets/quran-data.js?v=92" defer></script>
-<script src="assets/garden-plan.js?v=92" defer></script>
-<script src="assets/garden.js?v=92" defer></script>
-<script src="assets/cycle-data.js?v=92" defer></script>
-<script src="assets/cycle.js?v=92" defer></script>
-<script src="assets/home.js?v=92" defer></script>
+<script src="assets/site.js?v=100" defer></script>
+<script src="assets/quran-data.js?v=100" defer></script>
+<script src="assets/garden-plan.js?v=100" defer></script>
+<script src="assets/garden.js?v=100" defer></script>
+<script src="assets/cycle-data.js?v=100" defer></script>
+<script src="assets/cycle.js?v=100" defer></script>
+<script src="assets/app.js?v=100" defer></script>
+<script src="assets/home.js?v=100" defer></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="grove" aria-hidden="true"></canvas>
 <div class="device">
-  <img class="is-hero" src="assets/img/app-today.jpg?v=92" width="603" height="1311" alt="" aria-hidden="true">
-  <div class="shot is-cycle" inert>
-    <div class="head" aria-hidden="true"></div>
-    <div class="ring"><svg viewBox="0 0 196 196" aria-hidden="true"><g data-ring></g></svg><p><b>1</b><span data-of>of 7</span><i data-share>0%</i></p></div>
-    <div class="card"><p class="line"><span>Today</span><span data-size></span></p><p class="passage" data-passage></p><div class="track"><i></i></div><button type="button" data-act="record">Record</button><p class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.5 14.2L6.3 12l1.5-1.5 2.7 2.7 5.700-5.700 1.500 1.500z"/></svg>Done</p></div>
-    <div class="card is-next"><p class="line"><span>Day 2</span><span data-size2></span></p><p data-passage2></p></div>
-    <div class="card is-next"><p class="line"><span>Day 3</span><span data-size3></span></p><p data-passage3></p></div>
+<div class="clock" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 78 14"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4.500h3V13h-3zM15 2h3v11h-3zM35 2.500c3.200 0 6.200 1.200 8.400 3.300l-1.600 1.700A9.800 9.800 0 0035 4.800c-2.600 0-5 1-6.800 2.700l-1.600-1.700A12.100 12.100 0 0135 2.500zm0 4.300c2 0 3.900.8 5.300 2.100l-1.700 1.700a5.200 5.200 0 00-7.200 0l-1.700-1.700A7.700 7.700 0 0135 6.800zm0 4.200c.8 0 1.500.3 2 .8l-2 2-2-2c.5-.5 1.200-.8 2-.8z"/><rect x="52.500" y="1.500" width="22" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".45"/><rect x="54.300" y="3.300" width="18.400" height="7.900" rx="2.100"/><path d="M76 5.200v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2z" opacity=".5"/></svg></div>
+
+<div class="shot is-today" data-screen="today" aria-hidden="true">
+  <div class="head-row"><h3>Today</h3><span class="rnd"><i class="i">&#xf47f;</i></span></div>
+  <p class="cap" data-date>Wednesday 23 December<br>14 Rajab 1448</p>
+  <div class="panel-a"><span class="tex"></span><canvas class="grove"></canvas><span class="leaf"><i class="i">&#xf3b3;</i></span>
+    <div class="part" data-part="new"><p class="lab">New</p><p class="what">Yaseen 25–41</p><div class="fold det"><p class="cap">1.2 pages · from page 441</p></div><div class="fold more-a"><div><p class="fab">Record</p></div></div><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on"><i class="i">&#xf23b;</i></span></div>
+    <div class="part" data-part="recent"><p class="lab">Recent</p><p class="what">Al-Kahf 22–49, Yaseen 1–24</p><div class="fold det"><p class="cap">4.9 pages · from page 296</p></div><div class="fold more-a"><div><p class="fab">Record</p></div></div><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on"><i class="i">&#xf23b;</i></span></div>
+    <div class="part" data-part="weak"><p class="lab">Weak</p><p class="what">Al-Mujaadila (complete)</p><div class="fold det"><p class="cap">3.4 pages · from page 542</p></div><div class="fold more-a"><div><p class="fab">Record</p></div></div><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on"><i class="i">&#xf23b;</i></span></div>
+    <div class="part" data-part="older"><p class="lab">Older</p><p class="what">Al-Kahf 1–13, Al-Hashr 3 – Al-Mumtahana 4</p><div class="fold det"><p class="cap">5.1 pages · from page 293 · day 2 of 14</p></div><div class="fold more-a"><div><p class="fab">Record</p></div></div><p class="cap under">Day 1 is open</p><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on"><i class="i">&#xf23b;</i></span></div>
   </div>
-  <div class="shot is-checked" aria-hidden="true">
-    <div class="head"></div><p class="back">Today</p><h3>All activity</h3>
-    <h5>Today</h5><div class="log"><i></i><div><p class="line"><b>Revision</b><span>18:30</span></p><p data-passage></p><p class="small" data-size></p><p class="state"><span>Waiting for Maryam</span><span>Approved by Maryam</span></p></div></div>
-    <h5>Yesterday</h5><div class="log is-new"><i></i><div><p class="line"><b>Already memorised</b><span>20:05</span></p><p data-held></p><p class="small" data-held-size></p></div></div>
-  </div>
+  <div class="row-a"><i class="i">&#xf1a6;</i><p><b>Continue reciting</b></p><i class="i">&#xf23b;</i></div>
+  <div class="tabs"><span class="is-now"><i class="i">&#xf5ad;</i><small>Today</small></span><span><i class="i">&#xf11c;</i><small>Progress</small></span><span class="plus"><i class="i">&#xf103;</i></span><span><i class="i">&#xf4a3;</i><small>People</small></span><span><i class="i">&#xf4ac;</i><small>You</small></span></div>
+  <div class="note-a"><img src="assets/img/apple-touch-icon.png?v=100" width="36" height="36" alt="" loading="lazy"><p><b>Surūr</b><br>113 ayahs to revise today.</p><small>now</small></div>
 </div>
-<div id="svh"></div><button type="button" class="on" aria-label="Next"></button><p class="bed-name" aria-hidden="true"><b></b><span lang="ar" dir="rtl"></span></p><p class="sr-only" id="live" aria-live="polite"></p>
+
+<div class="shot is-cycle" data-screen="cycle" inert>
+  <p class="back" aria-hidden="true"><i class="i">&#xf229;</i>Today</p><h3 aria-hidden="true">Revision cycle</h3>
+  <div class="ring"><svg viewBox="0 0 196 196" aria-hidden="true"><g data-ring></g></svg><p><b>1</b><span data-of>of 7</span><i data-share>0%</i></p></div>
+  <div class="card"><p class="line"><span>Today</span><span data-size></span></p><p class="passage" data-passage></p><div class="track"><i></i></div><button type="button" data-act="record">Record</button><p class="done"><i class="i">&#xf21e;</i>Done</p></div>
+  <div class="card is-next"><p class="line"><span>Day 2</span><span data-size2></span></p><p data-passage2></p></div>
+  <div class="card is-next"><p class="line"><span>Day 3</span><span data-size3></span></p><p data-passage3></p></div>
+</div>
+
+<div class="shot is-recording" data-screen="recording" aria-hidden="true">
+  <div class="step" data-step="0"><div class="head-row"><p class="back"><i class="i">&#xf229;</i>Back</p><span class="rnd"><i class="i">&#xf24a;</i></span></div><h3 class="is-plain">What did you memorise?</h3>
+    <p class="lab">Find the place</p><div class="kinds-a"><span><i class="i">&#xf3bf;</i>Surah</span><span><i class="i">&#xf356;</i>Juz</span><span class="is-now"><i class="i">&#xf2b1;</i>Page</span></div>
+    <div class="pager"><span>−10</span><span>−1</span><p><b data-page>558</b><small>of 604</small></p><span>+1</span><span>+10</span></div>
+    <div class="strip-a" data-strip><span>557</span><span>558</span><span>559</span><span>560</span><span>561</span><span>562</span><span>563</span><span>564</span></div>
+    <p class="fab" style="background:var(--a-deep);color:var(--a-on)">Choose ayahs on page <span data-page>558</span></p></div>
+  <div class="step" data-step="1"><p class="back"><i class="i">&#xf229;</i>Today</p><h3 class="is-plain">Record memorisation</h3>
+    <div class="panel-a"><span class="tex"></span><div class="chips"><p class="lab">Memorised</p><p><span>Choose ayahs</span> <span>Change</span></p></div><p class="big">Al-Mulk 1–12</p><p>12 ayahs</p><p>Today, just now</p></div>
+    <div class="fold-a"><i class="i">&#xf48b;</i><p style="flex:1">More options</p><i class="i">&#xf232;</i></div><p class="btn foot-a">Save memorisation</p></div>
+  <div class="step" data-step="2"><h3 class="is-plain">Saved</h3>
+    <div class="panel-a" style="border-radius:var(--a-corner)"><span class="tex"></span><p class="lab">Memorisation recorded</p><p lang="ar" dir="rtl" style="font-size:2.1em;line-height:1.7;text-align:left;color:var(--a-on)">الملك</p><p>Al-Mulk 1–12</p><p><b class="fig" data-count="12">12</b><span>ayahs</span></p>
+      <div class="spine"><span class="run"><i style="left:0;width:.11%"></i><i style="left:34.300%;width:.79%"></i><i style="left:59.400%;width:.66%"></i><i style="left:81.850%;width:2.200%"></i></span><i class="just" style="left:84.050%;width:2%"></i></div><p class="ends"><span lang="ar">الفاتحة</span><small>Just recorded</small><span lang="ar">الناس</span></p></div>
+    <p style="margin-top:1em;color:var(--a-ink)">Added to your revision plan.</p>
+    <div class="foot-a"><p class="fold-a is-go"><b>Back to Today</b><i class="i">&#xf133;</i></p></div></div>
+</div>
+
+<div class="shot is-progress" data-screen="progress" aria-hidden="true">
+  <div class="step" data-step="0"><div class="head-row"><h3>Progress</h3><span class="rnd"><i class="i">&#xf47f;</i></span></div>
+    <div class="panel-a is-sum" style="margin-top:1.4em"><span class="tex"></span><canvas class="grove"></canvas><div class="corner-a"><span class="leaf"><i class="i">&#xf3b3;</i></span><i class="i">&#xf48b;</i></div><p class="lab">Memorised</p><p><b class="fig" data-count="72.6">72.6</b><span>of 604 pages</span></p><p>20% of the Qur'an, 3 whole juz</p>
+      <div class="spine"><span class="run"><i style="left:0;width:.11%"></i><i style="left:34.300%;width:.79%"></i><i style="left:59.400%;width:.66%"></i><i style="left:81.900%;width:18.100%"></i></span></div><p class="ends"><span lang="ar">الفاتحة</span><span lang="ar">الناس</span></p></div>
+    <div class="tiles"><div><span class="lab">To revise today</span><b>11.4</b><small>pages, 1 open day included</small></div><div><span class="lab">New in 30 days</span><b>8.6</b><small>pages</small><span class="bars"><i style="height:100%"></i><i style="height:8%"></i><i style="height:66%"></i></span></div><div><span class="lab">Revised in 30 days</span><b>86%</b><small>of memorised ayahs</small><span class="cells is-rev" data-cells="1,15,22,23,28,29,30"></span></div><div><span class="lab">Whole juz</span><b>3</b><small>of 30 memorised</small><span class="cells" data-cells="28,29,30"></span></div></div>
+    <div class="tabs"><span><i class="i">&#xf5ae;</i><small>Today</small></span><span class="is-now"><i class="i">&#xf11b;</i><small>Progress</small></span><span class="plus"><i class="i">&#xf103;</i></span><span><i class="i">&#xf4a3;</i><small>People</small></span><span><i class="i">&#xf4ac;</i><small>You</small></span></div></div>
+  <div class="step" data-step="1"><p class="back"><i class="i">&#xf229;</i>Progress</p><h3>Patterns</h3><div class="seg-a" style="margin-top:1.2em"><span>3 months</span><span>Year</span><span>All</span></div>
+    <h4 class="sec">Times through</h4><ul class="box-a times"><li style="--k:0">1<span><i style="width:70%"></i></span><em>2.4×</em></li><li style="--k:1" class="is-least">26<span><i style="width:18%"></i></span><em>0.6×</em></li><li style="--k:2">28<span><i style="width:53%"></i></span><em>1.8×</em></li><li style="--k:3">29<span><i style="width:62%"></i></span><em>2.1×</em></li><li style="--k:4">30<span><i style="width:100%"></i></span><em>3.4×</em></li></ul>
+    <h4 class="sec">Last revised</h4><div class="box-a lasts" data-lasts></div></div>
+</div>
+
+<div class="shot is-plot is-mine" data-screen="garden" aria-hidden="true">
+  <div class="pill"><i class="i">&#xf232;</i><i class="i">&#xf3bb;</i></div>
+  <div class="sheet"><div class="top-a"><div><h4>Al-Mulk</h4><p class="cap">30 ayahs<span class="is-due">  ·  <b>Due</b></span></p><p class="cap swap"><span>Revised <span data-ago>23 Nov</span></span><span>Revised today</span></p></div><span lang="ar" dir="rtl">الملك</span></div><div class="acts"><span class="rnd"><i class="i">&#xf229;</i></span><p class="btn">Revise</p><span class="rnd"><i class="i">&#xf2ce;</i></span><span class="rnd"><i class="i">&#xf23b;</i></span></div></div>
+</div>
+
+<div class="shot is-buddies" data-screen="buddies" aria-hidden="true">
+  <div class="step" data-step="0"><p class="back"><i class="i">&#xf229;</i>Today</p><h3>All activity</h3>
+    <h4 class="day">Today</h4><div class="log"><i></i><div><p class="line"><b>Revision</b><span>18:30</span></p><p data-passage></p><p class="cap"><span data-size></span></p><p class="state"><span>Waiting for Maryam</span><span>Approved by Maryam</span></p></div></div>
+    <h4 class="day">Yesterday</h4><div class="log is-new"><i></i><div><p class="line"><b>Memorised</b><span>20:05</span></p><p>Al-Mulk 1–12</p><p class="cap">12 ayahs</p></div></div></div>
+  <div class="step is-plot is-theirs" data-step="1" style="inset:0"><p class="whose"><span class="emb"><svg viewBox="0 0 24 24" style="--n:#F0A3B5;--n-ink:#3D1220;--d:#A8445F;--d-ink:#FFF0F2"><path fill-rule="evenodd" d="M13.9 12a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM12.435533905932738 15.535533905932738a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM8.9 17a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM5.364466094067263 15.535533905932738a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM3.9 12a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM5.364466094067263 8.464466094067262a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM8.899999999999999 7a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM12.435533905932738 8.464466094067262a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/></svg></span>Maryam’s garden</p><div class="pill"><i class="i">&#xf232;</i><i class="i">&#xf3bb;</i></div></div>
+</div>
+
+<div class="shot is-classes" data-screen="classes" aria-hidden="true">
+  <p class="back"><i class="i">&#xf229;</i>Back</p><h3>This week</h3><p style="margin-top:1em">Practice recorded since Monday in the classes you teach. Class review counts approved records only.</p>
+  <h4 class="class">Saturday class</h4><p>Practice across each learner’s account</p>
+  <ul class="week"><li style="--k:0"><p><b>Aisha</b><small>12 ayahs memorised · 3 revision sessions · 1 to review</small></p></li><li style="--k:1"><p><b>Yusuf</b><small>5 ayahs memorised · 6 revision sessions · 0 to review</small></p></li><li style="--k:2"><p><b>Ibrahim</b><small>0 ayahs memorised · 4 revision sessions · 2 to review</small></p></li></ul>
+  <h4 class="class">Evening class</h4><ul class="week"><li style="--k:4"><p><b>Khadija</b><small>9 ayahs memorised · 2 revision sessions · 0 to review</small></p></li><li style="--k:5"><p><b>Bilal</b><small>3 ayahs memorised · 5 revision sessions · 1 to review</small></p></li></ul>
+</div>
+</div>
+<div id="svh"></div><div class="plots" role="group" aria-label="Parts of the app"></div><div class="spot-nav" inert><button type="button" data-spot-go="back">Back</button><button type="button" data-spot-go="next">Next</button></div>
+<button type="button" class="on" aria-label="Next"></button><p class="bed-name" aria-hidden="true"><b></b><span lang="ar" dir="rtl"></span></p><p class="sr-only" id="live" aria-live="polite"></p>
 <header class="bar" data-bar>
   <a class="mark" href="#top">Surūr</a>
-  <span class="top"><a class="how" href="how-it-works.html">How it works</a></span>
+  <span class="top"><button type="button" class="tone" data-tone-switch aria-pressed="false" aria-label="Daytime" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="bite"><rect width="24" height="24" fill="#fff"/><circle cx="17.5" cy="7" r="7.500" fill="#000"/></mask><circle class="orb" cx="12" cy="12" r="9" mask="url(#bite)"/><g><path d="M12 1.500v2.600M12 19.900v2.600M1.500 12h2.600M19.900 12h2.600M4.600 4.600l1.800 1.800M17.600 17.600l1.800 1.800M4.600 19.400l1.800-1.800M17.600 6.400l1.800-1.800"/></g></svg></button><a class="how" href="how-it-works.html">How it works</a></span>
 </header>
 
 <main id="main">
-<section class="scene is-hero" data-scene="hero" data-tone="night" id="top">
+<section class="scene is-hero" data-scene="hero" id="top">
     <div class="words">
-      <h1>Keep your hifdh alive</h1>
+      <h1>Keep your<br>hifdh alive</h1>
       <p>Surūr keeps track of what you know and tells you what to go over today.</p>
       <div class="hero-links"><p class="soon">Coming soon to the App Store</p></div>
+      <div class="skins" role="radiogroup" aria-label="Choose a garden for the site"><button type="button" role="radio" data-look="qiyam" aria-checked="true" aria-label="Qiyam, orange trees"><canvas></canvas></button><button type="button" role="radio" data-look="ward" aria-checked="false" aria-label="Ward, roses"><canvas></canvas></button><button type="button" role="radio" data-look="riwaya" aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas></button><button type="button" role="radio" data-look="hajar" aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas></button><button type="button" role="radio" data-look="bahr" aria-checked="false" aria-label="Bahr, palms"><canvas></canvas></button></div>
       <p class="sr-only">The Today screen in Surūr: New is done, Recent is next with a Record button, and Older follows.</p>
     </div>
   </section>
 
-  <section class="scene is-know" data-scene="know" data-tone="night" id="start">
+  <section class="scene is-know" data-scene="know" id="start">
     <div class="words">
       <h2>Which juz do you know?</h2>
       <p>Tap them all, even the rusty ones.</p>
@@ -74,7 +136,7 @@
     </div>
   </section>
 
-  <section class="scene is-today" data-scene="today" data-tone="night">
+  <section class="scene is-today" data-scene="today">
     <div class="words">
       <h2>Here’s your revision for today</h2>
       <p data-from>It’s from the juz you picked, and the rest is spread over the days after.</p>
@@ -83,38 +145,29 @@
     </div>
   </section>
 
-  <section class="scene is-check" data-scene="check" data-tone="night">
-    <div class="words">
-      <h2>Read it to someone</h2>
-      <p>Once a buddy or your teacher has heard you, they can approve it in the app.</p>
-      <p class="sr-only">All activity in Surūr: today’s revision is waiting for Maryam, then approved by Maryam.</p>
-    </div>
-  </section>
-
-  <section class="scene is-record" data-scene="record" data-tone="night">
+  <section class="scene is-garden" data-scene="garden" id="grow">
     <div class="words">
       <h2>Every ayah gets a tree</h2>
-      <p>So Al‑Mulk gets 30, and anyone doing Al‑Baqarah will be here a while.</p>
-      <p class="out" data-out="record">Al‑Mulk: 30 of 30 ayahs</p>
-    </div>
-  </section>
-
-  <section class="scene is-revise" data-scene="revise" data-tone="night">
-    <div class="words">
-      <h2>Leave it a month and it fades</h2>
-      <p>We’ve all got a surah like this, and the colour comes back when you revise it.</p>
-      <p class="out" data-out="revise">Revised today</p>
+      <p>Leave it a month and it fades. We’ve all got a surah like that, and the colour comes back when you revise it.</p>
+      <p class="out" data-out="garden">Al‑Mulk: 30 of 30 ayahs</p>
       <button type="button" class="act" data-act="revise">Revise</button>
     </div>
   </section>
 
-  <section class="scene is-end" data-scene="end" data-tone="night">
+  <section class="scene is-end" data-scene="end" id="explore">
     <div class="words">
-      <h2>Then there’s the rest of the Qur’an</h2>
-      <p class="out" data-out="end">6,236 of 6,236 ayahs</p>
+      <h2>Have a look round</h2>
+      <p>Each bed is a different part of the app, so tap whichever one you fancy.</p>
       <div class="hero-links"><p class="soon">Coming soon to the App Store</p></div>
-      <p>There are no ads, and it works offline for when the masjid has no signal.</p>
       
+    </div>
+    <div class="spots">
+      <article class="spot" data-spot="today"><h2 tabindex="-1">Today</h2><p>You’ll get your new passage, what you learned lately and something older. If one was weak or you missed a day, that’s waiting here too.</p></article>
+      <article class="spot" data-spot="recording"><h2 tabindex="-1">Recording</h2><p>Find the page in your own muṣḥaf and save it. It works offline as well, for when the masjid has no signal.</p></article>
+      <article class="spot" data-spot="progress"><h2 tabindex="-1">Progress</h2><p>See how much you know and which juz you’ve been quietly avoiding, then print a report for your teacher.</p></article>
+      <article class="spot" data-spot="garden"><h2 tabindex="-1">Garden</h2><p>Open any surah to see when you last went over it, and revise it from there.</p></article>
+      <article class="spot" data-spot="buddies"><h2 tabindex="-1">Buddies</h2><p>A friend can approve what you’ve read to them, and you can go and look round each other’s gardens.</p></article>
+      <article class="spot" data-spot="classes"><h2 tabindex="-1">Classes</h2><p>If you teach, you can see what all your students did this week in one place, and look after your groups and attendance from here too.</p></article>
     </div>
   </section>
 </main>

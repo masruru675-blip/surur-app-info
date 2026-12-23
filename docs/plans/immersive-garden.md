@@ -179,3 +179,14 @@ The owner found the flying seeds off-putting, so they are gone (this replaces th
 ## 23 December 2026: one voice and one sky (v86)
 
 The owner chose the voice in `docs/VOICE.md`. All pages except the privacy policy and account deletion were rewritten in it, with the Free and Premium lists taken from app 0.14.0. Every page now has the home page’s night sky, colours and edge-to-edge gardens. The daytime colours are gone.
+
+## Shorter walkthrough and beds to explore, 23 December 2026 (v100)
+
+The owner asked for every main feature, without a long line of screens before the download link, and for a choice of skin and time of day at the start. This replaces the seven screens and the night-only sky above.
+
+- Home is five screens: opening with the skin choice, the juz you know, today's revision, one surah growing, fading and coming back, then six beds to explore (Today, Recording, Progress, Garden, Buddies, Classes). Each bed opens for a few seconds of the app. Visited beds return to full colour. Free and Premium are not mentioned.
+- The beds are extra beds (115 to 120) in the same garden, so opening one is a flight and not a new page. `open`, `shut` and `next` in `home.js`.
+- The skin and time of day travel in the last part of the address (`#~ward.day`), which browsers never send to a server. Nothing is saved. `site.js` changes them and sends `look`, then `worn`.
+- The phone shows the app's screens as HTML (`tools/screens.html`, `tools/tour.html`, `assets/app.css`, `assets/app.js`), so they follow the skin. Colours, icons and textures come from the app: run `node --no-warnings tools/look-from-app.mjs` after its skins change. Spacing was measured against the app on an iPhone 17.
+- The small garden inside the phone is built while the visitor looks at the beds. Built on opening, it held up a frame for 79 ms.
+- Checked in a desktop browser at 402×690, 375×553, 720×390 and 1280×720. Not yet checked on a real iPhone. The owner tries it there before it is published.
