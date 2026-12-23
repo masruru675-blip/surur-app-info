@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 55
+V = 56
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -83,7 +83,7 @@ def page(name, meta, body):
 <meta property="og:image" content="{BASE}assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. A garden at night, with a bed for each surah and a tree for each ayah.">
+<meta property="og:image:alt" content="Surūr. Keep track of your hifdh. A garden at night, with a bed for each surah and a tree for each ayah.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
