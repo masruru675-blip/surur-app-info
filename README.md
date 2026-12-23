@@ -6,8 +6,8 @@ Static site for Surūr, served by GitHub Pages. No trackers, cookies or build de
 - Run `python3 tools/build.py` to write the `.html` files at the root, then commit both.
 - Styles: `assets/site.css` (Qiyam's colours from the app). Drawing: `assets/garden.js` (the app's garden: a bed for each surah, a tree for each ayah; WebGL 2, no library), `assets/garden-plan.js` (layout, plant shapes and colours copied from the app; if the app's garden changes, run `node tools/garden-from-app.cjs`), `assets/quran-data.js` (surah names, ayah counts, juz starts) and `assets/home.js` (the home page's scenes).
 - After changing anything in `assets/`, raise `V` in `tools/build.py` and rebuild.
-- The address is `BASE` in `tools/build.py` (surur.app). The build writes `CNAME`, `robots.txt` and `sitemap.xml` from it. Order when publishing: verify the domain in GitHub, add the DNS records in Cloudflare as "DNS only", merge to `main`, then turn on Enforce HTTPS. The old github.io links then redirect.
-- After publishing: add surur.app to Google Search Console and Bing Webmaster Tools and submit `sitemap.xml`; set surur.app as the Marketing URL in App Store Connect.
+- The address is `BASE` in `tools/build.py` (surur.app). The build writes `CNAME`, `robots.txt` and `sitemap.xml` from it. surur.app went live on 23 Dec 2026: the web records in Cloudflare are "DNS only" (four A records and www), and GitHub Pages enforces HTTPS. The old github.io links redirect. Still to do: verify the domain in GitHub settings (Pages, Add a domain).
+- Still to do: add surur.app to Google Search Console and Bing Webmaster Tools and submit `sitemap.xml`; set surur.app as the Marketing URL in App Store Connect.
 - `main` is the published site and is kept the same as the latest finished work (owner's decision, 23 Dec 2026).
 - Until the app is released, `RELEASED = False` in `tools/build.py` shows "Coming soon" in place of the download buttons and QR codes. On launch day set it to `True`, raise `V`, rebuild and publish.
 - Fonts are subsets of the app's OFL fonts; licences are in `assets/fonts/`.
