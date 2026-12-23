@@ -135,7 +135,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bed); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, buffers.tree); gl.bufferData(gl.ARRAY_BUFFER, trees, gl.STATIC_DRAW);
     }
     function size(again) {
-      var r = cv.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (w === W && h === H && !again) return false; W = w; H = h;
+      var w = Math.max(1, cv.offsetWidth), h = Math.max(1, cv.offsetHeight); if (w === W && h === H && !again) return false; W = w; H = h;
       var d = Math.min(sharp, window.devicePixelRatio || 1); if (W * H * d * d > 5e6) d = Math.sqrt(5e6 / (W * H)); cv.width = Math.round(W * d); cv.height = Math.round(H * d); return true;
     }
     /** All of it, in its area. */
@@ -153,6 +153,9 @@
     };
     /** Looks somewhere, taking `ms` to get there from wherever it is. Called every frame by a scene that moves. */
     me.look = function (view, ms) { if (ms !== undefined) { was = { scale: cam.scale, x: cam.x, y: cam.y }; aimAt = clock(); aimFor = calm() ? 0 : ms; } aim = view; kick(); };
+
+    /** Draws the garden from somewhere at once, and copies it onto another canvas. */
+    me.shot = function (view, to) { var kept = cam; cam = view; paint(clock()); if (to) { if (to.width !== cv.width || to.height !== cv.height) { to.width = cv.width; to.height = cv.height; } var g = to.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(cv, 0, 0); cam = kept; } };
 
     // ---------- What is planted ----------
     function each(n, fn) { var a = 0, b = total; if (n) { var k = surahs.indexOf(n); a = from[k]; b = a + AY[n - 1]; } for (var i = a; i < b; i++) fn(i, i - a, b - a); }
@@ -249,7 +252,7 @@
     me.ok = true; setup();
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; }); cv.addEventListener('webglcontextrestored', function () { raf = 0; setup(); place(); kick(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { last = 0; kick(); } }); reduced.addEventListener && reduced.addEventListener('change', kick);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) { last = 0; kick(); } }).observe(cv);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting || !!cv.closest('.is-flying'); if (seen) { last = 0; kick(); } }).observe(cv);
     window.addEventListener('pointerdown', function (e) { if (!seen || (e.target.closest && e.target.closest('a, button, summary'))) return; var r = cv.getBoundingClientRect(); touch = [e.clientX - r.left, e.clientY - r.top, clock()]; }, { passive: true });
   }
   window.SururGarden = { Garden: Garden, growth: growth, fresh: fresh, clock: clock, calm: calm };

@@ -6,7 +6,7 @@
   var w = new S.Garden(cv, { ground: true, size: 512 }); if (!w.ok) { root.classList.add('is-plain'); return; }
   var MULK = 67, secs = [].slice.call(document.querySelectorAll('.scene')), words = secs.map(function (s) { return s.querySelector('.words'); });
   w.first(MULK, 58); // the garden spreads out from here, Juz 28 to 30 before the rest
-  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], dir = 0, turn = 0, closer = false, grownTo = 0, at = -1, atTime = 0, cycle = el('.is-cycle');
+  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], dir = 0, turn = 0, closer = false, grownTo = 0, cycle = el('.is-cycle');
   function el(q) { return document.querySelector(q); }
   function out(n, t) { var o = el('[data-out="' + n + '"]'); if (o.textContent !== t) o.textContent = t; }
   function all(q, t) { [].forEach.call(document.querySelectorAll(q), function (e) { e.textContent = t; }); }
@@ -57,7 +57,7 @@
   el('[data-act="record"]').addEventListener('click', function () {
     if (done) return; done = S.clock(); mark(); say('Recorded. ' + plan.today.name + ' revised today.');
     var first = plan.today.ranges[0][0], wait = S.calm() ? 0 : wide ? 250 : 900, many = plan.today.ranges.reduce(function (s, r) { return s + r[1] - r[0] + 1; }, 0), at = 0;
-    setTimeout(function () { if (name !== 'today') return; closer = true; poses = {}; device.classList.toggle('is-away', !wide); w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
+    setTimeout(function () { if (name !== 'today') return; if (scrub) leave(); closer = true; poses = {}; device.classList.toggle('is-away', !wide); if (scrub) fly(); else w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
     w.set(0, { fresh: function (i) { return today(i) ? 1 : S.fresh(chance(surahOf[i] + 9) * 20); }, at: function (i) { return today(i) && i >= first ? wait + 500 + 1100 * (at++ / many) : 0; } }); play(S.clock());
   });
 
@@ -79,7 +79,7 @@
   function whole(n) { return w.beds(1, 114, room(n)); }
   var enter = {
     hero: function () { plant(); }, know: function () { plant(); }, today: function () { plant(); }, check: function () { if (!done) { done = S.clock(); setTimeout(mark, 450); } plant(); },
-    record: function () { plant(); w.set(MULK, { count: 1, grow: grown(), fresh: 1, marks: true }); w.open(MULK, 0.62); },
+    record: function () { plant(); w.set(MULK, { count: 1, grow: grown(), fresh: 1, marks: true, now: scrub }); w.open(MULK, 0.62); },
     revise: function () { plant(); revised = S.calm() ? 0 : began + 900; /* the fading waits until the view has arrived */ w.set(MULK, { count: 30, grow: grown(), fresh: 1, again: true, ms: 600 }); w.open(MULK, 0.62); },
     end: function () { plant(); w.set(MULK, { count: 30, grow: Math.max(0.6, grown()), fresh: 1 }); }
   };
@@ -97,17 +97,33 @@
     // The rest of the Qur'an fills in through the night, then it is morning.
     end: function (p) { var q = clamp((p - 0.16) / 0.72), start = 0; function keep(i) { return held[i] || mulk(i); } for (var i = 0; i < Q.TOTAL; i++) if (keep(i)) start++; var n = Math.round(start + (Q.TOTAL - start) * Math.pow(q, 1.5)); w.crowd(n, keep); out('end', n.toLocaleString('en-GB') + ' of 6,236 ayahs'); tone(q < 1 ? 'night' : 'morning'); }
   };
-  // On a phone each swipe sets off one slow glide of the garden, from the moment the finger moves. `at` is where the glide has got to, in scenes.
-  // It keeps its speed when the next swipe comes early, so nothing stops and starts. The words and the app's screen move in site.css, which stays smooth in Low Power Mode.
-  var GLIDE = 2.6, speed = 0;
+  // On a phone each swipe is one slow flight through the garden. In Low Power Mode an iPhone lets a page draw only 30 times a second, but moves finished
+  // pictures at full speed. So the garden is drawn where the flight starts and ends (and halfway, on a long one) and the browser moves those pictures.
+  // The closest picture lies on top with soft edges, and shows once it is large enough. `flight` is the one under way.
+  var sky = null, veil = null, shots = [], flight = null;
   function pose(n) { if (n === 'record') return view.record(grownTo); if (!poses[n]) poses[n] = n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
-  function follow(now) {
-    var dt = Math.min(50, Math.max(0, now - atTime)) / 1000; atTime = now;
-    if (at < 0) { at = cur; speed = 0; } else { var gap = at - cur, push = (speed + GLIDE * gap) * dt, left = Math.exp(-GLIDE * dt); at = cur + (gap + push) * left; speed = (speed - GLIDE * push) * left; if (Math.abs(at - cur) < 0.001 && Math.abs(speed) < 0.01) { at = cur; speed = 0; } }
-    // What a scene starts from changes only once another scene fills the screen, so nothing jumps on the way.
-    if (at === cur) { if (name !== 'record') grownTo = cur > index('record') ? 1 : 0; if (name !== 'today' && closer) { closer = false; poses = {}; } }
-    var k = Math.max(0, Math.min(secs.length - 2, Math.floor(at))), q = clamp(at - k), e = ease(q), a = secs[k].dataset.scene, b = secs[k + 1].dataset.scene;
-    w.look(q <= 0 ? pose(a) : q >= 1 ? pose(b) : w.between(pose(a), pose(b), e)); w.roof(unders[k] + (unders[k + 1] - unders[k]) * e, true);
+  function follow() { w.look(pose(name)); }
+  function land() { if (!flight) return; flight.moves.forEach(function (m) { m.cancel(); }); clearTimeout(flight.end); flight = null; sky.classList.remove('is-flying'); }
+  // Before anything in the garden changes: a picture of it as it is now, from wherever the last flight has got to.
+  var left = null;
+  function leave() {
+    if (!sky) { sky = document.createElement('div'); sky.className = 'sky'; cv.parentNode.insertBefore(sky, cv); sky.appendChild(cv); for (var n = 0; n < 2; n++) { shots.push(document.createElement('canvas')); shots[n].className = 'shot-of'; shots[n].setAttribute('aria-hidden', 'true'); sky.appendChild(shots[n]); } veil = document.createElement('div'); veil.className = 'veil'; sky.appendChild(veil); }
+    var from = pose(name), moving = !!flight; if (moving) { var p = Math.min(1, (performance.now() - flight.start) / flight.ms); from = w.between(flight.from, flight.to, flight.curve(p)); land(); }
+    w.shot(from, shots[0]); left = { view: from, moving: moving };
+  }
+  function fly() {
+    var from = left.view, moving = left.moving, to = pose(name), top = unders[cur];
+    var far = Math.abs(Math.log(to.scale / from.scale)); if (far < 0.01 && Math.hypot(to.x - from.x, to.y - from.y) < 4) { w.look(to, 0); w.roof(top, true); return; }
+    var list = [{ el: shots[0], view: from }]; if (far > 1.7) { list.push({ el: shots[1], view: w.between(from, to, 0.5) }); w.shot(list[1].view, shots[1]); } shots[1].style.display = far > 1.7 ? '' : 'none';
+    w.look(to, 0); w.roof(top, true); w.shot(to); list.push({ el: cv, view: to }); list.sort(function (a, b) { return a.view.scale - b.view.scale; });
+    var ms = Math.min(2700, 1700 + 320 * far), curve = moving ? function (t) { return 1 - Math.pow(1 - t, 3); } : function (t) { return t * t * (6 - 8 * t + 3 * t * t); }, many = 36;
+    var moves = list.map(function (l, z) {
+      l.el.style.zIndex = z; l.el.classList.toggle('is-soft', z > 0); var f = [];
+      for (var i = 0; i <= many; i++) { var c = w.between(from, to, curve(i / many)), k = c.scale / l.view.scale; f.push({ transform: 'translate(' + (c.x - l.view.x * k).toFixed(2) + 'px,' + (c.y - l.view.y * k).toFixed(2) + 'px) scale(' + k.toFixed(5) + ')', opacity: z ? ease((k - 0.3) / 0.55).toFixed(3) : 1 }); }
+      return l.el.animate(f, { duration: ms, easing: 'linear', fill: 'both' });
+    });
+    veil.style.height = top + 24 + 'px'; moves.push(veil.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.25 }, { opacity: 0.9, offset: 0.6 }, { opacity: 0 }], { duration: ms, fill: 'both' }));
+    sky.classList.add('is-flying'); flight = { from: from, to: to, start: performance.now(), ms: ms, curve: curve, moves: moves, end: setTimeout(land, ms + 30) };
   }
   // Draws the scene for this moment and says whether it is still playing.
   function play(now) {
@@ -139,11 +155,11 @@
   function edge(first) { if (!scrub) w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
    }
   function go(k) {
-    if (k === cur) return; var first = cur < 0, back = k < cur; device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
+    if (k === cur) return; var first = cur < 0, back = k < cur; if (scrub && !first) leave(); if (scrub) grownTo = back ? 1 : 0; if (closer) { closer = false; poses = {}; } device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.classList.toggle('is-past', i < k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
-    began = S.clock(); if (scrub && !first) began += name === 'record' && back ? -TIME.record : 1300; /* a scene plays once the garden is nearly there */ if (first) grownTo = 0; enter[name](); if (scrub) { if (first) { at = -1; follow(began); } } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
+    began = S.clock(); if (scrub && !first) began += name === 'record' && back ? -TIME.record : 1300; /* a scene plays once the garden is nearly there */ enter[name](); if (scrub) { if (first) { w.look(pose(name), 0); w.roof(unders[cur], true); } else fly(); } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
     play(began); document.dispatchEvent(new Event('scene'));
   }
   // The words follow the finger and fade towards the halfway point, where the next words take over.
@@ -154,7 +170,7 @@
     while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
     go(k);  var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
-  w.ontick = function (now) { play(now); if (scrub && cur >= 0) follow(now); };
+  w.ontick = function (now) { play(now); if (scrub && cur >= 0) follow(); };
   function to(k) { window.scrollTo({ top: tops[k], behavior: S.calm() ? 'auto' : 'smooth' }); }
   // A mouse wheel or trackpad also moves one screen at a time; the last screen scrolls on to the footer as usual.
   var moved = 0, wheelAt = 0, wheelBy = 0;
@@ -171,7 +187,7 @@
     var by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!by || (cur === secs.length - 1 && by > 0) || window.scrollY > tops[secs.length - 1] + 2) return; var k = Math.max(0, cur + by); if (k !== cur) { e.preventDefault(); to(k); }
   });
   function measure() {
-    root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 820 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide);
+    land();    root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 820 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide);
     staged = VH >= 480 && words.every(function (d) { return wide ? d.offsetHeight < VH - 130 : d.offsetTop + d.offsetHeight < VH * 0.62; }); // beside the garden the words are centred, so only their height counts
    
     root.classList.toggle('is-staged', staged); if (!staged) root.classList.remove('is-wide-view'); tops = secs.map(function (s) { return s.offsetTop; });
@@ -179,7 +195,7 @@
     w.resize(function (W, H) { if (staged && wide) return room('know'); if (staged) { var a = room('know'), b = room('end'); return { x: a.x, y: (a.y + b.y) / 2, w: a.w, h: (a.h + b.h) / 2 }; } var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; });
     if (!staged) { scrub = false; root.classList.remove('is-scrub'); cur = -1; name = ''; cycle.inert = true; root.dataset.tone = 'night'; w.light('night'); w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
     scrub = !wide && !S.calm(); root.classList.toggle('is-scrub', scrub); poses = {}; unders = words.map(function (_, i) { return under(i); });
-    if (cur >= 0) { edge(false); if (scrub) at = -1; else if (name !== 'record') w.look(view[name](), 0); } scroll();
+    if (cur >= 0) { edge(false); if (scrub) { land(); w.look(pose(name), 0); w.roof(unders[cur], true); } else if (name !== 'record') w.look(view[name](), 0); } scroll();
   }
   secs.forEach(function (s, i) { s.addEventListener('focusin', function () { if (staged && i !== cur) { window.scrollTo(0, tops[i]); scroll(); } }); });
   var lastW = 0, lastH = 0; window.addEventListener('resize', function () { var W = window.innerWidth, h = el('#svh').offsetHeight; if (W === lastW && h === lastH) return; lastW = W; lastH = h; measure(); });
