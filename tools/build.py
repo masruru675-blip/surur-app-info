@@ -8,12 +8,14 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 56
+V = 57
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
-# The page opens only once Apple has released the app, so publish this site on the day the app goes live.
+# The page opens only once Apple has released the app. Until then RELEASED is False and the site says "Coming soon".
+# On launch day set it to True, raise V and rebuild.
 STORE_URL = "https://apps.apple.com/app/id6842627742"
+RELEASED = False
 
 LINKS = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"), ("faq.html", "Questions"),
          ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
@@ -23,8 +25,11 @@ def store():
     """The download buttons. The home page marks each with data-store, so the bar never repeats one already on screen."""
     def link(cls, attrs="", label="Download for free"):
         return f'<a class="{cls}" href="{html.escape(STORE_URL)}"{attrs}>{label}</a>'
-    return {"{{STORE_BAR}}": link("join", ' tabindex="-1"', "Download"), "{{STORE_JOIN}}": link("join", " data-store"),
-            "{{STORE_URL}}": html.escape(STORE_URL)}
+    if not RELEASED:
+        return {"{{STORE_BAR}}": "", "{{STORE_JOIN}}": '<p class="soon">Coming soon to the App Store</p>', "{{STORE_QR}}": "",
+                "{{STORE_WHERE}}": "Surūr is coming soon to the App Store, for iPhone."}
+    return {"{{STORE_QR}}": '<figure class="qr"><img src="assets/img/app-store-qr.svg" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>',
+            "{{STORE_WHERE}}": f'<a href="{html.escape(STORE_URL)}">On the App Store</a>, for iPhone.', "{{STORE_BAR}}": link("join", ' tabindex="-1"', "Download"), "{{STORE_JOIN}}": link("join", " data-store")}
 
 
 def contents(body):
@@ -51,15 +56,19 @@ def questions(body):
 def page(name, meta, body):
     """The home page is one scene behind its words. Other pages have a still scene at the top. A page's body is only its sections."""
     title, desc = meta["title"], meta["description"]
+    if not RELEASED:
+        desc = desc.replace(" Free to download.", " Coming soon to the App Store.")
     home = name == "index.html"
     url = BASE + ("" if home else name)
+    for token, value in store().items():
+        body = body.replace(token, value)
     schema = "".join('<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False).replace("{{STORE_URL}}", STORE_URL).replace("{{BASE}}", BASE) + "</script>\n"
                      for block in meta.get("schema", []) + questions(body))
+    if not RELEASED:
+        schema = schema.replace('"installUrl": "' + STORE_URL + '", ', "")
     if "{{CONTENTS}}" in body:
         body = contents(body)
     body = re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', body)  # so a replaced picture is fetched again
-    for token, value in store().items():
-        body = body.replace(token, value)
     here = lambda href: ' aria-current="page"' if href == name else ""
     if home:
         bar = '<a class="how" href="how-it-works.html">How it works</a>'

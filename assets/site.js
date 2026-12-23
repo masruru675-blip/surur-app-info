@@ -8,7 +8,8 @@
   var others = [].slice.call(document.querySelectorAll('[data-store]')), join = bar.querySelector('.join'), seen = new Set();
   function away(el) { var d = document.documentElement.classList.contains('is-staged') && el.closest('.words'); return d && !d.classList.contains('is-on'); } // on the home page only the section showing counts
   function show() { var on = !others.some(function (o) { return seen.has(o) && !away(o); }); bar.classList.toggle('has-join', on); join.tabIndex = on ? 0 : -1; }
-  if (!others.length || !('IntersectionObserver' in window)) show();
+  if (!join) bar.classList.add('is-early'); // before the app is released there is no download button
+  else if (!others.length || !('IntersectionObserver' in window)) show();
   else {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); show(); });
     others.forEach(function (o) { io.observe(o); }); document.addEventListener('scene', show);
