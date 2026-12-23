@@ -131,7 +131,7 @@
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
-    began = S.clock(); enter[name](); w.look(view[name](), first ? 0 : name === 'record' ? 1100 : 1500);
+    began = S.clock(); enter[name](); w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
     play(began); document.dispatchEvent(new Event('scene'));
   }
   // The words follow the finger and fade towards the halfway point, where the next words take over.

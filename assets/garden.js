@@ -3,7 +3,8 @@
   'use strict';
   var P = window.SururPlan, Q = window.SururQuran, root = document.documentElement, query = new URLSearchParams(location.search), debug = query.has('debug');
   if (!P || !Q) return;
-  var AY = Q.AYAHS, reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var AY = Q.AYAHS, reduced = window.matchMedia('(prefers-reduced-motion: reduce)'), phone = window.matchMedia('(pointer: coarse)').matches, busyAt = 0;
+  ['touchstart', 'touchmove', 'scroll', 'wheel'].forEach(function (k) { window.addEventListener(k, function () { busyAt = performance.now(); }, { passive: true }); });
   var skew = 0; function clock() { return performance.now() + skew; }
   function calm() { return reduced.matches || (debug && query.has('reduce')); }
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
@@ -87,7 +88,7 @@
   function Garden(cv, opts) {
     opts = opts || {};
     var gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }), me = this; if (!gl) return;
-    var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = 2, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
+    var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = phone ? 1.5 : 2, quiet = false, pending = true, planted = 0, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
     var surahs = opts.surahs || AY.map(function (_, i) { return i + 1; }), from = [], total = 0; surahs.forEach(function (n) { from.push(total); total += AY[n - 1]; });
     var beds = [], trees = new Float32Array(total * 4), live = new Float32Array(total * 3), whose = new Float32Array(total), due = {}, seq = null;
     var onTo = new Float32Array(total), onAt = new Float64Array(total), grow = new Float32Array(total), growTo = new Float32Array(total).fill(0.4), deep = new Float32Array(total), deepTo = new Float32Array(total), deepAt = new Float64Array(total), stale = true;
@@ -105,7 +106,7 @@
     function part(day, i) { if (i < 8) put(0, day * 8 + i, plant(SIZE, skin, !day, i > 3, i % 4)); else { put(0, 16 + day, plant(SIZE, skin, !day, false, -1)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); } }
     function draw(day) { if (made[day] === true) return; for (var i = made[day] || 0; i < 9; i++) part(day, i); made[day] = true; }
     // The same, one plant at a time, so it never holds up a frame.
-    function later(day) { if (made[day] === true) return; var i = made[day] || 0; part(day, i); made[day] = i === 8 ? true : i + 1; if (i < 8) setTimeout(function () { later(day); }, 90); }
+    function later(day) { if (made[day] === true) return; if (performance.now() - busyAt < 900) { setTimeout(function () { later(day); }, 300); return; } var i = made[day] || 0; part(day, i); made[day] = i === 8 ? true : i + 1; if (i < 8) setTimeout(function () { later(day); }, 90); }
     function tile() { gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, latticeTile(SKINS[skin].plant)); gl.generateMipmap(gl.TEXTURE_2D); }
     function setup() {
       made = {}; kept = { mist: program(MIST), ground: program(GROUND), beds: program(BEDS), trees: program(TREES), bits: program(BITS) };
@@ -115,7 +116,7 @@
       function lay(name, parts) { vao[name] = gl.createVertexArray(); gl.bindVertexArray(vao[name]); parts.forEach(function (p) { if (!buffers[p[0]]) buffers[p[0]] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[p[0]]); gl.enableVertexAttribArray(p[1]); gl.vertexAttribPointer(p[1], p[2], gl.FLOAT, false, p[3] || 0, p[4] || 0); gl.vertexAttribDivisor(p[1], 1); }); }
       buffers = {}; vao.none = gl.createVertexArray(); lay('beds', [['bed', 0, 4, 24, 0], ['bed', 1, 2, 24, 16]]); lay('trees', [['tree', 0, 4], ['live', 1, 3], ['whose', 2, 1]]); lay('bits', [['bits', 0, 4, 44, 0], ['bits', 1, 4, 44, 16], ['bits', 2, 3, 44, 32]]);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers.whose); gl.bufferData(gl.ARRAY_BUFFER, whose, gl.STATIC_DRAW);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0); stale = true;
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0); stale = pending = true;
     }
 
     // ---------- Where everything stands ----------
@@ -165,15 +166,15 @@
         if (o.count !== undefined || o.on) { var on = (o.on ? o.on(i, k) : i < o.count) ? 1 : 0; if (onTo[k] !== on) { onTo[k] = on; onAt[k] = at; } }
         if (o.grow !== undefined) growTo[k] = clamp(of(o.grow, i, k)); if (o.fresh !== undefined) { var f = clamp(of(o.fresh, i, k)); if (deepTo[k] !== f || o.again) { deepTo[k] = f; deepAt[k] = at; } }
         if (o.now) { live[k * 3] = onTo[k]; grow[k] = growTo[k]; deep[k] = deepTo[k]; }
-      }); if (o.marks !== undefined) marksTo = o.marks ? 1 : 0; stale = true; kick();
+      }); if (o.marks !== undefined) marksTo = o.marks ? 1 : 0; stale = pending = true; kick();
     };
     /** `n` of the 6,236 in bloom: those `keep` says are already there, then the rest outwards from the first bed. */
-    me.crowd = function (n, keep) { if (!seq) return; var now = clock(), left = n, i, k; for (k = 0; k < total; k++) if (keep(k)) left--; for (k = 0; k < total; k++) { i = seq[k]; var on = keep(i) || left-- > 0 ? 1 : 0; if (onTo[i] !== on) { onTo[i] = on; onAt[i] = on ? now : 0; } } stale = true; kick(); };
+    me.crowd = function (n, keep) { if (!seq) return; var now = clock(), left = n, i, k; for (k = 0; k < total; k++) if (keep(k)) left--; for (k = 0; k < total; k++) { i = seq[k]; var on = keep(i) || left-- > 0 ? 1 : 0; if (onTo[i] !== on) { onTo[i] = on; onAt[i] = on ? now : 0; } } stale = pending = true; kick(); };
     me.first = function (n, from) { bed0 = surahs.indexOf(n); near0 = from || 1; };
     me.due = function (list) { due = {}; list.forEach(function (n) { due[n] = true; }); place(); };
     me.open = function (n, amount) { opened = n ? surahs.indexOf(n) : -1; dimTo = n ? amount : 0; kick(); };
     me.light = function (tone) { nightTo = tone === 'night' ? 0 : 1; kick(); };
-    me.skin = function (s) { if (s === skin) return; skin = s; made = {}; tile(); layout(); for (var i = 0; i < total; i++) { live[i * 3] = 0; onAt[i] = clock() + 500 * (i / total); } stale = true; kick(); };
+    me.skin = function (s) { if (s === skin) return; skin = s; made = {}; tile(); layout(); for (var i = 0; i < total; i++) { live[i * 3] = 0; onAt[i] = clock() + 500 * (i / total); } stale = pending = true; kick(); };
     me.roof = function (y, now) { roofTo = y; if (now) roof = y; kick(); };
     /** How far in from the left the garden begins, on a wide screen. */
     me.wall = function (x, now) { wallTo = x; if (now) wall = x; kick(); };
@@ -201,7 +202,10 @@
       if (opts.ground) { use('ground'); gl.bindVertexArray(vao.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       use('beds'); gl.bindVertexArray(vao.beds); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, beds.length);
       var f1 = use('trees'); gl.bindVertexArray(vao.trees); if (stale) { for (var i = 0; i < total; i++) { live[i * 3 + 1] = grow[i]; live[i * 3 + 2] = deep[i]; } gl.bindBuffer(gl.ARRAY_BUFFER, buffers.live); gl.bufferData(gl.ARRAY_BUFFER, live, gl.DYNAMIC_DRAW); }
-      function lay(halo) { f1('halo', halo); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, total); }
+      // Only the beds in view, from the first that has a tree. They stand in order, so this is one run of trees.
+      var a0 = -1, a1 = 0; for (var k = 0; k < beds.length; k++) { var d = beds[k], y = d.y * cam.scale + cam.y, x = d.x * cam.scale + cam.x; if (from[k] + AY[surahs[k] - 1] <= planted && marks < 0.004) continue; if (y > H + 40 || y + d.height * cam.scale < -60 || x > W + 60 || x + d.width * cam.scale < -60) continue; if (a0 < 0) a0 = from[k]; a1 = from[k] + AY[surahs[k] - 1]; }
+      if (a0 >= 0) [['tree', 0, 4], ['live', 1, 3], ['whose', 2, 1]].forEach(function (p) { gl.bindBuffer(gl.ARRAY_BUFFER, buffers[p[0]]); gl.vertexAttribPointer(p[1], p[2], gl.FLOAT, false, 0, a0 * p[2] * 4); });
+      function lay(halo) { if (a0 < 0) return; f1('halo', halo); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, a1 - a0); }
       if (q > 0.5) lay(1); lay(0); if (q < 0.5) lay(1);
       if (!calm() && opts.air !== false) air(t, q, S, use);
     }
@@ -222,18 +226,22 @@
     }
     function near(v, to, k) { return Math.abs(to - v) < 0.0015 ? to : v + (to - v) * k; }
     function tick() {
-      raf = 0; if (!area || !beds.length) return; var now = clock(), gap = now - (last || now - 16), dt = Math.min(50, gap), still = calm(); last = now;
+      raf = 0; if (!area || !beds.length) return; var now = clock(), gap = now - (last || now - 16), dt = Math.min(50, gap), still = calm();
+      // With nothing on the move but the breeze, a phone draws every other frame. That keeps it cool, and a hot phone slows down.
+      if (phone && quiet && gap < 30 && !skew && performance.now() - busyAt > 600) { kick(); return; } last = now;
       // A phone that cannot keep up gets a slightly softer picture instead of a jerky one.
-      if (gap < 150 && !skew) { slowFor = Math.max(0, slowFor + (gap > 21 ? 1 : -1)); if (slowFor > 24 && sharp > (gap > 42 ? 1.2 : 1.5)) { slowFor = 0; sharp = sharp > 1.6 ? 1.5 : 1.2; size(true); } }
+      if (gap < 150 && !skew && !quiet) { slowFor = Math.max(0, slowFor + (gap > 21 ? 1 : -1)); if (slowFor > 24 && sharp > (gap > 42 ? 1.2 : 1.5)) { slowFor = 0; sharp = sharp > 1.6 ? 1.5 : 1.2; size(true); } }
       if (me.ontick) me.ontick(now);
       var slow = still ? 1 : 1 - Math.exp(-dt / 420), quick = still ? 1 : 1 - Math.exp(-dt / 240), busy = false;
       night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 480)); roof = near(roof, roofTo, quick); wall = near(wall, wallTo, slow); hand = [0, 1, 2].map(function (i) { return near(hand[i], handTo[i], i < 2 && hand[2] < 0.02 ? 1 : 1 - Math.exp(-dt / 110)); }); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
       if (aim) { var k = aimFor ? ease((now - aimAt) / aimFor) : 1; cam = me.between(was, aim, k); }
-      for (var i = 0; i < total; i++) {
+      if (pending) { pending = false; planted = total; for (var i = 0; i < total; i++) {
         var j = i * 3, on = live[j], g = grow[i], f = deep[i];
         if (on !== onTo[i] && (still || now >= onAt[i])) { live[j] = still ? onTo[i] : clamp(on + (onTo[i] ? dt / 620 : -dt / 380)); busy = true; }
         if (g !== growTo[i]) { grow[i] = near(g, growTo[i], slow); busy = true; } if (f !== deepTo[i] && (still || now >= deepAt[i])) { deep[i] = near(f, deepTo[i], quick); busy = true; }
-      }
+        if (live[j] !== onTo[i] || grow[i] !== growTo[i] || deep[i] !== deepTo[i]) pending = true; if (planted === total && (live[j] > 0 || onTo[i])) planted = i;
+      } }
+      quiet = !pending && !busy && night === nightTo && roof === roofTo && wall === wallTo && dim === dimTo && marks === marksTo && !(aim && aimFor && now - aimAt < aimFor) && !(touch[2] > 0 && now - touch[2] < 2500);
       stale = stale || busy; paint(now); stale = false; if (!still) kick();
     }
     function kick() { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick); }
