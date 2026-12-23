@@ -26,7 +26,7 @@
     var l = list(); held.fill(0); (l.length ? l : EXAMPLE).forEach(function (j) { var r = Q.juzRange(j); held.fill(1, r[0], r[1] + 1); });
     plan = C.plan(l.length ? l : EXAMPLE); done = 0; closer = false; poses = {}; if (!l.length) held.fill(0);
     cells.forEach(function (c) { c.setAttribute('aria-pressed', known[+c.dataset.juz] ? 'true' : 'false'); });
-    var many = l.length || EXAMPLE.length; out('know', l.length ? many + ' juz, ' + plan.pages + ' of 604 pages' : 'None yet'); el('[data-from]').textContent = l.length ? 'From the juz you picked. The rest get their own days.' : 'An example with the last 3 juz.'; fill();
+    var many = l.length || EXAMPLE.length; out('know', l.length ? many + ' juz, ' + plan.pages + ' of 604 pages' : 'None yet'); el('[data-from]').textContent = l.length ? 'It’s from the juz you picked, and the rest is spread over the days after.' : 'An example with the last 3 juz.'; fill();
   }
   // What is planted: each surah was last revised on a different day, and today's part has waited longest.
   function plant() {
@@ -63,7 +63,7 @@
   });
 
   // ---------- The scenes: one swipe moves one screen, and each scene plays by itself once you arrive. p runs from 0 to 1 over its time. ----------
-  var TIME = { check: 2200, record: 2200, end: 5000 }, began = 0, came = false, times = 0, revised = 0, HOLD = 700, MONTH = 1500, DAYS = [3, 9, 20, 40, 75, 120], PHONE = { hero: 1, today: 1, check: 1 };
+  var TIME = { hero: 2600, check: 2200, record: 2200, end: 5000 }, began = 0, came = false, times = 0, revised = 0, HOLD = 700, MONTH = 1500, DAYS = [3, 9, 20, 40, 75, 120], PHONE = { hero: 1, today: 1, check: 1 };
   function index(n) { return secs.findIndex(function (s) { return s.dataset.scene === n; }); }
   // Where a scene's garden goes: below its words, or beside them on a wide screen.
   function room(n) {
@@ -104,7 +104,17 @@
   // The mist and the pattern are in those pictures too, so the first and last moments blend from and into the live garden. A short move has no zoom
   // to hide a sliding background, so there the garden itself is drawn moving and the background stays where it is.
   var sky = null, veil = null, shots = [], flight = null;
-  function pose(n) { if (n === 'record') return view.record(grownTo); if (!poses[n]) poses[n] = n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
+  // Once, if someone stays on the first screen: it rises a little, the way it would under a thumb, and sinks back. Moving on or touching it first means it is not needed.
+  var LIFT = { after: 4200, ms: 2300, by: 20 }, lifted = false, risen = 0, liftAt = 0;
+  function rise(t) { return t < 0.4 ? ease(t / 0.4) : 1 - ease((t - 0.4) / 0.6); }
+  function lift(now) {
+    if (liftAt) { var t = clamp((now - liftAt) / LIFT.ms); risen = LIFT.by * rise(t); if (t === 1) liftAt = 0; if (!scrub) w.look(raised(view.hero())); return; }
+    if (lifted || name !== 'hero' || S.calm() || now - began < LIFT.after) return; lifted = true; liftAt = now;
+    [words[0], device, el('.on')].forEach(function (d) { if (!d.animate) return; var y = d === words[0] && wide ? '-50%' : '0px', f = []; for (var i = 0; i <= 24; i++) f.push({ translate: '0px calc(' + y + ' - ' + (LIFT.by * rise(i / 24)).toFixed(2) + 'px)' }); d.animate(f, { duration: LIFT.ms, easing: 'linear' }); });
+  }
+  function raised(v) { return risen ? { scale: v.scale, x: v.x, y: v.y - risen } : v; }
+  ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (k) { window.addEventListener(k, function () { lifted = true; }, { passive: true }); });
+  function pose(n) { if (n === 'hero' && risen) return raised(view.hero()); if (n === 'record') return view.record(grownTo); if (!poses[n]) poses[n] = n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
   function follow() { w.look(pose(name)); }
   function land() { if (!flight) return; flight.moves.forEach(function (m) { m.cancel(); }); clearTimeout(flight.end); flight = null; sky.classList.remove('is-flying'); }
   // Before anything in the garden changes: a picture of it as it is now, from wherever the last flight has got to.
@@ -161,7 +171,7 @@
   function edge(first) { if (!scrub) w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
    }
   function go(k) {
-    if (k === cur) return; var first = cur < 0, back = k < cur; came = back; if (scrub && !first) leave(); if (scrub) grownTo = back ? 1 : 0; if (closer) { closer = false; poses = {}; } device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
+    if (k === cur) return; var first = cur < 0, back = k < cur; came = back; if (scrub && !first) leave(); if (!first) { lifted = true; liftAt = risen = 0; } if (scrub) grownTo = back ? 1 : 0; if (closer) { closer = false; poses = {}; } device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.classList.toggle('is-past', i < k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
@@ -170,12 +180,12 @@
   }
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
-    if (!staged) return; var y = window.scrollY, k = 0;
+    if (!staged) return; var y = window.scrollY, k = 0; root.classList.toggle('is-below', y > tops[secs.length - 1] + 2);
     if (scrub) { go(Math.max(0, Math.min(secs.length - 1, Math.round(y / VH)))); return; }
     while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
     go(k);  var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
-  w.ontick = function (now) { play(now); if (scrub && cur >= 0) follow(); };
+  w.ontick = function (now) { play(now); lift(now); if (scrub && cur >= 0) follow(); };
   // On a phone one swipe is one scene, and the next waits until this one has had time to arrive. Left to itself, an iPhone scrolls on to the next
   // screen in half a second and every movement is cut short. A swipe made while waiting is kept, so it is never lost.
   var finger = null, ready = 0, asked = 0, later = 0, below = false;
@@ -200,6 +210,8 @@
     e.preventDefault(); var now = performance.now(), size = Math.abs(e.deltaY), fresh = now - wheelAt > 140 || size > wheelBy * 1.6 + 8; wheelAt = now; wheelBy = size;
     if (now - moved < 700 || !fresh) return; var k = Math.max(0, Math.min(last, cur + (down ? 1 : -1))); if (k !== cur) { moved = now; to(k); }
   }, { passive: false });
+  // So does the arrow at the foot of the screen; from the last scene it goes to the links.
+  el('.on').addEventListener('click', function () { if (scrub) turn(1); else if (cur < secs.length - 1) to(cur + 1); else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: S.calm() ? 'auto' : 'smooth' }); });
   // The arrow and page keys do the same, except where they already have a job.
   window.addEventListener('keydown', function (e) {
     if (!staged || e.altKey || e.ctrlKey || e.metaKey) return; var j = e.target.closest && e.target.closest('[data-juz]'), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 10, ArrowUp: -10 }[e.key];

@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 86
+V = 92
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -38,7 +38,7 @@ STAGE = f"""<canvas id="grove" aria-hidden="true"></canvas>
     <h5>Yesterday</h5><div class="log is-new"><i></i><div><p class="line"><b>Already memorised</b><span>20:05</span></p><p data-held></p><p class="small" data-held-size></p></div></div>
   </div>
 </div>
-<div id="svh"></div><div class="on" aria-hidden="true"></div><p class="bed-name" aria-hidden="true"><b></b><span lang="ar" dir="rtl"></span></p><p class="sr-only" id="live" aria-live="polite"></p>"""
+<div id="svh"></div><button type="button" class="on" aria-label="Next"></button><p class="bed-name" aria-hidden="true"><b></b><span lang="ar" dir="rtl"></span></p><p class="sr-only" id="live" aria-live="polite"></p>"""
 
 
 def store():
