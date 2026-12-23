@@ -6,7 +6,7 @@
   var w = new S.Garden(cv, { ground: true, size: 512 }); if (!w.ok) { root.classList.add('is-plain'); return; }
   var MULK = 67, secs = [].slice.call(document.querySelectorAll('.scene')), words = secs.map(function (s) { return s.querySelector('.words'); });
   w.first(MULK, 58); // the garden spreads out from here, Juz 28 to 30 before the rest
-  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], dir = 0, turn = 0, closer = false, grownTo = 0, cycle = el('.is-cycle');
+  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], closer = false, grownTo = 0, cycle = el('.is-cycle');
   function el(q) { return document.querySelector(q); }
   function out(n, t) { var o = el('[data-out="' + n + '"]'); if (o.textContent !== t) o.textContent = t; }
   function all(q, t) { [].forEach.call(document.querySelectorAll(q), function (e) { e.textContent = t; }); }
@@ -37,7 +37,8 @@
   function set(j, on) { if (!!known[j] === on) return; known[j] = on; choose(); plant(); }
   grid.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-juz]'); if (!b || e.button) return; if (b.releasePointerCapture && b.hasPointerCapture && b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId); drag = { from: +b.dataset.juz, on: !known[+b.dataset.juz], id: e.pointerId, touch: e.pointerType !== 'mouse', moved: false }; if (!drag.touch) { set(drag.from, drag.on); } });
   window.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id) return; var t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest && t.closest('[data-juz]'); if (!b || (!drag.moved && +b.dataset.juz === drag.from)) return;
+    if (!drag || e.pointerId !== drag.id) return; var t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest && t.closest('[data-juz]'); if (!b || (!drag.moved && +b.dataset.juz === drag.from)) return; if (scrub && drag.touch && !drag.moved && Math.ceil(+b.dataset.juz / 10) !== Math.ceil(drag.from / 10)) return; // up or down is a swipe, not a choice
+   
     if (!drag.moved) { drag.moved = true; set(drag.from, drag.on); } set(+b.dataset.juz, drag.on);
   });
   ['pointerup', 'pointercancel'].forEach(function (k) { window.addEventListener(k, function () { if (drag) { var d = drag; setTimeout(function () { if (drag === d) drag = null; }, 0); } }); });
@@ -80,7 +81,7 @@
   var enter = {
     hero: function () { plant(); }, know: function () { plant(); }, today: function () { plant(); }, check: function () { if (!done) { done = S.clock(); setTimeout(mark, 450); } plant(); },
     record: function () { plant(); w.set(MULK, { count: 1, grow: grown(), fresh: 1, marks: true, now: scrub }); w.open(MULK, 0.62); },
-    revise: function () { plant(); revised = S.calm() ? 0 : began + 900; /* the fading waits until the view has arrived */ w.set(MULK, { count: 30, grow: grown(), fresh: 1, again: true, ms: 600 }); w.open(MULK, 0.62); },
+    revise: function () { plant(); revised = S.calm() ? 0 : began + (scrub ? 200 : 900); /* the fading waits until the view has arrived */ w.set(MULK, { count: 30, grow: grown(), fresh: 1, again: true, ms: 600 }); w.open(MULK, 0.62); },
     end: function () { plant(); w.set(MULK, { count: 30, grow: Math.max(0.6, grown()), fresh: 1 }); }
   };
   var view = {
@@ -116,7 +117,7 @@
     var far = Math.abs(Math.log(to.scale / from.scale)); if (far < 0.01 && Math.hypot(to.x - from.x, to.y - from.y) < 4) { w.look(to, 0); w.roof(top, true); return; }
     var list = [{ el: shots[0], view: from }]; if (far > 1.7) { list.push({ el: shots[1], view: w.between(from, to, 0.5) }); w.shot(list[1].view, shots[1]); } shots[1].style.display = far > 1.7 ? '' : 'none';
     w.look(to, 0); w.roof(top, true); w.shot(to); list.push({ el: cv, view: to }); list.sort(function (a, b) { return a.view.scale - b.view.scale; });
-    var ms = Math.min(2700, 1700 + 320 * far), curve = moving ? function (t) { return 1 - Math.pow(1 - t, 3); } : function (t) { return t * t * (6 - 8 * t + 3 * t * t); }, many = 36;
+    var ms = Math.min(3200, 2100 + 350 * far), curve = moving ? function (t) { return 1 - Math.pow(1 - t, 3); } : function (t) { return t * t * (6 - 8 * t + 3 * t * t); }, many = 36;
     var moves = list.map(function (l, z) {
       l.el.style.zIndex = z; l.el.classList.toggle('is-soft', z > 0); var f = [];
       for (var i = 0; i <= many; i++) { var c = w.between(from, to, curve(i / many)), k = c.scale / l.view.scale; f.push({ transform: 'translate(' + (c.x - l.view.x * k).toFixed(2) + 'px,' + (c.y - l.view.y * k).toFixed(2) + 'px) scale(' + k.toFixed(5) + ')', opacity: z ? ease((k - 0.3) / 0.55).toFixed(3) : 1 }); }
@@ -159,18 +160,32 @@
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.classList.toggle('is-past', i < k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
-    began = S.clock(); if (scrub && !first) began += name === 'record' && back ? -TIME.record : 1300; /* a scene plays once the garden is nearly there */ enter[name](); if (scrub) { if (first) { w.look(pose(name), 0); w.roof(unders[cur], true); } else fly(); } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
+    began = S.clock(); if (scrub && !first) began += name === 'record' && back ? -TIME.record : 1700; /* a scene plays once the garden is nearly there */ enter[name](); if (scrub) { if (first) { w.look(pose(name), 0); w.roof(unders[cur], true); } else fly(); } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
     play(began); document.dispatchEvent(new Event('scene'));
   }
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
     if (!staged) return; var y = window.scrollY, k = 0;
-    // On a phone the next scene begins a little way into the swipe, not halfway. Turning back brings the last one back.
-    if (scrub) { if (dir > 0 ? y > turn : dir < 0 ? y < turn : false) turn = y; else if (Math.abs(y - turn) > 5 || !dir) { dir = y >= turn ? 1 : -1; turn = y; } var f = y / VH; go(Math.max(0, Math.min(secs.length - 1, cur < 0 ? Math.round(f) : dir > 0 ? Math.ceil(f - 0.12) : Math.floor(f + 0.12)))); return; }
+    if (scrub) { go(Math.max(0, Math.min(secs.length - 1, Math.round(y / VH)))); return; }
     while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
     go(k);  var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
   w.ontick = function (now) { play(now); if (scrub && cur >= 0) follow(); };
+  // On a phone one swipe is one scene, and the next waits until this one has had time to arrive. Left to itself, an iPhone scrolls on to the next
+  // screen in half a second and every movement is cut short. A swipe made while waiting is kept, so it is never lost.
+  var finger = null, ready = 0, asked = 0, later = 0, below = false;
+  function slide(y) { var a = window.scrollY, t = performance.now(); (function step() { var p = clamp((performance.now() - t) / 450); window.scrollTo(0, a + (y - a) * ease(p)); if (p < 1) requestAnimationFrame(step); })(); }
+  function turn(by) {
+    var wait = ready - performance.now(); if (wait > 0) { asked = by; clearTimeout(later); later = setTimeout(function () { if (scrub && asked) { var b = asked; asked = 0; turn(b); } }, wait); return; }
+    asked = 0; var last = secs.length - 1, k = cur + by; below = window.scrollY > tops[last] + 2; if (k < 0) return;
+    if (k > last || (below && by < 0)) { below = by > 0; slide(below ? document.documentElement.scrollHeight - window.innerHeight : tops[last]); return; } // the links under the last scene
+    go(k); window.scrollTo(0, tops[k]); ready = performance.now() + (flight ? flight.ms * 0.85 : 1500);
+  }
+  window.addEventListener('touchstart', function (e) { finger = scrub && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (!scrub || e.touches.length !== 1) { finger = null; return; } if (e.cancelable) e.preventDefault(); if (!finger || (drag && drag.moved)) return;
+    var x = e.touches[0].clientX - finger[0], y = e.touches[0].clientY - finger[1]; if (Math.abs(y) < 24 || Math.abs(y) < Math.abs(x) * 1.2) return; finger = null; drag = null; turn(y < 0 ? 1 : -1);
+  }, { passive: false });
   function to(k) { window.scrollTo({ top: tops[k], behavior: S.calm() ? 'auto' : 'smooth' }); }
   // A mouse wheel or trackpad also moves one screen at a time; the last screen scrolls on to the footer as usual.
   var moved = 0, wheelAt = 0, wheelBy = 0;
