@@ -6,7 +6,7 @@
   var w = new S.Garden(cv, { ground: true, size: 512 }); if (!w.ok) { root.classList.add('is-plain'); return; }
   var MULK = 67, secs = [].slice.call(document.querySelectorAll('.scene')), words = secs.map(function (s) { return s.querySelector('.words'); });
   w.first(MULK, 58); // the garden spreads out from here, Juz 28 to 30 before the rest
-  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], away = 0, awayTo = 0, closer = false, grownTo = 0, at = -1, atTime = 0, cycle = el('.is-cycle');
+  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], dir = 0, turn = 0, closer = false, grownTo = 0, at = -1, atTime = 0, cycle = el('.is-cycle');
   function el(q) { return document.querySelector(q); }
   function out(n, t) { var o = el('[data-out="' + n + '"]'); if (o.textContent !== t) o.textContent = t; }
   function all(q, t) { [].forEach.call(document.querySelectorAll(q), function (e) { e.textContent = t; }); }
@@ -57,7 +57,7 @@
   el('[data-act="record"]').addEventListener('click', function () {
     if (done) return; done = S.clock(); mark(); say('Recorded. ' + plan.today.name + ' revised today.');
     var first = plan.today.ranges[0][0], wait = S.calm() ? 0 : wide ? 250 : 900, many = plan.today.ranges.reduce(function (s, r) { return s + r[1] - r[0] + 1; }, 0), at = 0;
-    setTimeout(function () { if (name !== 'today') return; closer = true; poses = {}; awayTo = wide ? 0 : 1; device.classList.toggle('is-away', !wide); w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
+    setTimeout(function () { if (name !== 'today') return; closer = true; poses = {}; device.classList.toggle('is-away', !wide); w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
     w.set(0, { fresh: function (i) { return today(i) ? 1 : S.fresh(chance(surahOf[i] + 9) * 20); }, at: function (i) { return today(i) && i >= first ? wait + 500 + 1100 * (at++ / many) : 0; } }); play(S.clock());
   });
 
@@ -97,20 +97,17 @@
     // The rest of the Qur'an fills in through the night, then it is morning.
     end: function (p) { var q = clamp((p - 0.16) / 0.72), start = 0; function keep(i) { return held[i] || mulk(i); } for (var i = 0; i < Q.TOTAL; i++) if (keep(i)) start++; var n = Math.round(start + (Q.TOTAL - start) * Math.pow(q, 1.5)); w.crowd(n, keep); out('end', n.toLocaleString('en-GB') + ' of 6,236 ayahs'); tone(q < 1 ? 'night' : 'morning'); }
   };
-  // On a phone the garden and the app's screen move with the finger: how far the page has scrolled decides where they are.
-  // Starting a separate movement halfway through a swipe is what felt rough on an iPhone.
+  // On a phone each swipe sets off one slow glide of the garden, from the moment the finger moves. `at` is where the glide has got to, in scenes.
+  // It keeps its speed when the next swipe comes early, so nothing stops and starts. The words and the app's screen move in site.css, which stays smooth in Low Power Mode.
+  var GLIDE = 2.6, speed = 0;
   function pose(n) { if (n === 'record') return view.record(grownTo); if (!poses[n]) poses[n] = n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
-  function base(k) { return (k ? Math.max(unders[index('today')], unders[index('check')]) : unders[0]) + 12 - 180; } // 180 is its place in site.css
   function follow(now) {
-    var y = Math.max(0, Math.min(tops[secs.length - 1], window.scrollY)), dt = Math.min(50, now - atTime); atTime = now; at = at < 0 || Math.abs(y - at) < 0.3 ? y : at + (y - at) * (1 - Math.exp(-dt / 55));
-    var k = 0; while (k < secs.length - 2 && at >= tops[k + 1]) k++; var q = clamp((at - tops[k]) / (tops[k + 1] - tops[k])), a = secs[k].dataset.scene, b = secs[k + 1].dataset.scene, e = ease(q);
-    // What a scene starts from changes only while another scene fills the screen, so nothing jumps during a swipe.
-    if ((q <= 0 || q >= 1) && Math.abs(y - at) < 1) { var rest = q <= 0 ? k : k + 1, n = secs[rest].dataset.scene; if (n !== 'record') grownTo = rest > index('record') ? 1 : 0; if (n !== 'today' && closer) { closer = false; poses = {}; away = awayTo = 0; } }
+    var dt = Math.min(50, Math.max(0, now - atTime)) / 1000; atTime = now;
+    if (at < 0) { at = cur; speed = 0; } else { var gap = at - cur, push = (speed + GLIDE * gap) * dt, left = Math.exp(-GLIDE * dt); at = cur + (gap + push) * left; speed = (speed - GLIDE * push) * left; if (Math.abs(at - cur) < 0.001 && Math.abs(speed) < 0.01) { at = cur; speed = 0; } }
+    // What a scene starts from changes only once another scene fills the screen, so nothing jumps on the way.
+    if (at === cur) { if (name !== 'record') grownTo = cur > index('record') ? 1 : 0; if (name !== 'today' && closer) { closer = false; poses = {}; } }
+    var k = Math.max(0, Math.min(secs.length - 2, Math.floor(at))), q = clamp(at - k), e = ease(q), a = secs[k].dataset.scene, b = secs[k + 1].dataset.scene;
     w.look(q <= 0 ? pose(a) : q >= 1 ? pose(b) : w.between(pose(a), pose(b), e)); w.roof(unders[k] + (unders[k + 1] - unders[k]) * e, true);
-    away += (awayTo - away) * (1 - Math.exp(-dt / 170)); if (Math.abs(awayTo - away) < 0.002) away = awayTo;
-    var out1 = PHONE[a] && PHONE[b] ? 0 : PHONE[a] ? ease(q * 2) : PHONE[b] ? 1 - ease(q * 2 - 1) : 1, low = PHONE[a] && PHONE[b] ? base(k) + (base(k + 1) - base(k)) * e : base(PHONE[a] ? k : k + 1);
-    device.style.transform = 'translate3d(0,' + (low + Math.max(out1, away * (a === 'today' ? 1 - e : b === 'today' ? e : 1)) * (VH - low - 120)).toFixed(1) + 'px,0)';
-    var off = at - tops[cur], d = words[cur].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.36)).toFixed(3); d.transform = 'translate3d(0,' + (-off * 0.22).toFixed(1) + 'px,0)';
   }
   // Draws the scene for this moment and says whether it is still playing.
   function play(now) {
@@ -139,20 +136,23 @@
   function under(k) { return words[k].offsetTop + words[k].offsetHeight + 14; }
   function tone(t) { if (root.dataset.tone === t) return; root.dataset.tone = t; el('meta[name="theme-color"]').content = t === 'night' ? '#1A2036' : '#E0E5F0'; w.light(t); }
   // Beds stop at the words: above them on a phone, to their right on a wide screen.
-  function edge(first) { if (scrub) { w.wall(-999, first); return; } w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
+  function edge(first) { if (!scrub) w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
    }
   function go(k) {
     if (k === cur) return; var first = cur < 0, back = k < cur; device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
-    words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
+    words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.classList.toggle('is-past', i < k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
-    began = S.clock(); if (name === 'record' && back && scrub) began -= TIME.record; if (first) grownTo = 0; enter[name](); if (scrub) { if (first) { at = -1; follow(began); } } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
+    began = S.clock(); if (scrub && !first) began += name === 'record' && back ? -TIME.record : 1300; /* a scene plays once the garden is nearly there */ if (first) grownTo = 0; enter[name](); if (scrub) { if (first) { at = -1; follow(began); } } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
     play(began); document.dispatchEvent(new Event('scene'));
   }
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
-    if (!staged) return; var y = window.scrollY, k = 0; while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
-    go(k); if (scrub) return; var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
+    if (!staged) return; var y = window.scrollY, k = 0;
+    // On a phone the next scene begins a little way into the swipe, not halfway. Turning back brings the last one back.
+    if (scrub) { if (dir > 0 ? y > turn : dir < 0 ? y < turn : false) turn = y; else if (Math.abs(y - turn) > 5 || !dir) { dir = y >= turn ? 1 : -1; turn = y; } var f = y / VH; go(Math.max(0, Math.min(secs.length - 1, cur < 0 ? Math.round(f) : dir > 0 ? Math.ceil(f - 0.12) : Math.floor(f + 0.12)))); return; }
+    while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
+    go(k);  var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
   w.ontick = function (now) { play(now); if (scrub && cur >= 0) follow(now); };
   function to(k) { window.scrollTo({ top: tops[k], behavior: S.calm() ? 'auto' : 'smooth' }); }
@@ -177,8 +177,8 @@
     root.classList.toggle('is-staged', staged); if (!staged) root.classList.remove('is-wide-view'); tops = secs.map(function (s) { return s.offsetTop; });
     // One size of garden for both full views, between the room each leaves.
     w.resize(function (W, H) { if (staged && wide) return room('know'); if (staged) { var a = room('know'), b = room('end'); return { x: a.x, y: (a.y + b.y) / 2, w: a.w, h: (a.h + b.h) / 2 }; } var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; });
-    if (!staged) { scrub = false; root.classList.remove('is-scrub'); device.style.transform = ''; cur = -1; name = ''; cycle.inert = true; root.dataset.tone = 'night'; w.light('night'); w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
-    scrub = !wide && !S.calm(); root.classList.toggle('is-scrub', scrub); poses = {}; unders = words.map(function (_, i) { return under(i); }); if (!scrub) device.style.transform = '';
+    if (!staged) { scrub = false; root.classList.remove('is-scrub'); cur = -1; name = ''; cycle.inert = true; root.dataset.tone = 'night'; w.light('night'); w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
+    scrub = !wide && !S.calm(); root.classList.toggle('is-scrub', scrub); poses = {}; unders = words.map(function (_, i) { return under(i); });
     if (cur >= 0) { edge(false); if (scrub) at = -1; else if (name !== 'record') w.look(view[name](), 0); } scroll();
   }
   secs.forEach(function (s, i) { s.addEventListener('focusin', function () { if (staged && i !== cur) { window.scrollTo(0, tops[i]); scroll(); } }); });

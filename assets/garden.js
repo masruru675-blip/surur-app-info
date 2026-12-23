@@ -88,7 +88,7 @@
   function Garden(cv, opts) {
     opts = opts || {};
     var gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }), me = this; if (!gl) return;
-    var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = phone ? 1.5 : 2, pending = true, planted = 0, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
+    var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = 2, pending = true, planted = 0, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
     var surahs = opts.surahs || AY.map(function (_, i) { return i + 1; }), from = [], total = 0; surahs.forEach(function (n) { from.push(total); total += AY[n - 1]; });
     var beds = [], trees = new Float32Array(total * 4), live = new Float32Array(total * 3), whose = new Float32Array(total), due = {}, seq = null;
     var onTo = new Float32Array(total), onAt = new Float64Array(total), grow = new Float32Array(total), growTo = new Float32Array(total).fill(0.4), deep = new Float32Array(total), deepTo = new Float32Array(total), deepAt = new Float64Array(total), stale = true;
