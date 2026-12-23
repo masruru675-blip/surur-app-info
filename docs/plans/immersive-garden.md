@@ -2,7 +2,7 @@
 
 > **23 Dec 2026: replaced again.** The app's garden is now beds of trees with colour that is deepest when revised, so the tulips on water are gone. The site draws the app's own garden from the app's own rules (`tools/garden-from-app.cjs` copies them into `assets/garden-plan.js`). The home page keeps its six screens. On Revise, colour fades over a quick month and the button brings it back; trees never shrink. How it works now covers activity and garden sharing, all-time progress and each skin's plant. `?debug` exposes `__home` or `__garden`.
 >
-> - Before publishing: the app live with activity and gardens sharing switched on, a check on a real iPhone, prices checked against App Store Connect, Apple's badge, and the owner's go-ahead. The owner approved the buddy sharing wording in privacy.html (commit 8473352) on 23 Dec 2026; that covers the wording, not publishing.
+> - Before publishing: the app live with activity and gardens sharing switched on, a check on a real iPhone, prices checked against App Store Connect, Apple's badge, and the owner's go-ahead. The owner approved the buddy sharing wording in privacy.html (commit 8473352) on 23 Dec 2026; and the Strong or Weak wording (commit dea9647) the same day; both cover the wording, not publishing.
 
 > **22 Dec 2026: replaced.** The app's garden became a flat, still page (`docs/plans/garden-still-page.md` in the app repo), so the walled WebGL garden described below was removed. The site is now tulips on still water, one for each ayah, moving from night through morning and day and back to night.
 >
