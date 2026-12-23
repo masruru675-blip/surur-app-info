@@ -8,6 +8,69 @@
     </div>
   </section>
 
+  <section class="row is-tour" id="tour" data-tone="night">
+    <div>
+      <h2>Try the app</h2>
+      <p>Tap the phone, or choose a screen.</p>
+      <div class="seg" role="group" aria-label="Screen" data-seg="tour"><button type="button" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="record" aria-pressed="false">Record</button><button type="button" data-v="cycle" aria-pressed="false">Cycle</button><button type="button" data-v="progress" aria-pressed="false">Progress</button></div>
+      <div class="panes" data-show="today" aria-live="polite">
+        <div class="pane" data-pane="today" id="today">
+          <h3>Today and your plan</h3>
+          <p>Three parts: New is your next passage, Recent is what you memorised lately, and Older is everything else.</p>
+          <details class="more">
+        <summary>Days, reminders and goals</summary>
+        <ul class="facts">
+          <li>Choose your days and which way you memorise: towards An‑Naas, or back from it a surah at a time.</li>
+          <li>Turn on Recent to revise your last 5, 10 or 20 pages memorised in Surūr on each of your days, for up to 30 days.</li>
+          <li>Phone reminders are off by default. Gentle, Steady or Firm send one to three a day, only on your days, never in quiet hours, and none once you have recorded that day.</li>
+          <li>Goals track themselves from your records. There is no separate checklist to keep.</li>
+        </ul>
+      </details>
+        </div>
+        <div class="pane" data-pane="record" id="record">
+          <h3>Recording</h3>
+          <p>Tap record, choose the kind of practice, then the passage.</p>
+          <details class="more">
+        <summary>More about recording</summary>
+        <ul class="facts">
+          <li>Take a suggestion: continue from where you stopped, today’s parts, set work or last time.</li>
+          <li>Or find the place by surah, juz or page, then tap the first and last ayah. A place alone never means all of it.</li>
+          <li>Record work from earlier by tapping a day and a time. Future times are refused.</li>
+          <li>Undo keeps the original, marked corrected, and recalculates everything it affected.</li>
+        </ul>
+      </details>
+        </div>
+        <div class="pane" data-pane="cycle" id="cycle">
+          <h3>Revision cycle</h3>
+          <p>Your older memorisation, split into daily portions. Choose the number of days or the pages a day.</p>
+          <details class="more">
+        <summary>Order, size and missed days</summary>
+        <ul class="facts">
+          <li>Go in muṣḥaf order, or start with what has waited longest.</li>
+          <li>Portions are measured in lines and pages of your muṣḥaf, or in ayahs.</li>
+          <li>Mark a revision Strong or Weak if you want to. A weak one comes back on Today three of your days later. Only you see it.</li>
+          <li>A missed day stays open until you revise it, spread it over the days left or add it to today.</li>
+        </ul>
+      </details>
+        </div>
+        <div class="pane" data-pane="progress" id="progress">
+          <h3>Progress</h3>
+          <p>What you have memorised, what is due, and the 30 juz by what you hold and how fresh it is.</p>
+          <details class="more">
+        <summary>Charts and history</summary>
+        <ul class="facts">
+          <li>See what you memorised or revised over a week, a month, three months, a year or all time.</li>
+          <li>Measure in ayahs, lines or pages. Lines and pages come from your printed layout, never estimated.</li>
+          <li>Memorisation added without a date is never called overdue until you revise it.</li>
+          <li>The Journal keeps every month of your records, and each passage has its own history.</li>
+        </ul>
+      </details>
+        </div>
+      </div>
+    </div>
+    <figure class="phone" data-show="today"><div data-shot="today"><img src="assets/img/app-today.jpg" width="603" height="1311" alt="Today in Surūr. New is done. Recent is next: Al-Kahf 22–49 and Yaseen 1–24, 4.9 pages, with a Record button. A weak revision is done, and Older has 5.1 pages, day 2 of 14."><button type="button" data-go="record" aria-label="Record" class="is-hint" style="left:11.5%;top:44%;width:77%;height:6.5%"></button><button type="button" data-go="cycle" aria-label="Day 1 is open" style="left:10%;top:73.5%;width:40%;height:5%"></button><button type="button" data-go="progress" aria-label="Progress" style="left:23%;top:89.5%;width:17%;height:7.5%"></button><button type="button" data-go="record" aria-label="Record something" style="left:41%;top:88%;width:16%;height:8%"></button></div><div data-shot="record"><img src="assets/img/app-record.jpg" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continue from Yaseen 42, or the same as last time, Yaseen 38–41. Or find the place by surah, juz or page."><button type="button" data-go="today" aria-label="Back" style="left:4%;top:9.5%;width:24%;height:5%"></button><button type="button" data-go="today" aria-label="Close" style="left:81%;top:8.5%;width:14%;height:7%"></button></div><div data-shot="cycle"><img src="assets/img/app-cycle.jpg" width="603" height="1311" loading="lazy" alt="The revision cycle in Surūr: day 2 of 14, today’s portion of 5.1 pages, and a missed day that can be spread over 13 days or added to today."><button type="button" data-go="today" aria-label="Back to Today" style="left:4%;top:9.5%;width:24%;height:5%"></button><button type="button" data-go="record" aria-label="Record" style="left:9%;top:59.5%;width:82%;height:6.5%"></button></div><div data-shot="progress"><img src="assets/img/app-progress.jpg" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 72.6 of 604 pages memorised, 11.4 pages to revise today, 8.6 new pages in 30 days, 86 per cent of memorised ayahs revised in 30 days and 3 whole juz."><button type="button" data-go="today" aria-label="Today" style="left:5%;top:89.5%;width:17%;height:7.5%"></button><button type="button" data-go="record" aria-label="Record something" style="left:41%;top:88%;width:16%;height:8%"></button><button type="button" data-go="cycle" aria-label="To revise today" style="left:6%;top:51.5%;width:43%;height:16.5%"></button></div></figure>
+  </section>
+
   <section class="row is-wide" id="kinds" data-tone="night">
     <div>
       <h2>Three kinds of practice, counted separately</h2>
@@ -19,76 +82,6 @@
     </div>
   </section>
 
-  <section class="row" id="record" data-tone="night">
-    <div>
-      <h2>Recording</h2>
-      <p>Tap record, choose the kind of practice, then the passage.</p>
-      <details class="more">
-        <summary>More about recording</summary>
-        <ul class="facts">
-          <li>Take a suggestion: continue from where you stopped, today’s parts, set work or last time.</li>
-          <li>Or find the place by surah, juz or page, then tap the first and last ayah. A place alone never means all of it.</li>
-          <li>Record work from earlier by tapping a day and a time. Future times are refused.</li>
-          <li>Undo keeps the original, marked corrected, and recalculates everything it affected.</li>
-        </ul>
-      </details>
-    </div>
-    <figure class="phone">
-      <img src="assets/img/app-record.jpg" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continue from Yaseen 42, or the same as last time, Yaseen 38–41. Or find the place by surah, juz or page.">
-    </figure>
-  </section>
-
-  <section class="row" id="today" data-tone="night">
-    <div>
-      <h2>Today and your plan</h2>
-      <p>Three parts: New is your next passage, Recent is what you memorised lately, and Older is everything else.</p>
-      <details class="more">
-        <summary>Days, reminders and goals</summary>
-        <ul class="facts">
-          <li>Choose your days and which way you memorise: towards An‑Naas, or back from it a surah at a time.</li>
-          <li>Turn on Recent to revise your last 5, 10 or 20 pages memorised in Surūr on each of your days, for up to 30 days.</li>
-          <li>Phone reminders are off by default. Gentle, Steady or Firm send one to three a day, only on your days, never in quiet hours, and none once you have recorded that day.</li>
-          <li>Goals track themselves from your records. There is no separate checklist to keep.</li>
-        </ul>
-      </details>
-    </div>
-    <figure class="phone"><img src="assets/img/app-today.jpg" width="603" height="1311" loading="lazy" alt="Today in Surūr. New is done. Recent is next: Al-Kahf 22–49 and Yaseen 1–24, 4.9 pages, with a Record button. A weak revision is done, and Older has 5.1 pages, day 2 of 14."></figure>
-  </section>
-
-  <section class="row" id="cycle" data-tone="morning">
-    <div>
-      <h2>Revision cycle</h2>
-      <p>Your older memorisation, split into daily portions. Choose the number of days or the pages a day.</p>
-      <details class="more">
-        <summary>Order, size and missed days</summary>
-        <ul class="facts">
-          <li>Go in muṣḥaf order, or start with what has waited longest.</li>
-          <li>Portions are measured in lines and pages of your muṣḥaf, or in ayahs.</li>
-          <li>Mark a revision Strong or Weak if you want to. A weak one comes back on Today three of your days later. Only you see it.</li>
-          <li>A missed day stays open until you revise it, spread it over the days left or add it to today.</li>
-        </ul>
-      </details>
-    </div>
-    <figure class="phone"><img src="assets/img/app-cycle.jpg" width="603" height="1311" loading="lazy" alt="The revision cycle in Surūr: day 2 of 14, today’s portion of 5.1 pages, and a missed day that can be spread over 13 days or added to today."></figure>
-  </section>
-
-  <section class="row" id="progress" data-tone="morning">
-    <div>
-      <h2>Progress</h2>
-      <p>What you have memorised, what is due, and the 30 juz by what you hold and how fresh it is.</p>
-      <details class="more">
-        <summary>Charts and history</summary>
-        <ul class="facts">
-          <li>See what you memorised or revised over a week, a month, three months, a year or all time.</li>
-          <li>Measure in ayahs, lines or pages. Lines and pages come from your printed layout, never estimated.</li>
-          <li>Memorisation added without a date is never called overdue until you revise it.</li>
-          <li>The Journal keeps every month of your records, and each passage has its own history.</li>
-        </ul>
-      </details>
-    </div>
-    <figure class="phone"><img src="assets/img/app-progress.jpg" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 72.6 of 604 pages memorised, 11.4 pages to revise today, 8.6 new pages in 30 days, 86 per cent of memorised ayahs revised in 30 days and 3 whole juz."></figure>
-  </section>
-
   <section class="row" id="garden" data-tone="day">
     <div>
       <h2>The garden</h2>
@@ -98,6 +91,9 @@
         <li>Its colour is deepest on the day you revise, then pales over about a month. An outline means the surah is due.</li>
         <li>Open a bed to see how much you know and when you last revised it, and record revision from there.</li>
       </ul>
+      <h3 id="look">Five skins</h3>
+      <p class="out" data-skin-plant aria-live="polite">Orange trees</p>
+      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-v="night" data-plant="Orange trees" aria-pressed="true">Qiyam</button><button type="button" data-v="ward" data-plant="Roses" aria-pressed="false">Ward</button><button type="button" data-v="riwaya" data-plant="Olive trees" aria-pressed="false">Riwaya</button><button type="button" data-v="hajar" data-plant="Cypresses" aria-pressed="false">Hajar</button><button type="button" data-v="bahr" data-plant="Palms" aria-pressed="false">Bahr</button></div>
     </div>
     <canvas class="beds" data-garden="mine" data-air role="img" aria-label="The garden in Surūr: a bed for each surah of Juz 28 to 30 and three others. Beds revised lately are deep blue, others are pale, and three are outlined as due."></canvas>
   </section>
@@ -159,16 +155,6 @@
           <li>Export a readable spreadsheet or a full copy of your data at any time.</li>
         </ul>
       </details>
-    </div>
-  </section>
-
-  <section class="top-scene is-skins" id="look" data-tone="night">
-    <canvas data-garden="87-90" data-air data-days="40" aria-hidden="true"></canvas>
-    <div>
-      <h2>Five skins</h2>
-      <p>Each has its own plant, and morning, day and night colours.</p>
-      <p class="out" data-skin-plant aria-live="polite">Orange trees</p>
-      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-v="night" data-plant="Orange trees" aria-pressed="true">Qiyam</button><button type="button" data-v="ward" data-plant="Roses" aria-pressed="false">Ward</button><button type="button" data-v="riwaya" data-plant="Olive trees" aria-pressed="false">Riwaya</button><button type="button" data-v="hajar" data-plant="Cypresses" aria-pressed="false">Hajar</button><button type="button" data-v="bahr" data-plant="Palms" aria-pressed="false">Bahr</button></div>
     </div>
   </section>
 

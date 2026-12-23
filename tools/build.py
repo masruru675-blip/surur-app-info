@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 57
+V = 60
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -20,6 +20,26 @@ RELEASED = False
 LINKS = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"), ("faq.html", "Questions"),
          ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
 BAR = ["how-it-works.html", "pricing.html", "faq.html"]
+
+# The home page's scene: the garden, and a phone that shows the app. The Revision cycle and Activity screens are the app's own, rebuilt so they can answer to the visitor.
+STAGE = f"""<canvas id="grove" aria-hidden="true"></canvas>
+<div class="device">
+  <img class="is-hero" src="assets/img/app-today.jpg?v={{{{V}}}}" width="603" height="1311" alt="" aria-hidden="true">
+  <div class="shot is-cycle" inert>
+    <div class="head" aria-hidden="true"></div>
+    <div class="ring"><svg viewBox="0 0 196 196" aria-hidden="true"><g data-ring></g></svg><p><b>1</b><span data-of>of 7</span><i data-share>0%</i></p></div>
+    <div class="card"><p class="line"><span>Today</span><span data-size></span></p><p class="passage" data-passage></p><div class="track"><i></i></div><button type="button" data-act="record">Record</button><p class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.5 14.2L6.3 12l1.5-1.5 2.7 2.7 5.700-5.700 1.500 1.500z"/></svg>Done</p></div>
+    <div class="card is-next"><p class="line"><span>Day 2</span><span data-size2></span></p><p data-passage2></p></div>
+    <div class="card is-next"><p class="line"><span>Day 3</span><span data-size3></span></p><p data-passage3></p></div>
+  </div>
+  <div class="shot is-checked" aria-hidden="true">
+    <div class="head"></div><p class="back">Today</p><h3>All activity</h3>
+    <h5>Today</h5><div class="log"><i></i><div><p class="line"><b>Revision</b><span>18:30</span></p><p data-passage></p><p class="small" data-size></p><p class="state"><span>Waiting for Maryam</span><span>Approved by Maryam</span></p></div></div>
+    <h5>Yesterday</h5><div class="log is-new"><i></i><div><p class="line"><b>Already memorised</b><span>20:05</span></p><p data-held></p><p class="small" data-held-size></p></div></div>
+  </div>
+</div>
+<div id="svh"></div><div class="on" aria-hidden="true"></div><p class="bed-name" aria-hidden="true"><b></b><span lang="ar" dir="rtl"></span></p><p class="sr-only" id="live" aria-live="polite"></p>"""
+
 
 def store():
     """The download buttons. The home page marks each with data-store, so the bar never repeats one already on screen."""
@@ -71,7 +91,7 @@ def page(name, meta, body):
     body = re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', body)  # so a replaced picture is fetched again
     here = lambda href: ' aria-current="page"' if href == name else ""
     if home:
-        bar = '<a class="how" href="how-it-works.html">How it works</a>'
+        bar = '<button type="button" class="sound" aria-pressed="false" aria-label="Sound" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="waves" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a class="how" href="how-it-works.html">How it works</a>'
     else:
         bar = '<nav aria-label="Main">' + "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if h in BAR) + "</nav>"
     foot = "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if not (home and h in ("index.html", "delete-account.html")))
@@ -102,11 +122,11 @@ def page(name, meta, body):
 {schema}<script src="assets/site.js?v={V}" defer></script>
 <script src="assets/quran-data.js?v={V}" defer></script>
 <script src="assets/garden-plan.js?v={V}" defer></script>
-<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else ''}
+<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/sound.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else ''}
 </head>
 <body class="{'home' if home else 'sub'}">
 <a class="skip" href="#main">Skip to content</a>
-{f'<canvas id="grove" aria-hidden="true"></canvas><div class="device" aria-hidden="true"><img class="is-today" src="assets/img/app-today.jpg?v={V}" width="603" height="1311" alt=""><img class="is-progress" src="assets/img/app-progress.jpg?v={V}" width="603" height="1311" alt=""></div><div id="svh"></div><div class="on" aria-hidden="true"></div><p class="sr-only" id="live" aria-live="polite"></p>' if home else ''}
+{STAGE.replace('{{V}}', str(V)) if home else ''}
 <header class="bar" data-bar>
   <a class="mark" href="{'#top' if home else 'index.html'}">Surūr</a>
   <span class="top">{bar}{store()["{{STORE_BAR}}"]}</span>

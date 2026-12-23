@@ -162,3 +162,11 @@ The owner found the flying seeds off-putting, so they are gone (this replaces th
 - App screens are left out, or cropped to the part that matters (Today). `data-narrow` gives a scene a different view on phones.
 - With no cursor, the view drifts slowly and leans with a sideways drag.
 - The demonstrations use Juz 28 to 30 (831 lines, 1,132 ayahs). Free and Premium are explained only on Pricing and in one answer.
+
+## One day, 23 December 2026
+
+- Home is seven screens: opening, choose the juz you know (any mix), today's revision with Record, have someone check it, watch your garden grow, revise to keep it bright, the whole Qur’an.
+- Buddies do not revise together in the app. They see what you choose to share and can approve what you record, so the site says only that.
+- Desktop has its own layout: words left, a full phone, the garden on the right. Names show on hover, or on touch and hold.
+- How it works opens with one phone to tap through (Today, Record, Cycle, Progress) in place of four long sections.
+- Not checked by Claude: smoothness on a real iPhone, and how the sound actually sounds.

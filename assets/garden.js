@@ -43,8 +43,8 @@
 
   // ---------- On the graphics chip ----------
   var HEAD = '#version 300 es\nprecision highp float; precision highp sampler2DArray;\n';
-  var AIR = 'uniform vec2 res; uniform float t, q, roof, still; uniform vec3 fresh1, shade, sun, white; uniform sampler2D lines;\n' +
-    'float fade(float y) { return smoothstep(roof - 30.0, roof + 4.0, y); }\n' +
+  var AIR = 'uniform vec2 res; uniform float t, q, roof, wall, still; uniform vec3 fresh1, shade, sun, white; uniform sampler2D lines;\n' +
+    'float fade(vec2 p) { return smoothstep(roof - 30.0, roof + 4.0, p.y) * smoothstep(wall - 90.0, wall + 10.0, p.x); }\n' +
     'float dice(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' +
     'float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dice(i), dice(i + vec2(1, 0)), f.x), mix(dice(i + vec2(0, 1)), dice(i + vec2(1, 1)), f.x), f.y); }\n' +
     'float mist(vec2 p) { vec2 u = p * 0.009 * min(1.0, 620.0 / res.x + 0.25) + 40.0; mat2 turn = mat2(0.8, 0.6, -0.6, 0.8); float fold = soft(turn * u * 1.3 + vec2(-t * 0.05, t * 0.03)); float n = soft(u + vec2(t * 0.07, 0) + fold) * 0.55 + soft(turn * u * 2.3 + vec2(t * 0.11, -t * 0.04) + fold) * 0.3 + soft(turn * turn * u * 4.6 + fold) * 0.15;\n' +
@@ -52,7 +52,7 @@
     '  return smoothstep(0.25, 0.9, n) * mix(0.2, 0.6, q) * mix(0.55, 1.0, smoothstep(0.0, res.y * 0.3, p.y)) + ray * ray * mix(0.1, 0.45, q) * max(0.0, 1.0 - p.y / (res.y * 0.8)); }\n' +
     // Light from the top left, light through the lattice, and mist over the ground.
     'vec3 lit(vec3 c, vec2 p) { float d = length(p - vec2(res.x * 0.12, -40.0)) / (max(res.x, res.y) * 1.15); c = mix(c, sun, mix(0.14 * max(0.0, 1.0 - d / 0.45), 0.2 * max(0.0, 1.0 - d / 0.5), q)); c = mix(c, shade, mix(0.31 * clamp((d - 0.45) / 0.55, 0.0, 1.0), 0.06 * clamp((d - 0.62) / 0.38, 0.0, 1.0), q));\n' +
-    '  float band = 0.5 + 0.5 * sin(p.x * 0.012 + p.y * 0.009 - t * 0.42), l = texture(lines, (p + vec2(t * 2.6, t * 1.7)) / 62.0).a * (0.3 + 0.7 * band * band * band) * mix(0.3, 0.8, smoothstep(roof - 60.0, roof + 60.0, p.y)); c = mix(c + fresh1 * l * 0.2, mix(c, fresh1, l * 0.3), q);\n' +
+    '  float band = 0.5 + 0.5 * sin(p.x * 0.012 + p.y * 0.009 - t * 0.42), l = texture(lines, (p + vec2(t * 2.6, t * 1.7)) / 62.0).a * (0.3 + 0.7 * band * band * band) * mix(0.3, 0.8, fade(p)); c = mix(c + fresh1 * l * 0.2, mix(c, fresh1, l * 0.3), q);\n' +
     '  float m = clamp(mist(p), 0.0, 1.0); return mix(c + fresh1 * m * (1.0 - c), mix(c, white, m), q); }\n';
   var QUAD = 'const vec2 Z[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(0, 1), vec2(1, 1));\nvec4 at(vec2 p, vec2 r) { return vec4(p.x / r.x * 2.0 - 1.0, 1.0 - p.y / r.y * 2.0, 0, 1); }\n';
   var GROUND = [HEAD + 'uniform vec2 res; out vec2 p;\n' + QUAD + 'void main() { p = Z[gl_VertexID] * res; gl_Position = at(p, res); }',
@@ -65,17 +65,17 @@
     '  vec2 v = vec2(size.x * 0.35, size.y); float g = clamp(dot(l, v) / dot(v, v), 0.0, 1.0); vec3 c = lit(mix(soil, mix(soil, fresh1, 0.125), g < 0.45 ? g * 0.78 : 0.35 + (g - 0.45) * 1.18), p);\n' +
     '  float edge = clamp(1.0 - abs(d - 0.3) / 0.8, 0.0, 1.0), lip = clamp(1.0 - abs(d + 0.9) / 0.8, 0.0, 1.0); vec2 w = vec2(size.x * 0.6, size.y); float k = clamp(dot(l, w) / dot(w, w), 0.0, 1.0);\n' +
     '  c = mix(c, vec3(1), lip * mix(mix(0.3, 0.04, k), mix(0.95, 0.2, k), q)); vec4 a = vec4(c * inside, inside); vec3 e = mix(path, fresh1, 0.46); a = mix(a, vec4(e, 1), edge * mix(0.55, 0.8, q)); a = mix(a, vec4(dueLine, 1), due * clamp(1.6 - abs(d), 0.0, 1.0));\n' +
-    '  float dark = (1.0 - smoothstep(-3.0, 7.0, box(l - vec2(1.5, 3.0), r))) * mix(0.5, 0.2, q); a += vec4(shade * dark, dark) * (1.0 - a.a); o = a * fade(p.y) * seen; }'];
-  var TREES = [HEAD + 'layout(location=0) in vec4 T; layout(location=1) in vec3 D; layout(location=2) in float bed; uniform vec2 res; uniform vec3 cam, touch; uniform float t, still, opened, dim, halo, q, crown; out vec2 u, p; flat out float leaf; out float strong, seen, glint;\n' + QUAD +
+    '  float dark = (1.0 - smoothstep(-3.0, 7.0, box(l - vec2(1.5, 3.0), r))) * mix(0.5, 0.2, q); a += vec4(shade * dark, dark) * (1.0 - a.a); o = a * fade(p) * seen; }'];
+  var TREES = [HEAD + 'layout(location=0) in vec4 T; layout(location=1) in vec3 D; layout(location=2) in float bed; uniform vec2 res; uniform vec3 cam, touch, hand; uniform float t, still, opened, dim, halo, q, crown; out vec2 u, p; flat out float leaf; out float strong, seen, glint;\n' + QUAD +
     'void main() { vec2 c = Z[gl_VertexID]; float x = clamp(D.x, 0.0, 1.0), pop = 1.0 + 2.2 * pow(x - 1.0, 3.0) + 1.2 * pow(x - 1.0, 2.0), R = T.z * cam.x; bool bare = D.x < 0.002; vec2 foot = T.xy * cam.x + cam.yz; float s = (0.45 + 0.55 * D.y) * pop;\n' +
-    '  float g = sin(foot.x * 0.017 + foot.y * 0.011 - t * 1.05) * 0.62 + sin(foot.x * 0.052 - foot.y * 0.031 - t * 1.9) * 0.38; g *= 0.6 + 0.4 * sin(t * 0.21 + foot.y * 0.006); vec2 f = foot - touch.xy; float far = length(f), ring = (far - touch.z * 260.0) / 46.0, push = touch.z < 0.0 ? 0.0 : exp(-ring * ring) * exp(-touch.z * 1.3); g = still > 0.5 ? 0.0 : g;\n' +
-    '  glint = 1.0 + mix(0.1, 0.07, q) * g + 0.35 * push; strong = D.z; leaf = bare ? -1.0 : T.w; seen = bed == opened ? 1.0 : 1.0 - dim; u = c;\n' +
+    '  float g = sin(foot.x * 0.017 + foot.y * 0.011 - t * 1.05) * 0.62 + sin(foot.x * 0.052 - foot.y * 0.031 - t * 1.9) * 0.38; g *= 0.6 + 0.4 * sin(t * 0.21 + foot.y * 0.006); vec2 f = foot - touch.xy; float far = length(f), ring = (far - touch.z * 260.0) / 46.0, push = touch.z < 0.0 ? 0.0 : exp(-ring * ring) * exp(-touch.z * 1.3); g = still > 0.5 ? 0.0 : g; vec2 away = foot - hand.xy; float lean = still > 0.5 ? 0.0 : hand.z * exp(-dot(away, away) / 7000.0);\n' +
+    '  glint = 1.0 + mix(0.1, 0.07, q) * g + 0.35 * push + 0.16 * lean; strong = D.z; leaf = bare ? -1.0 : T.w; seen = bed == opened ? 1.0 : 1.0 - dim; u = c;\n' +
     '  if (halo > 0.5) { p = foot - vec2(0, q < 0.5 ? R * crown * s : 0.0) + (c * 2.0 - 1.0) * R * 2.6 * s; if (bare) p = vec2(-99); }\n' +
-    '  else { vec2 l = vec2(-1.75, -3.55) + c * vec2(3.85, 3.95); float h = max(0.0, -l.y) / 3.5; p = foot + l * R * (bare ? 1.0 : s); p.x += pow(h, 1.4) * (g + push * 2.0 * f.x / max(far, 1.0)) * min(R * 0.24, 13.0) * s; }\n' +
+    '  else { vec2 l = vec2(-1.75, -3.55) + c * vec2(3.85, 3.95); float h = max(0.0, -l.y) / 3.5; p = foot + l * R * (bare ? 1.0 : s); p.x += pow(h, 1.4) * (g + push * 2.0 * f.x / max(far, 1.0) + lean * 1.9 * away.x / (abs(away.x) + 24.0)) * min(R * 0.24, 13.0) * s; }\n' +
     '  gl_Position = at(p, res); }',
-    HEAD + 'uniform sampler2DArray art; uniform float q, roof, halo, marks, soft; uniform vec3 glow; in vec2 u, p; flat in float leaf; in float strong, seen, glint; out vec4 o;\n' +
+    HEAD + 'uniform sampler2DArray art; uniform float q, roof, wall, halo, marks, soft; uniform vec3 glow; in vec2 u, p; flat in float leaf; in float strong, seen, glint; out vec4 o;\n' +
     'vec4 one(float k) { return leaf < 0.0 ? texture(art, vec3(u, 16.0 + k)) * marks : mix(texture(art, vec3(u, k * 8.0 + leaf), -0.6), texture(art, vec3(u, k * 8.0 + 4.0 + leaf), -0.6), strong); }\n' +
-    'void main() { float f = smoothstep(roof - 30.0, roof + 4.0, p.y) * seen; if (halo > 0.5) { float d = length(u * 2.0 - 1.0), a = d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55); a *= strong * f * soft; o = q < 0.5 ? vec4(glow * a * 0.15 * (1.0 - q * 2.0), 0) : vec4(glow, 1) * a * 0.6 * (q * 2.0 - 1.0); return; }\n' +
+    'void main() { float f = smoothstep(roof - 30.0, roof + 4.0, p.y) * smoothstep(wall - 90.0, wall + 10.0, p.x) * seen; if (halo > 0.5) { float d = length(u * 2.0 - 1.0), a = d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55); a *= strong * f * soft; o = q < 0.5 ? vec4(glow * a * 0.15 * (1.0 - q * 2.0), 0) : vec4(glow, 1) * a * 0.6 * (q * 2.0 - 1.0); return; }\n' +
     '  vec4 c = q < 0.004 ? one(0.0) : q > 0.996 ? one(1.0) : mix(one(0.0), one(1.0), q); o = vec4(min(c.rgb * glint, vec3(c.a)), c.a) * f; }'];
   var BITS = [HEAD + 'layout(location=0) in vec4 S; layout(location=1) in vec4 K; layout(location=2) in vec3 C; uniform vec2 res; out vec2 u; out vec4 k; out vec3 c;\n' + QUAD + 'void main() { u = Z[gl_VertexID]; k = K; c = C; vec2 l = (u * 2.0 - 1.0) * S.zw; float a = cos(K.z), b = sin(K.z); gl_Position = at(S.xy + vec2(l.x * a - l.y * b, l.x * b + l.y * a), res); }',
     HEAD + 'uniform sampler2DArray birds; in vec2 u; in vec4 k; in vec3 c; out vec4 o; void main() { float d = length(u * 2.0 - 1.0), a = k.x >= 0.0 ? texture(birds, vec3(u, k.x)).a : k.x > -1.5 ? (d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55)) : smoothstep(1.0, 0.8, d); a *= k.y; o = vec4(c * a, a * (1.0 - k.w)); }'];
@@ -86,9 +86,9 @@
     var gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' }), me = this; if (!gl) return;
     var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = 2, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
     var surahs = opts.surahs || AY.map(function (_, i) { return i + 1; }), from = [], total = 0; surahs.forEach(function (n) { from.push(total); total += AY[n - 1]; });
-    var beds = [], trees = new Float32Array(total * 4), live = new Float32Array(total * 3), whose = new Float32Array(total), due = {}, rank = null;
+    var beds = [], trees = new Float32Array(total * 4), live = new Float32Array(total * 3), whose = new Float32Array(total), due = {}, seq = null;
     var onTo = new Float32Array(total), onAt = new Float64Array(total), grow = new Float32Array(total), growTo = new Float32Array(total).fill(0.4), deep = new Float32Array(total), deepTo = new Float32Array(total), deepAt = new Float64Array(total), stale = true;
-    var cam = { scale: 1, x: 0, y: 0 }, was = cam, aim = null, aimAt = 0, aimFor = 0, roof = -99, roofTo = -99, dim = 0, dimTo = 0, opened = -1, marks = 0, marksTo = 0, made = {}, tex = null, kept = {};
+    var cam = { scale: 1, x: 0, y: 0 }, was = cam, aim = null, aimAt = 0, aimFor = 0, roof = -99, roofTo = -99, wall = -999, wallTo = -999, hand = [0, 0, 0], handTo = [0, 0, 0], dim = 0, dimTo = 0, opened = -1, marks = 0, marksTo = 0, made = {}, tex = null, kept = {};
     surahs.forEach(function (n, b) { for (var i = 0; i < AY[n - 1]; i++) whose[from[b] + i] = b; });
 
     function program(src) {
@@ -118,7 +118,7 @@
       beds.forEach(function (b, k) { P.grove(surahs[k], AY[surahs[k] - 1], b, SKINS[skin].plant).forEach(function (p) { var i = (from[k] + p.index) * 4; trees[i] = p.x; trees[i + 1] = p.y; trees[i + 2] = p.r; trees[i + 3] = p.variant; }); });
       if (bed0 >= 0) { // trees in the order they bloom, spreading out from one bed
         var c = beds[bed0], cx = c.x + c.width / 2, cy = c.y + c.height / 2, order = []; for (var i = 0; i < total; i++) order.push([whose[i] === bed0 ? -1 : (surahs[whose[i]] < near0 ? 1e6 : 0) + Math.hypot(trees[i * 4] - cx, trees[i * 4 + 1] - cy), i]);
-        order.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); rank = new Int32Array(total); order.forEach(function (o, k) { rank[o[1]] = k; });
+        order.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); seq = order.map(function (o) { return o[1]; });
       }
       place();
     }
@@ -154,19 +154,26 @@
       var now = clock() + (o.wait || 0);
       each(n, function (k, i, m) {
         var at = now + (o.ms || 0) * i / m;
-        if (o.count !== undefined) { var on = i < o.count ? 1 : 0; if (onTo[k] !== on) { onTo[k] = on; onAt[k] = at; } }
+        if (o.at) at = now + o.at(i, k);
+        if (o.count !== undefined || o.on) { var on = (o.on ? o.on(i, k) : i < o.count) ? 1 : 0; if (onTo[k] !== on) { onTo[k] = on; onAt[k] = at; } }
         if (o.grow !== undefined) growTo[k] = clamp(of(o.grow, i, k)); if (o.fresh !== undefined) { var f = clamp(of(o.fresh, i, k)); if (deepTo[k] !== f || o.again) { deepTo[k] = f; deepAt[k] = at; } }
         if (o.now) { live[k * 3] = onTo[k]; grow[k] = growTo[k]; deep[k] = deepTo[k]; }
       }); if (o.marks !== undefined) marksTo = o.marks ? 1 : 0; stale = true; kick();
     };
-    /** The first `n` of the 6,236 to bloom, outwards from the first bed. */
-    me.crowd = function (n) { if (!rank) return; var now = clock(); for (var i = 0; i < total; i++) { if (whose[i] === bed0) continue; var on = rank[i] < n ? 1 : 0; if (onTo[i] !== on) { onTo[i] = on; onAt[i] = on ? now : 0; } } stale = true; kick(); };
+    /** `n` of the 6,236 in bloom: those `keep` says are already there, then the rest outwards from the first bed. */
+    me.crowd = function (n, keep) { if (!seq) return; var now = clock(), left = n, i, k; for (k = 0; k < total; k++) if (keep(k)) left--; for (k = 0; k < total; k++) { i = seq[k]; var on = keep(i) || left-- > 0 ? 1 : 0; if (onTo[i] !== on) { onTo[i] = on; onAt[i] = on ? now : 0; } } stale = true; kick(); };
     me.first = function (n, from) { bed0 = surahs.indexOf(n); near0 = from || 1; };
     me.due = function (list) { due = {}; list.forEach(function (n) { due[n] = true; }); place(); };
     me.open = function (n, amount) { opened = n ? surahs.indexOf(n) : -1; dimTo = n ? amount : 0; kick(); };
     me.light = function (tone) { nightTo = tone === 'night' ? 0 : 1; kick(); };
     me.skin = function (s) { if (s === skin) return; skin = s; made = {}; tile(); layout(); for (var i = 0; i < total; i++) { live[i * 3] = 0; onAt[i] = clock() + 500 * (i / total); } stale = true; kick(); };
     me.roof = function (y, now) { roofTo = y; if (now) roof = y; kick(); };
+    /** How far in from the left the garden begins, on a wide screen. */
+    me.wall = function (x, now) { wallTo = x; if (now) wall = x; kick(); };
+    /** Where the mouse is. Trees lean away from it. */
+    me.hand = function (x, y, on) { if (on) { handTo = [x, y, 1]; } else handTo = [handTo[0], handTo[1], 0]; kick(); };
+    /** The surah whose bed is here, and where that bed is on screen. */
+    me.at = function (x, y) { if (y < roof || x < wall - 20) return null; var u = (x - cam.x) / cam.scale, v = (y - cam.y) / cam.scale; for (var i = 0; i < beds.length; i++) { var b = beds[i]; if (u >= b.x && u <= b.x + b.width && v >= b.y && v <= b.y + b.height) return { surah: surahs[i], x: b.x * cam.scale + cam.x, y: b.y * cam.scale + cam.y, w: b.width * cam.scale, h: b.height * cam.scale }; } return null; };
     me.resize = function (box) { var changed = size(), b = box(W, H), same = area && ['x', 'y', 'w', 'h'].every(function (k) { return Math.abs(area[k] - b[k]) < 1; }); if (!changed && same) return false; area = b; layout(); kick(); return true; };
 
     // ---------- Each frame ----------
@@ -177,8 +184,8 @@
       gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
       function use(k) {
         var p = kept[k], u = p.u; gl.useProgram(p.p); function f1(n, v) { if (u[n]) gl.uniform1f(u[n], v); } function f3(n, v) { if (u[n]) gl.uniform3f(u[n], v[0], v[1], v[2]); }
-        if (u.res) gl.uniform2f(u.res, W, H); f1('t', t); f1('q', q); f1('roof', roof); f1('still', far); f1('opened', opened); f1('dim', dim); f1('marks', marks); f1('soft', Math.min(1, 5 / cam.scale)); f1('corner', S.corner * (cam.scale > 1.5 ? 1.7 : 1)); f1('crown', { orange: 1.8, olive: 1.75, cypress: 2, rose: 0.85, palm: 2.35 }[S.plant]);
-        f3('cam', [cam.scale, cam.x, cam.y]); f3('touch', touch[2] < 0 ? touch : [touch[0], touch[1], (now - touch[2]) / 1000]); f3('fresh1', fresh1); f3('path', blend('path')); f3('soil', blend('soil')); f3('dueLine', blend('due')); f3('shade', mix([0, 0, 0], rgb(b.shadow.color), q)); f3('sun', mix(rgb('#AFC3FF'), rgb('#FFF6D6'), q)); f3('white', [1, 1, 1]); f3('glow', q < 0.5 ? fresh1 : mix(rgb(b.light), [1, 1, 1], 0.88));
+        if (u.res) gl.uniform2f(u.res, W, H); f1('t', t); f1('q', q); f1('roof', roof); f1('wall', wall); f1('still', far); f1('opened', opened); f1('dim', dim); f1('marks', marks); f1('soft', Math.min(1, 5 / cam.scale)); f1('corner', S.corner * (cam.scale > 1.5 ? 1.7 : 1)); f1('crown', { orange: 1.8, olive: 1.75, cypress: 2, rose: 0.85, palm: 2.35 }[S.plant]);
+        f3('cam', [cam.scale, cam.x, cam.y]); f3('touch', touch[2] < 0 ? touch : [touch[0], touch[1], (now - touch[2]) / 1000]); f3('hand', hand); f3('fresh1', fresh1); f3('path', blend('path')); f3('soil', blend('soil')); f3('dueLine', blend('due')); f3('shade', mix([0, 0, 0], rgb(b.shadow.color), q)); f3('sun', mix(rgb('#AFC3FF'), rgb('#FFF6D6'), q)); f3('white', [1, 1, 1]); f3('glow', q < 0.5 ? fresh1 : mix(rgb(b.light), [1, 1, 1], 0.88));
         if (u.art) gl.uniform1i(u.art, 0); if (u.lines) gl.uniform1i(u.lines, 1); if (u.birds) gl.uniform1i(u.birds, 2); return f1;
       }
       if (opts.ground) { use('ground'); gl.bindVertexArray(vao.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
@@ -210,7 +217,7 @@
       if (gap < 150 && !skew) { slowFor = Math.max(0, slowFor + (gap > 42 ? 1 : -1)); if (slowFor > 24 && sharp > 1.2) { slowFor = 0; sharp = sharp > 1.6 ? 1.5 : 1.2; size(true); } }
       if (me.ontick) me.ontick(now);
       var slow = still ? 1 : 1 - Math.exp(-dt / 420), quick = still ? 1 : 1 - Math.exp(-dt / 240), busy = false;
-      night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 480)); roof = near(roof, roofTo, quick); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
+      night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 480)); roof = near(roof, roofTo, quick); wall = near(wall, wallTo, slow); hand = [0, 1, 2].map(function (i) { return near(hand[i], handTo[i], i < 2 && hand[2] < 0.02 ? 1 : 1 - Math.exp(-dt / 110)); }); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
       if (aim) { var k = aimFor ? ease((now - aimAt) / aimFor) : 1; cam = me.between(was, aim, k); }
       for (var i = 0; i < total; i++) {
         var j = i * 3, on = live[j], g = grow[i], f = deep[i];

@@ -14,10 +14,18 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); show(); });
     others.forEach(function (o) { io.observe(o); }); document.addEventListener('scene', show);
   }
+  // The app's screens on How it works: a tap on the phone goes where it goes in the app.
+  function tour(to) { [].forEach.call(document.querySelectorAll('.is-tour [data-show]'), function (e) { e.dataset.show = to; }); [].forEach.call(document.querySelectorAll('[data-shot]'), function (e) { e.inert = e.dataset.shot !== to; }); }
+  if (document.querySelector('.is-tour')) {
+    var open = function (to) { var b = document.querySelector('[data-seg="tour"] [data-v="' + to + '"]'); if (b) b.click(); return !!b; };
+    document.querySelector('.phone[data-show]').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { e.currentTarget.classList.add('is-used'); open(b.dataset.go); } });
+    tour('today'); var asked = location.hash.slice(1); setTimeout(function () { if (/^(record|today|cycle|progress)$/.test(asked) && open(asked)) document.getElementById('tour').scrollIntoView(); }, 0);
+  }
   [].forEach.call(document.querySelectorAll('[data-seg]'), function (seg) {
     var all = [].slice.call(seg.querySelectorAll('button'));
     all.forEach(function (b) { b.addEventListener('click', function () {
       all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      if (seg.dataset.seg === 'tour') tour(b.dataset.v);
       if (seg.dataset.seg === 'share') seg.nextElementSibling.dataset.share = b.dataset.v;
     }); });
   });
