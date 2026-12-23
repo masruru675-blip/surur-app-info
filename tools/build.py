@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 78
+V = 79
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -106,13 +106,13 @@ def page(name, meta, body):
 <meta name="theme-color" content="{"#1A2036" if home else "#0C0F1A"}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
-<meta property="og:title" content="{html.escape(title)}">
-<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:title" content="{html.escape(meta.get("card", title))}">
+<meta property="og:description" content="{html.escape(meta.get("card_text", desc))}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}assets/img/og.jpg">
+<meta property="og:image" content="{BASE}assets/img/link-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Surūr. Keep track of your hifdh. A garden at night, with a bed for each surah and a tree for each ayah.">
+<meta property="og:image:alt" content="Surūr. Know what to revise today. The app’s Today screen in a garden at night.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
