@@ -101,6 +101,8 @@
   // On a phone each swipe is one slow flight through the garden. In Low Power Mode an iPhone lets a page draw only 30 times a second, but moves finished
   // pictures at full speed. So the garden is drawn where the flight starts and ends (and halfway, on a long one) and the browser moves those pictures.
   // The closest picture lies on top with soft edges, and shows once it is large enough. `flight` is the one under way.
+  // The mist and the pattern are in those pictures too, so the first and last moments blend from and into the live garden. A short move has no zoom
+  // to hide a sliding background, so there the garden itself is drawn moving and the background stays where it is.
   var sky = null, veil = null, shots = [], flight = null;
   function pose(n) { if (n === 'record') return view.record(grownTo); if (!poses[n]) poses[n] = n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
   function follow() { w.look(pose(name)); }
@@ -108,19 +110,22 @@
   // Before anything in the garden changes: a picture of it as it is now, from wherever the last flight has got to.
   var left = null;
   function leave() {
-    if (!sky) { sky = document.createElement('div'); sky.className = 'sky'; cv.parentNode.insertBefore(sky, cv); sky.appendChild(cv); for (var n = 0; n < 2; n++) { shots.push(document.createElement('canvas')); shots[n].className = 'shot-of'; shots[n].setAttribute('aria-hidden', 'true'); sky.appendChild(shots[n]); } veil = document.createElement('div'); veil.className = 'veil'; sky.appendChild(veil); }
+    if (!sky) { sky = document.createElement('div'); sky.className = 'sky'; cv.parentNode.insertBefore(sky, cv); sky.appendChild(cv); for (var n = 0; n < 3; n++) { shots.push(document.createElement('canvas')); shots[n].className = 'shot-of'; shots[n].setAttribute('aria-hidden', 'true'); sky.appendChild(shots[n]); } veil = document.createElement('div'); veil.className = 'veil'; sky.appendChild(veil); }
     var from = pose(name), moving = !!flight; if (moving) { var p = Math.min(1, (performance.now() - flight.start) / flight.ms); from = w.between(flight.from, flight.to, flight.curve(p)); land(); }
-    w.shot(from, shots[0]); left = { view: from, moving: moving };
+    w.shot(from, shots[0]); left = { view: from, moving: moving, name: name };
   }
   function fly() {
     var from = left.view, moving = left.moving, to = pose(name), top = unders[cur];
     var far = Math.abs(Math.log(to.scale / from.scale)); if (far < 0.01 && Math.hypot(to.x - from.x, to.y - from.y) < 4) { w.look(to, 0); w.roof(top, true); return; }
-    var list = [{ el: shots[0], view: from }]; if (far > 1.7) { list.push({ el: shots[1], view: w.between(from, to, 0.5) }); w.shot(list[1].view, shots[1]); } shots[1].style.display = far > 1.7 ? '' : 'none';
-    w.look(to, 0); w.roof(top, true); w.shot(to); list.push({ el: cv, view: to }); list.sort(function (a, b) { return a.view.scale - b.view.scale; });
+    var bed = { record: 1, revise: 1 }, glide = 2100 + 350 * far; if (far < 0.6 || (bed[left.name] && bed[name])) { w.look(to, glide); w.roof(top); flight = { from: from, to: to, start: performance.now(), ms: glide, curve: ease, moves: [], end: setTimeout(land, glide + 30) }; return; }
+    var list = [{ el: shots[0], view: from }], closing = to.scale > from.scale; if (far > 1.7) { list.push({ el: shots[1], view: w.between(from, to, 0.5) }); w.shot(list[1].view, shots[1]); } shots[1].style.display = far > 1.7 ? '' : 'none';
+    w.look(to, 0); w.roof(top, true); w.shot(to, closing ? shots[2] : null); if (!closing) { var g = shots[2]; g.width = shots[0].width; g.height = shots[0].height; g.getContext('2d').drawImage(shots[0], 0, 0); }
+    list.push({ el: closing ? shots[2] : cv, view: to }); list.sort(function (a, b) { return a.view.scale - b.view.scale; });
+    list.push(closing ? { el: cv, view: to, show: function (t) { return ease((t - 0.7) / 0.3); } } : { el: shots[2], view: from, show: function (t) { return 1 - ease(t / 0.3); } });
     var ms = Math.min(3200, 2100 + 350 * far), curve = moving ? function (t) { return 1 - Math.pow(1 - t, 3); } : function (t) { return t * t * (6 - 8 * t + 3 * t * t); }, many = 36;
     var moves = list.map(function (l, z) {
-      l.el.style.zIndex = z; l.el.classList.toggle('is-soft', z > 0); var f = [];
-      for (var i = 0; i <= many; i++) { var c = w.between(from, to, curve(i / many)), k = c.scale / l.view.scale; f.push({ transform: 'translate(' + (c.x - l.view.x * k).toFixed(2) + 'px,' + (c.y - l.view.y * k).toFixed(2) + 'px) scale(' + k.toFixed(5) + ')', opacity: z ? ease((k - 0.3) / 0.55).toFixed(3) : 1 }); }
+      l.el.style.zIndex = z; l.el.classList.toggle('is-soft', z > 0 && !l.show); var f = [];
+      for (var i = 0; i <= many; i++) { var c = w.between(from, to, curve(i / many)), k = c.scale / l.view.scale; f.push({ transform: 'translate(' + (c.x - l.view.x * k).toFixed(2) + 'px,' + (c.y - l.view.y * k).toFixed(2) + 'px) scale(' + k.toFixed(5) + ')', opacity: l.show ? l.show(i / many).toFixed(3) : z ? (ease((k - 0.3) / 0.55) * (closing ? ease(i / many / 0.35) : 1 - ease((i / many - 0.6) / 0.4))).toFixed(3) : 1 }); }
       return l.el.animate(f, { duration: ms, easing: 'linear', fill: 'both' });
     });
     veil.style.height = top + 24 + 'px'; moves.push(veil.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.25 }, { opacity: 0.9, offset: 0.6 }, { opacity: 0 }], { duration: ms, fill: 'both' }));
