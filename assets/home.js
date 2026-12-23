@@ -79,13 +79,14 @@
   function crop(n) { var b = room(n), a = 58, many = 56; if (!held[Q.START[57]]) { many = 22; for (var k = 1, best = -1; k <= 92; k++) { var full = 0; for (var s = k; s < k + many; s++) if (held[Q.START[s] - 1] || held[Q.START[s - 1]]) full++; if (full > best) { best = full; a = k; } } } return w.beds(a, a + many, { x: b.x, y: b.y, w: b.w, h: b.h + 60 }, true); }
   function whole(n) { return w.beds(1, 114, room(n)); }
   var enter = {
-    hero: function () { plant(); }, know: function () { plant(); }, today: function () { plant(); }, check: function () { if (!done) { done = S.clock(); mark(); } plant(); },
+    hero: function () { plant(); }, know: function () { plant(); }, today: function () { plant(); }, check: function () { if (!done) { done = S.clock(); setTimeout(mark, 450); } plant(); },
     record: function () { plant(); w.set(MULK, { count: 1, grow: grown(), fresh: 1, marks: true }); w.open(MULK, 0.62); },
     revise: function () { plant(); revised = S.calm() ? 0 : began; w.set(MULK, { count: 30, grow: grown(), fresh: 1, again: true, ms: 600 }); w.open(MULK, 0.62); },
     end: function () { plant(); w.set(MULK, { count: 30, grow: Math.max(0.6, grown()), fresh: 1 }); }
   };
   var view = {
-    hero: function () { return crop('hero'); }, know: function () { return whole('know'); }, today: function () { return near(done); }, check: function () { return wide ? near(true) : crop('check'); },
+    hero: function () { return crop('hero'); }, know: function () { return whole('know'); }, today: function () { return wide || done ? near(done) : crop('today'); }, check: function () { return wide ? near(true) : crop('today'); }, // on a phone the garden stays still behind the screens
+   
     record: function (q) { var b = room('record'), tall = Math.min(b.h * 0.7, 330); return w.between(w.tree(MULK, 0, { x: b.x, y: b.y + (b.h - tall) / 2, w: b.w, h: tall }), w.bed(MULK, b), ease((q || 0) * 1.1)); },
     revise: function () { return w.bed(MULK, room('revise')); }, end: function () { return whole('end'); }
   };
@@ -124,9 +125,10 @@
   function under(k) { return words[k].offsetTop + words[k].offsetHeight + 14; }
   function tone(t) { if (root.dataset.tone === t) return; root.dataset.tone = t; el('meta[name="theme-color"]').content = t === 'night' ? '#1A2036' : '#E0E5F0'; w.light(t); if (t === 'morning') sound('dawn'); }
   // Beds stop at the words: above them on a phone, to their right on a wide screen.
-  function edge(first) { w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); device.style.top = wide ? '' : under(cur) + 12 + 'px'; }
+  function edge(first) { w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
+   }
   function go(k) {
-    if (k === cur) return; var first = cur < 0; cur = k; name = secs[k].dataset.scene; hush();
+    if (k === cur) return; var first = cur < 0; device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
@@ -136,7 +138,7 @@
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
     if (!staged) return; var y = window.scrollY, k = 0; while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
-    go(k); var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.42)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.45).toFixed(1) + 'px)';
+    go(k); var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
   w.ontick = play;
   function to(k) { window.scrollTo({ top: tops[k], behavior: S.calm() ? 'auto' : 'smooth' }); }
@@ -155,8 +157,9 @@
     var by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!by || (cur === secs.length - 1 && by > 0) || window.scrollY > tops[secs.length - 1] + 2) return; var k = Math.max(0, cur + by); if (k !== cur) { e.preventDefault(); to(k); }
   });
   function measure() {
-    root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 1000 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide);
-    staged = VH >= 480 && words.every(function (d) { return d.offsetTop + d.offsetHeight < VH * (wide ? 0.97 : 0.62); });
+    root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 820 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide);
+    staged = VH >= 480 && words.every(function (d) { return wide ? d.offsetHeight < VH - 130 : d.offsetTop + d.offsetHeight < VH * 0.62; }); // beside the garden the words are centred, so only their height counts
+   
     root.classList.toggle('is-staged', staged); if (!staged) root.classList.remove('is-wide-view'); tops = secs.map(function (s) { return s.offsetTop; });
     // One size of garden for both full views, between the room each leaves.
     w.resize(function (W, H) { if (staged && wide) return room('know'); if (staged) { var a = room('know'), b = room('end'); return { x: a.x, y: (a.y + b.y) / 2, w: a.w, h: (a.h + b.h) / 2 }; } var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; });

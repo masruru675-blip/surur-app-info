@@ -170,3 +170,4 @@ The owner found the flying seeds off-putting, so they are gone (this replaces th
 - Desktop has its own layout: words left, a full phone, the garden on the right. Names show on hover, or on touch and hold.
 - How it works opens with one phone to tap through (Today, Record, Cycle, Progress) in place of four long sections.
 - Not checked by Claude: smoothness on a real iPhone, and how the sound actually sounds.
+- Fixed the same day after a test on a real iPhone and laptop: the desktop fell back to the still page in windows under about 900 px tall (test 1440×780 and 1280×600, not only 900). On phones the garden stays still behind the app's screens, screens no longer show through each other, and the mist is drawn on a small picture, which halves the drawing work. Check motion from a screen recording of the simulator, not from still pictures.

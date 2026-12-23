@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 60
+V = 64
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -96,14 +96,14 @@ def page(name, meta, body):
         bar = '<nav aria-label="Main">' + "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if h in BAR) + "</nav>"
     foot = "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if not (home and h in ("index.html", "delete-account.html")))
     return f"""<!doctype html>
-<html lang="en-GB">
+<html lang="en-GB"{" class=\"is-home\"" if home else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {'<meta name="robots" content="noindex">' if meta.get("noindex") else f'<link rel="canonical" href="{url}">'}
-<meta name="theme-color" content="#0C0F1A">
+<meta name="theme-color" content="{"#1A2036" if home else "#0C0F1A"}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
 <meta property="og:title" content="{html.escape(title)}">
