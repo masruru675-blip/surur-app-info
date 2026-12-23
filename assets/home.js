@@ -26,7 +26,7 @@
     var l = list(); held.fill(0); (l.length ? l : EXAMPLE).forEach(function (j) { var r = Q.juzRange(j); held.fill(1, r[0], r[1] + 1); });
     plan = C.plan(l.length ? l : EXAMPLE); done = 0; closer = false; poses = {}; if (!l.length) held.fill(0);
     cells.forEach(function (c) { c.setAttribute('aria-pressed', known[+c.dataset.juz] ? 'true' : 'false'); });
-    var many = l.length || EXAMPLE.length; out('know', l.length ? many + ' juz, ' + plan.pages + ' of 604 pages' : 'None yet'); el('[data-from]').textContent = l.length ? 'An example from the juz you picked.' : 'An example with the last 3 juz.'; fill();
+    var many = l.length || EXAMPLE.length; out('know', l.length ? many + ' juz, ' + plan.pages + ' of 604 pages' : 'None yet'); el('[data-from]').textContent = l.length ? 'From the juz you picked. The rest get their own days.' : 'An example with the last 3 juz.'; fill();
   }
   // What is planted: each surah was last revised on a different day, and today's part has waited longest.
   function plant() {

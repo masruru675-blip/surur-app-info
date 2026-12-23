@@ -29,4 +29,9 @@
       if (seg.dataset.seg === 'share') seg.nextElementSibling.dataset.share = b.dataset.v;
     }); });
   });
+  // Each part of a page rises gently the first time it is reached.
+  if (document.body.classList.contains('sub') && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var parts = [].slice.call(document.querySelectorAll('.top-scene > div, .row > *, .panel, .end > div, .asks, .read')), rise = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rise.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    document.documentElement.classList.add('is-moving'); parts.forEach(function (p) { if (p.getBoundingClientRect().top < window.innerHeight * 0.9) return; /* what is on screen already stays put */ p.classList.add('rise'); rise.observe(p); });
+  }
 })();

@@ -262,9 +262,16 @@
   function range(t) { var e = t.split('-'), l = []; for (var n = +e[0]; n <= +(e[1] || e[0]); n++) l.push(n); return l; }
   function varied(i) { var v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); }
   function onsize(cv, run) { function fn() { if (cv.clientWidth > 40) run(); } fn(); if (window.ResizeObserver) new ResizeObserver(fn).observe(cv); window.addEventListener('resize', fn); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fn); }
+  // The same night sky as the home page, behind the whole page. It is a garden seen from where there are no beds.
+  if (document.body.classList.contains('sub')) (function () {
+    var cv = document.createElement('canvas'); cv.className = 'heaven'; cv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(cv, document.body.firstChild);
+    var w = new Garden(cv, { surahs: [108], ground: true, size: 128 }); if (!w.ok) { cv.remove(); return; } all.push(w);
+    onsize(cv, function () { if (w.resize(function (W, H) { w.roof(H + 60, true); return { x: 0, y: 0, w: 200, h: 200 }; })) w.look({ scale: 1, x: -9000, y: -9000 }, 0); });
+  })();
   [].forEach.call(document.querySelectorAll('canvas[data-garden]'), function (cv) {
-    var d = cv.dataset, buddy = d.garden === 'buddy', mine = buddy || d.garden === 'mine', list = mine ? [1, 18, 36].concat(AY.map(function (_, i) { return i + 1; }).slice(57)) : range(d.garden), w = new Garden(cv, { surahs: list, size: mine ? 128 : 384, air: d.air !== undefined }); if (!w.ok) return; all.push(w);
-    onsize(cv, function () { var t = cv.nextElementSibling, over = t && t.tagName === 'DIV' ? t.offsetTop + t.offsetHeight + 26 : 3; if (w.resize(function (W, H) { var wide = Math.min(W - 24, 1180); return over === 3 ? { x: 3, y: 3, w: W - 6, h: H - 8 } : { x: (W - wide) / 2, y: over, w: wide, h: H - over - 22 }; })) w.look(w.whole(), 0); });
+    var d = cv.dataset, buddy = d.garden === 'buddy', mine = buddy || d.garden === 'mine', list = mine ? [1, 18, 36].concat(AY.map(function (_, i) { return i + 1; }).slice(57)) : range(d.garden), w = new Garden(cv, { surahs: list, size: mine ? 128 : 384, air: false }); if (!w.ok) return; all.push(w);
+    // `data-fill` runs past the edges of the screen, below the words.
+    onsize(cv, function () { var t = cv.nextElementSibling, fill = d.fill !== undefined, over = fill ? t.offsetTop + t.offsetHeight + 34 : 3; if (w.resize(function (W, H) { return fill ? { x: -22, y: over, w: W + 44, h: H - over + 34 } : { x: 3, y: 3, w: W - 6, h: H - 8 }; })) w.look(w.whole(), 0); });
     if (mine) { // a garden with the last three juz and parts of two others
       var ago = {}; list.forEach(function (n) { ago[n] = buddy ? (n * 7) % 24 : n > 77 ? 3 : n > 66 ? [0, 1, 1, 30, 1, 35, 1, 35, 26, 22, 30][n - 67] : n > 57 ? 4 + (n % 3) * 3 : [3, 2, 35][[1, 18, 36].indexOf(n)]; });
       list.forEach(function (n) { w.set(n, { count: n === 18 ? 49 : n === 36 ? 24 : AY[n - 1], grow: growth(ago[n] > 25 ? 7 : 12 + (n % 5) * 9), fresh: fresh(ago[n]), wait: 200 + list.indexOf(n) * 12, ms: 300, marks: true }); }); if (!buddy) w.due([70, 72, 74]);
@@ -274,12 +281,6 @@
   [].forEach.call(document.querySelectorAll('canvas[data-tree]'), function (cv) { var c = plant(384, 'qiyam', true, cv.dataset.tree === 'fresh', 1); cv.width = cv.height = 384; cv.getContext('2d').drawImage(c, 0, 0); });
   // A chosen skin plants its own garden and colours the page.
   var skins = document.querySelector('[data-seg="skin"]');
-  if (skins) skins.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; root.dataset.skin = b.dataset.v; all.forEach(function (w) { w.skin(b.dataset.v === 'night' ? 'qiyam' : b.dataset.v); }); var name = document.querySelector('[data-skin-plant]'); if (name) name.textContent = b.dataset.plant; });
-  // The light changes down the page, as it does through the day in the app.
-  var toned = [].slice.call(document.querySelectorAll('main > [data-tone]'));
-  if (toned.length && 'IntersectionObserver' in window && !document.querySelector('.scene')) {
-    var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var t = e.target.dataset.tone; root.dataset.tone = t; document.querySelector('meta[name="theme-color"]').content = { night: '#0C0F1A', morning: '#F2EFEA', day: '#EEF0F5' }[t]; all.forEach(function (w) { w.light(t); }); }); }, { rootMargin: '-50% 0px -50% 0px' });
-    toned.forEach(function (s) { eye.observe(s); });
-  }
+  if (skins) skins.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; root.dataset.skin = b.dataset.v; var sky = SKINS[b.dataset.v === 'night' ? 'qiyam' : b.dataset.v].night.path; root.style.setProperty('--canvas', sky); document.querySelector('meta[name="theme-color"]').content = sky; all.forEach(function (w) { w.skin(b.dataset.v === 'night' ? 'qiyam' : b.dataset.v); }); var name = document.querySelector('[data-skin-plant]'); if (name) name.textContent = b.dataset.plant; });
   if (debug) window.__garden = { all: all, step: function (ms) { all.forEach(function (w) { w.step(ms); }); } };
 })();
