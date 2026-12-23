@@ -88,7 +88,7 @@
   function Garden(cv, opts) {
     opts = opts || {};
     var gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }), me = this; if (!gl) return;
-    var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = phone ? 1.5 : 2, quiet = false, pending = true, planted = 0, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
+    var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = phone ? 1.5 : 2, pending = true, planted = 0, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
     var surahs = opts.surahs || AY.map(function (_, i) { return i + 1; }), from = [], total = 0; surahs.forEach(function (n) { from.push(total); total += AY[n - 1]; });
     var beds = [], trees = new Float32Array(total * 4), live = new Float32Array(total * 3), whose = new Float32Array(total), due = {}, seq = null;
     var onTo = new Float32Array(total), onAt = new Float64Array(total), grow = new Float32Array(total), growTo = new Float32Array(total).fill(0.4), deep = new Float32Array(total), deepTo = new Float32Array(total), deepAt = new Float64Array(total), stale = true;
@@ -227,10 +227,9 @@
     function near(v, to, k) { return Math.abs(to - v) < 0.0015 ? to : v + (to - v) * k; }
     function tick() {
       raf = 0; if (!area || !beds.length) return; var now = clock(), gap = now - (last || now - 16), dt = Math.min(50, gap), still = calm();
-      // With nothing on the move but the breeze, a phone draws every other frame. That keeps it cool, and a hot phone slows down.
-      if (phone && quiet && gap < 30 && !skew && performance.now() - busyAt > 600) { kick(); return; } last = now;
-      // A phone that cannot keep up gets a slightly softer picture instead of a jerky one.
-      if (gap < 150 && !skew && !quiet) { slowFor = Math.max(0, slowFor + (gap > 21 ? 1 : -1)); if (slowFor > 24 && sharp > (gap > 42 ? 1.2 : 1.5)) { slowFor = 0; sharp = sharp > 1.6 ? 1.5 : 1.2; size(true); } }
+      last = now;
+      // A screen that cannot keep up gets a slightly softer picture. Changing it takes a moment, so a phone, already softer, does this only when it is far behind.
+      if (gap < 150 && !skew) { slowFor = Math.max(0, slowFor + (gap > (phone ? 42 : 21) ? 1 : -1)); if (slowFor > 24 && sharp > (gap > 42 ? 1.2 : 1.5)) { slowFor = 0; sharp = sharp > 1.6 ? 1.5 : 1.2; size(true); } }
       if (me.ontick) me.ontick(now);
       var slow = still ? 1 : 1 - Math.exp(-dt / 420), quick = still ? 1 : 1 - Math.exp(-dt / 240), busy = false;
       night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 480)); roof = near(roof, roofTo, quick); wall = near(wall, wallTo, slow); hand = [0, 1, 2].map(function (i) { return near(hand[i], handTo[i], i < 2 && hand[2] < 0.02 ? 1 : 1 - Math.exp(-dt / 110)); }); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
@@ -241,7 +240,6 @@
         if (g !== growTo[i]) { grow[i] = near(g, growTo[i], slow); busy = true; } if (f !== deepTo[i] && (still || now >= deepAt[i])) { deep[i] = near(f, deepTo[i], quick); busy = true; }
         if (live[j] !== onTo[i] || grow[i] !== growTo[i] || deep[i] !== deepTo[i]) pending = true; if (planted === total && (live[j] > 0 || onTo[i])) planted = i;
       } }
-      quiet = !pending && !busy && night === nightTo && roof === roofTo && wall === wallTo && dim === dimTo && marks === marksTo && !(aim && aimFor && now - aimAt < aimFor) && !(touch[2] > 0 && now - touch[2] < 2500);
       stale = stale || busy; paint(now); stale = false; if (!still) kick();
     }
     function kick() { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick); }

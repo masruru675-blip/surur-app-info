@@ -6,7 +6,7 @@
   var w = new S.Garden(cv, { ground: true, size: 512 }); if (!w.ok) { root.classList.add('is-plain'); return; }
   var MULK = 67, secs = [].slice.call(document.querySelectorAll('.scene')), words = secs.map(function (s) { return s.querySelector('.words'); });
   w.first(MULK, 58); // the garden spreads out from here, Juz 28 to 30 before the rest
-  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), cycle = el('.is-cycle');
+  var cur = -1, staged = false, tops = [], VH = 0, VW = 0, wide = false, name = '', device = el('.device'), scrub = false, poses = {}, unders = [], away = 0, awayTo = 0, closer = false, grownTo = 0, at = -1, atTime = 0, cycle = el('.is-cycle');
   function el(q) { return document.querySelector(q); }
   function out(n, t) { var o = el('[data-out="' + n + '"]'); if (o.textContent !== t) o.textContent = t; }
   function all(q, t) { [].forEach.call(document.querySelectorAll(q), function (e) { e.textContent = t; }); }
@@ -24,7 +24,7 @@
   function mulk(i) { return i >= Q.START[MULK - 1] && i < Q.START[MULK]; }
   function choose() {
     var l = list(); held.fill(0); (l.length ? l : EXAMPLE).forEach(function (j) { var r = Q.juzRange(j); held.fill(1, r[0], r[1] + 1); });
-    plan = C.plan(l.length ? l : EXAMPLE); done = 0; if (!l.length) held.fill(0);
+    plan = C.plan(l.length ? l : EXAMPLE); done = 0; closer = false; poses = {}; if (!l.length) held.fill(0);
     cells.forEach(function (c) { c.setAttribute('aria-pressed', known[+c.dataset.juz] ? 'true' : 'false'); });
     var many = l.length || EXAMPLE.length; out('know', l.length ? many + ' juz, ' + plan.pages + ' of 604 pages' : 'None yet'); el('[data-from]').textContent = l.length ? 'An example from the juz you picked.' : 'An example with the last 3 juz.'; fill();
   }
@@ -57,7 +57,7 @@
   el('[data-act="record"]').addEventListener('click', function () {
     if (done) return; done = S.clock(); mark(); say('Recorded. ' + plan.today.name + ' revised today.');
     var first = plan.today.ranges[0][0], wait = S.calm() ? 0 : wide ? 250 : 900, many = plan.today.ranges.reduce(function (s, r) { return s + r[1] - r[0] + 1; }, 0), at = 0;
-    setTimeout(function () { if (name !== 'today') return; device.classList.toggle('is-away', !wide); w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
+    setTimeout(function () { if (name !== 'today') return; closer = true; poses = {}; awayTo = wide ? 0 : 1; device.classList.toggle('is-away', !wide); w.look(near(1), 1500); if (!wide) w.wall(-999); }, wait);
     w.set(0, { fresh: function (i) { return today(i) ? 1 : S.fresh(chance(surahOf[i] + 9) * 20); }, at: function (i) { return today(i) && i >= first ? wait + 500 + 1100 * (at++ / many) : 0; } }); play(S.clock());
   });
 
@@ -91,12 +91,27 @@
   };
   var scenes = {
     check: function (p) { device.classList.toggle('is-approved', p > 0.72); },
-    record: function (p) { var q = clamp((p - 0.24) / 0.7), n = 1 + Math.round(29 * q); w.set(MULK, { count: n }); w.look(view.record(q)); out('record', 'Al\u2011Mulk: ' + n + ' of 30 ayahs'); },
+    record: function (p) { var q = clamp((p - 0.24) / 0.7), n = 1 + Math.round(29 * q); w.set(MULK, { count: n }); grownTo = q; if (!scrub) w.look(view.record(q)); out('record', 'Al\u2011Mulk: ' + n + ' of 30 ayahs'); },
     // In the app a tree's colour pales over about a month. Here that passes in a few seconds. Growth is never taken away.
     revise: function (p, now) { var a = age(now); w.set(MULK, { grow: grown(), fresh: S.fresh(a) }); out('revise', days(a)); el('[data-act="revise"]').classList.toggle('is-due', a >= 30); },
     // The rest of the Qur'an fills in through the night, then it is morning.
     end: function (p) { var q = clamp((p - 0.16) / 0.72), start = 0; function keep(i) { return held[i] || mulk(i); } for (var i = 0; i < Q.TOTAL; i++) if (keep(i)) start++; var n = Math.round(start + (Q.TOTAL - start) * Math.pow(q, 1.5)); w.crowd(n, keep); out('end', n.toLocaleString('en-GB') + ' of 6,236 ayahs'); tone(q < 1 ? 'night' : 'morning'); }
   };
+  // On a phone the garden and the app's screen move with the finger: how far the page has scrolled decides where they are.
+  // Starting a separate movement halfway through a swipe is what felt rough on an iPhone.
+  function pose(n) { if (n === 'record') return view.record(grownTo); if (!poses[n]) poses[n] = n === 'today' ? (closer ? near(1) : crop('today')) : view[n](); return poses[n]; }
+  function base(k) { return (k ? Math.max(unders[index('today')], unders[index('check')]) : unders[0]) + 12 - 180; } // 180 is its place in site.css
+  function follow(now) {
+    var y = Math.max(0, Math.min(tops[secs.length - 1], window.scrollY)), dt = Math.min(50, now - atTime); atTime = now; at = at < 0 || Math.abs(y - at) < 0.3 ? y : at + (y - at) * (1 - Math.exp(-dt / 55));
+    var k = 0; while (k < secs.length - 2 && at >= tops[k + 1]) k++; var q = clamp((at - tops[k]) / (tops[k + 1] - tops[k])), a = secs[k].dataset.scene, b = secs[k + 1].dataset.scene, e = ease(q);
+    // What a scene starts from changes only while another scene fills the screen, so nothing jumps during a swipe.
+    if ((q <= 0 || q >= 1) && Math.abs(y - at) < 1) { var rest = q <= 0 ? k : k + 1, n = secs[rest].dataset.scene; if (n !== 'record') grownTo = rest > index('record') ? 1 : 0; if (n !== 'today' && closer) { closer = false; poses = {}; away = awayTo = 0; } }
+    w.look(q <= 0 ? pose(a) : q >= 1 ? pose(b) : w.between(pose(a), pose(b), e)); w.roof(unders[k] + (unders[k + 1] - unders[k]) * e, true);
+    away += (awayTo - away) * (1 - Math.exp(-dt / 170)); if (Math.abs(awayTo - away) < 0.002) away = awayTo;
+    var out1 = PHONE[a] && PHONE[b] ? 0 : PHONE[a] ? ease(q * 2) : PHONE[b] ? 1 - ease(q * 2 - 1) : 1, low = PHONE[a] && PHONE[b] ? base(k) + (base(k + 1) - base(k)) * e : base(PHONE[a] ? k : k + 1);
+    device.style.transform = 'translate3d(0,' + (low + Math.max(out1, away * (a === 'today' ? 1 - e : b === 'today' ? e : 1)) * (VH - low - 120)).toFixed(1) + 'px,0)';
+    var off = at - tops[cur], d = words[cur].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.36)).toFixed(3); d.transform = 'translate3d(0,' + (-off * 0.22).toFixed(1) + 'px,0)';
+  }
   // Draws the scene for this moment and says whether it is still playing.
   function play(now) {
     if (!staged || !name) return false; var p = S.calm() ? 1 : clamp((now - began) / (TIME[name] || 1)); if (scenes[name]) scenes[name](p, now);
@@ -124,22 +139,22 @@
   function under(k) { return words[k].offsetTop + words[k].offsetHeight + 14; }
   function tone(t) { if (root.dataset.tone === t) return; root.dataset.tone = t; el('meta[name="theme-color"]').content = t === 'night' ? '#1A2036' : '#E0E5F0'; w.light(t); }
   // Beds stop at the words: above them on a phone, to their right on a wide screen.
-  function edge(first) { w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
+  function edge(first) { if (scrub) { w.wall(-999, first); return; } w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
    }
   function go(k) {
-    if (k === cur) return; var first = cur < 0; device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
+    if (k === cur) return; var first = cur < 0, back = k < cur; device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
-    began = S.clock(); enter[name](); w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
+    began = S.clock(); if (name === 'record' && back && scrub) began -= TIME.record; if (first) grownTo = 0; enter[name](); if (scrub) { if (first) { at = -1; follow(began); } } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
     play(began); document.dispatchEvent(new Event('scene'));
   }
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
     if (!staged) return; var y = window.scrollY, k = 0; while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
-    go(k); var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
+    go(k); if (scrub) return; var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
-  w.ontick = play;
+  w.ontick = function (now) { play(now); if (scrub && cur >= 0) follow(now); };
   function to(k) { window.scrollTo({ top: tops[k], behavior: S.calm() ? 'auto' : 'smooth' }); }
   // A mouse wheel or trackpad also moves one screen at a time; the last screen scrolls on to the footer as usual.
   var moved = 0, wheelAt = 0, wheelBy = 0;
@@ -162,8 +177,9 @@
     root.classList.toggle('is-staged', staged); if (!staged) root.classList.remove('is-wide-view'); tops = secs.map(function (s) { return s.offsetTop; });
     // One size of garden for both full views, between the room each leaves.
     w.resize(function (W, H) { if (staged && wide) return room('know'); if (staged) { var a = room('know'), b = room('end'); return { x: a.x, y: (a.y + b.y) / 2, w: a.w, h: (a.h + b.h) / 2 }; } var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; });
-    if (!staged) { cur = -1; name = ''; cycle.inert = true; root.dataset.tone = 'night'; w.light('night'); w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
-    if (cur >= 0) { edge(false); if (name !== 'record') w.look(view[name](), 0); } scroll();
+    if (!staged) { scrub = false; root.classList.remove('is-scrub'); device.style.transform = ''; cur = -1; name = ''; cycle.inert = true; root.dataset.tone = 'night'; w.light('night'); w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
+    scrub = !wide && !S.calm(); root.classList.toggle('is-scrub', scrub); poses = {}; unders = words.map(function (_, i) { return under(i); }); if (!scrub) device.style.transform = '';
+    if (cur >= 0) { edge(false); if (scrub) at = -1; else if (name !== 'record') w.look(view[name](), 0); } scroll();
   }
   secs.forEach(function (s, i) { s.addEventListener('focusin', function () { if (staged && i !== cur) { window.scrollTo(0, tops[i]); scroll(); } }); });
   var lastW = 0, lastH = 0; window.addEventListener('resize', function () { var W = window.innerWidth, h = el('#svh').offsetHeight; if (W === lastW && h === lastH) return; lastW = W; lastH = h; measure(); });

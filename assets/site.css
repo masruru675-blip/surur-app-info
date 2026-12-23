@@ -108,7 +108,7 @@ html:not(.is-staged) #grove, html:not(.is-staged) .scene:first-child .words { he
 @media (max-width: 760px) { .is-staged body::after { content: ""; position: fixed; z-index: 0; inset: auto 0 0; height: 80px; background: linear-gradient(transparent, var(--canvas)); pointer-events: none; } }
 .is-staged { scroll-snap-type: y mandatory; } .is-staged .scene { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; } .is-staged .foot { scroll-snap-align: end; }
 .is-staged .scene .words { position: fixed; top: max(5rem, 11.5vh); left: 0; right: 0; min-height: 0; padding-block: 0; opacity: 0; pointer-events: none; color: var(--text); }
-.is-staged .scene .words.is-on { opacity: 1; } .is-staged .words.is-on > * { pointer-events: auto; }
+.is-staged .scene .words.is-on { opacity: 1; } .is-scrub .device { transition: none !important; } .is-scrub .words { will-change: transform, opacity; } .is-staged .words.is-on > * { pointer-events: auto; }
 /* Shown when a scene has finished playing: there is more below. */
 .on { display: none; } .is-staged .on { display: grid; place-items: center; position: fixed; z-index: 1; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--canvas); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .on::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--title); border-bottom: 2px solid var(--title); transform: translateY(-3px) rotate(45deg); } .is-ready[data-tone="night"] .on { opacity: 1; animation: nudge 1.8s ease-in-out infinite; }
