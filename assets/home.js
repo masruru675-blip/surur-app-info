@@ -63,7 +63,7 @@
   });
 
   // ---------- The scenes: one swipe moves one screen, and each scene plays by itself once you arrive. p runs from 0 to 1 over its time. ----------
-  var TIME = { check: 2200, record: 4600, end: 5000 }, began = 0, times = 0, revised = 0, HOLD = 700, MONTH = 1500, DAYS = [3, 9, 20, 40, 75, 120], PHONE = { hero: 1, today: 1, check: 1 };
+  var TIME = { check: 2200, record: 2200, end: 5000 }, began = 0, came = false, times = 0, revised = 0, HOLD = 700, MONTH = 1500, DAYS = [3, 9, 20, 40, 75, 120], PHONE = { hero: 1, today: 1, check: 1 };
   function index(n) { return secs.findIndex(function (s) { return s.dataset.scene === n; }); }
   // Where a scene's garden goes: below its words, or beside them on a wide screen.
   function room(n) {
@@ -81,7 +81,7 @@
   var enter = {
     hero: function () { plant(); }, know: function () { plant(); }, today: function () { plant(); }, check: function () { if (!done) { done = S.clock(); setTimeout(mark, 450); } plant(); },
     record: function () { plant(); w.set(MULK, { count: 1, grow: grown(), fresh: 1, marks: true, now: scrub }); w.open(MULK, 0.62); },
-    revise: function () { plant(); revised = S.calm() ? 0 : began + (scrub ? 200 : 900); /* the fading waits until the view has arrived */ w.set(MULK, { count: 30, grow: grown(), fresh: 1, again: true, ms: 600 }); w.open(MULK, 0.62); },
+    revise: function () { plant(); revised = S.calm() ? 0 : S.clock() - HOLD + (came ? 1300 : 0); /* the fading starts with the move; coming back from the whole garden, once the trees can be seen */ w.set(MULK, { count: 30, grow: grown(), fresh: 1, again: true, ms: 600 }); w.open(MULK, 0.62); },
     end: function () { plant(); w.set(MULK, { count: 30, grow: Math.max(0.6, grown()), fresh: 1 }); }
   };
   var view = {
@@ -92,7 +92,7 @@
   };
   var scenes = {
     check: function (p) { device.classList.toggle('is-approved', p > 0.72); },
-    record: function (p) { var q = clamp((p - 0.24) / 0.7), n = 1 + Math.round(29 * q); w.set(MULK, { count: n }); grownTo = q; if (!scrub) w.look(view.record(q)); out('record', 'Al\u2011Mulk: ' + n + ' of 30 ayahs'); },
+    record: function (p) { var q = clamp((p - 0.1) / 0.85), n = 1 + Math.round(29 * q); w.set(MULK, { count: n }); grownTo = q; if (!scrub) w.look(view.record(q)); out('record', 'Al\u2011Mulk: ' + n + ' of 30 ayahs'); },
     // In the app a tree's colour pales over about a month. Here that passes in a few seconds. Growth is never taken away.
     revise: function (p, now) { var a = age(now); w.set(MULK, { grow: grown(), fresh: S.fresh(a) }); out('revise', days(a)); el('[data-act="revise"]').classList.toggle('is-due', a >= 30); },
     // The rest of the Qur'an fills in through the night, then it is morning.
@@ -161,11 +161,11 @@
   function edge(first) { if (!scrub) w.roof(wide ? 62 : under(cur), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first); if (wide) device.style.setProperty('--y', '0px'); else if (PHONE[name]) device.style.setProperty('--y', (name === 'hero' ? under(cur) : Math.max(under(index('today')), under(index('check')))) + 12 - 180 + 'px'); // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
    }
   function go(k) {
-    if (k === cur) return; var first = cur < 0, back = k < cur; if (scrub && !first) leave(); if (scrub) grownTo = back ? 1 : 0; if (closer) { closer = false; poses = {}; } device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
+    if (k === cur) return; var first = cur < 0, back = k < cur; came = back; if (scrub && !first) leave(); if (scrub) grownTo = back ? 1 : 0; if (closer) { closer = false; poses = {}; } device.classList.toggle('is-cut', !PHONE[name] || device.classList.contains('is-away')); cur = k; name = secs[k].dataset.scene; hush();
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k); d.classList.toggle('is-past', i < k); d.style.opacity = d.style.transform = ''; d.inert = i !== k; });
     device.dataset.show = name; device.classList.remove('is-away'); cycle.inert = name !== 'today'; tone('night'); w.open(0); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
-    began = S.clock(); if (scrub && !first) began += name === 'record' && back ? -TIME.record : 1700; /* a scene plays once the garden is nearly there */ enter[name](); if (scrub) { if (first) { w.look(pose(name), 0); w.roof(unders[cur], true); } else fly(); } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
+    began = S.clock(); if (scrub && !first) began += name === 'record' ? (back ? -TIME.record : 2600) : 1700; /* a scene plays once the garden is nearly there */ enter[name](); if (scrub) { if (first) { w.look(pose(name), 0); w.roof(unders[cur], true); } else fly(); } else w.look(view[name](), first ? 0 : name === 'record' || !wide ? 1050 : 1500);
     play(began); document.dispatchEvent(new Event('scene'));
   }
   // The words follow the finger and fade towards the halfway point, where the next words take over.
