@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://masruru675-blip.github.io/surur-app-info/sitemap.xml
+Sitemap: https://surur.app/sitemap.xml

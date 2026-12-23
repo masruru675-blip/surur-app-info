@@ -9,7 +9,7 @@ import json, pathlib, re, html
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
 V = 55
-BASE = "https://masruru675-blip.github.io/surur-app-info/"
+BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
 # The page opens only once Apple has released the app, so publish this site on the day the app goes live.
@@ -40,13 +40,21 @@ def contents(body):
     return body.replace("{{CONTENTS}}", f'<nav class="toc" aria-label="Contents"><ul>{links}</ul></nav>')
 
 
+def questions(body):
+    """Search data for a page of questions, read from the page itself so the two always agree."""
+    text = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+    asks = re.findall(r'<details name="ask">\s*<summary>(.*?)</summary>\s*<div class="answer">(.*?)</div>', body, re.S)
+    return [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": text(q), "acceptedAnswer": {"@type": "Answer", "text": text(a)}} for q, a in asks]}] if asks else []
+
+
 def page(name, meta, body):
     """The home page is one scene behind its words. Other pages have a still scene at the top. A page's body is only its sections."""
     title, desc = meta["title"], meta["description"]
     home = name == "index.html"
     url = BASE + ("" if home else name)
-    schema = "".join('<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False).replace("{{STORE_URL}}", STORE_URL) + "</script>\n"
-                     for block in meta.get("schema", []))
+    schema = "".join('<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False).replace("{{STORE_URL}}", STORE_URL).replace("{{BASE}}", BASE) + "</script>\n"
+                     for block in meta.get("schema", []) + questions(body))
     if "{{CONTENTS}}" in body:
         body = contents(body)
     body = re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', body)  # so a replaced picture is fetched again
@@ -65,7 +73,7 @@ def page(name, meta, body):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{url}">{'<meta name="robots" content="noindex">' if meta.get("noindex") else ""}
+{'<meta name="robots" content="noindex">' if meta.get("noindex") else f'<link rel="canonical" href="{url}">'}
 <meta name="theme-color" content="#0C0F1A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surūr">
@@ -106,11 +114,21 @@ def page(name, meta, body):
 
 
 def main():
+    listed = []
     for src in sorted((ROOT / "pages").glob("*.html")):
         raw = src.read_text(encoding="utf-8")
         head, body = raw.split("\n---\n", 1)
-        (ROOT / src.name).write_text(page(src.name, json.loads(head), body), encoding="utf-8")
+        out = page(src.name, json.loads(head), body)
+        if src.name == "404.html":  # shown at any address, so its links start from the root
+            out = re.sub(r'(href|src)="(?!https?:|mailto:|#|/)', r'\1="/', out)
+        (ROOT / src.name).write_text(out, encoding="utf-8")
         print("built", src.name)
+        if not json.loads(head).get("noindex"):
+            listed.append(BASE + ("" if src.name == "index.html" else src.name))
+    urls = "".join(f"  <url><loc>{u}</loc></url>\n" for u in sorted(listed))
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
+    (ROOT / "CNAME").write_text(BASE.split("/")[2] + "\n", encoding="utf-8")  # tells GitHub Pages the domain
 
 
 if __name__ == "__main__":
