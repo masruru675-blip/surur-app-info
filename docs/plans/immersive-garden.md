@@ -169,5 +169,6 @@ The owner found the flying seeds off-putting, so they are gone (this replaces th
 - Buddies do not revise together in the app. They see what you choose to share and can approve what you record, so the site says only that.
 - Desktop has its own layout: words left, a full phone, the garden on the right. Names show on hover, or on touch and hold.
 - How it works opens with one phone to tap through (Today, Record, Cycle, Progress) in place of four long sections.
-- Not checked by Claude: smoothness on a real iPhone, and how the sound actually sounds.
+- Not checked by Claude: smoothness on a real iPhone. The owner checked it the same day: smooth.
 - Fixed the same day after a test on a real iPhone and laptop: the desktop fell back to the still page in windows under about 900 px tall (test 1440×780 and 1280×600, not only 900). On phones the garden stays still behind the app's screens, screens no longer show through each other, and the mist is drawn on a small picture, which halves the drawing work. Check motion from a screen recording of the simulator, not from still pictures.
+- The optional sound was removed at the owner's request, and the colour on Revise now fades in about 2 seconds instead of 5.

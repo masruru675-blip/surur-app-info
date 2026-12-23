@@ -97,7 +97,6 @@ html:not(.is-staged) #grove, html:not(.is-staged) .scene:first-child .words { he
 .plain { display: none; } html:not(.is-staged) .plain { display: block; }
 .bed-name { position: fixed; z-index: 3; left: 0; top: 0; display: flex; align-items: baseline; gap: .6rem; padding: .3rem .8rem .35rem; border-radius: 10px; background: #0C0F1A; color: #EEF0F7; font-size: 1.05rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .16s; } .bed-name.is-on { opacity: 1; } .bed-name b { font-weight: 600; } .bed-name span { font-family: "Noto Naskh Arabic", serif; color: #F4F1E8; }
 .home { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.sound { display: grid; place-items: center; width: 44px; height: 44px; margin-right: .7rem; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text); cursor: pointer; } .sound[hidden] { display: none; } .sound svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .sound path:first-child { fill: currentColor; } .sound[aria-pressed="false"] .waves, .sound[aria-pressed="true"] .off { display: none; } .sound:hover, .sound[aria-pressed="true"] { color: var(--title); }
 
 /* A wide screen: words on the left, the garden on the right, a whole phone between them. */
 .is-staged.is-wide-view .scene .words { inset: 0 auto auto 0; top: 50%; translate: 0 -50%; width: 41vw; max-width: 46rem; margin: 0; padding: 0 0 0 max(2.5rem, 5vw); text-align: left; }
