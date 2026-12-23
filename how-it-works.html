@@ -15,16 +15,17 @@
 <meta property="og:image" content="https://masruru675-blip.github.io/surur-app-info/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. Tulips on still water at night.">
+<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. A garden at night, with a bed for each surah and a tree for each ayah.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=53">
-<script src="assets/site.js?v=53" defer></script>
-<script src="assets/quran-data.js?v=53" defer></script>
-<script src="assets/water.js?v=53" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=55">
+<script src="assets/site.js?v=55" defer></script>
+<script src="assets/quran-data.js?v=55" defer></script>
+<script src="assets/garden-plan.js?v=55" defer></script>
+<script src="assets/garden.js?v=55" defer></script>
 </head>
 <body class="sub">
 <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +37,7 @@
 
 <main id="main">
 <section class="top-scene" id="top" data-tone="night">
-    <canvas data-water="67" data-grow=".7" data-gold="3" data-disc="1" aria-hidden="true"></canvas>
+    <canvas data-garden="mine" data-air aria-hidden="true"></canvas>
     <div>
       <h1>How Surūr works</h1>
       <p>You read from your own muṣḥaf or with your teacher. Surūr keeps the record and works out what to revise next.</p>
@@ -47,9 +48,9 @@
     <div>
       <h2>Three kinds of practice, counted separately</h2>
       <dl class="kinds">
-        <div><svg class="bloom" viewBox="0 0 80 96" aria-hidden="true"><path class="b4" d="M40 60Q40 76 41 95M41 95Q30 84 27 68Q38 76 41 95M41 95Q43 80 54 72Q53 86 41 95"/><path class="b3" d="M40.0 60.0C29.1 64.2 18.2 44.8 16.3 29.7C35.6 33.8 48.5 51.9 40.0 60.0M40.0 60.0C31.5 51.9 44.4 33.8 63.7 29.7C61.8 44.8 50.9 64.2 40.0 60.0"/><path class="b1" d="M37.3 60.0C22.2 61.8 16.7 37.9 23.0 20.2C42.5 30.3 51.0 53.3 37.3 60.0M42.7 60.0C29.0 53.3 37.5 30.3 57.0 20.2C63.3 37.9 57.8 61.8 42.7 60.0"/><path class="b2" d="M40.0 60.0C24.5 57.6 26.2 34.0 40.0 19.3C53.8 34.0 55.5 57.6 40.0 60.0"/></svg><dt>Memorisation</dt><dd>New ayahs you have learned. They join your revision plan.</dd></div>
-        <div><svg class="bloom is-gold" viewBox="0 0 80 96" aria-hidden="true"><path class="b4" d="M40 60Q40 76 41 95M41 95Q30 84 27 68Q38 76 41 95M41 95Q43 80 54 72Q53 86 41 95"/><path class="b3" d="M40.0 60.0C29.1 64.2 18.2 44.8 16.3 29.7C35.6 33.8 48.5 51.9 40.0 60.0M40.0 60.0C31.5 51.9 44.4 33.8 63.7 29.7C61.8 44.8 50.9 64.2 40.0 60.0"/><path class="b1" d="M37.3 60.0C22.2 61.8 16.7 37.9 23.0 20.2C42.5 30.3 51.0 53.3 37.3 60.0M42.7 60.0C29.0 53.3 37.5 30.3 57.0 20.2C63.3 37.9 57.8 61.8 42.7 60.0"/><path class="b2" d="M40.0 60.0C24.5 57.6 26.2 34.0 40.0 19.3C53.8 34.0 55.5 57.6 40.0 60.0"/></svg><dt>Revision</dt><dd>What you have gone over again. It moves what is due.</dd></div>
-        <div><svg class="bloom" viewBox="0 0 80 96" aria-hidden="true"><g class="rip"><ellipse cx="40" cy="70" rx="8" ry="2.4"/><ellipse cx="40" cy="70" rx="21" ry="6.4"/><ellipse cx="40" cy="70" rx="35" ry="10.8"/></g></svg><dt>Recitation</dt><dd>Reading, with its own range and minutes. It never changes the other two.</dd></div>
+        <div><canvas class="kind" data-tree="new" aria-hidden="true"></canvas><dt>Memorisation</dt><dd>New ayahs you have learned. They join your revision plan.</dd></div>
+        <div><canvas class="kind" data-tree="fresh" aria-hidden="true"></canvas><dt>Revision</dt><dd>What you have gone over again. It moves what is due.</dd></div>
+        <div><svg class="kind" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 32C38 25 26 23 14 24V70C26 69 38 71 48 78C58 71 70 69 82 70V24C70 23 58 25 48 32ZM48 32V78"/></svg><dt>Recitation</dt><dd>Reading, with its own range and minutes. It never changes the other two.</dd></div>
       </dl>
     </div>
   </section>
@@ -69,7 +70,7 @@
       </details>
     </div>
     <figure class="phone">
-      <img src="assets/img/app-record.jpg?v=53" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continuing from where you stopped: Yaseen 13–24, 12 ayahs, page 441.">
+      <img src="assets/img/app-record.jpg?v=55" width="603" height="1311" loading="lazy" alt="Recording in Surūr. What did you memorise? Continue from Yaseen 25, or the same as last time, Yaseen 13–24. Or find the place by surah, juz or page.">
     </figure>
   </section>
 
@@ -86,7 +87,7 @@
         </ul>
       </details>
     </div>
-    <figure class="phone"><img src="assets/img/app-today.jpg?v=53" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Mulk, complete, 2.3 pages, overdue since 17 December, with a Record revision button."></figure>
+    <figure class="phone"><img src="assets/img/app-today.jpg?v=55" width="603" height="1311" loading="lazy" alt="Today in Surūr. Next to revise: Al-Ma’aarij, complete, 1.6 pages, with a Record revision button."></figure>
   </section>
 
   <section class="row" id="cycle" data-tone="morning">
@@ -102,7 +103,7 @@
         </ul>
       </details>
     </div>
-    <figure class="phone"><img src="assets/img/app-cycle.jpg?v=53" width="603" height="1311" loading="lazy" alt="The revision cycle in Surūr: day 1 of 7, today’s portion of 10 pages, and choices for 7, 10, 14 or 30 days."></figure>
+    <figure class="phone"><img src="assets/img/app-cycle.jpg?v=55" width="603" height="1311" loading="lazy" alt="The revision cycle in Surūr: day 1 of 7, today’s portion of 10 pages, and choices for 7, 10, 14 or 30 days."></figure>
   </section>
 
   <section class="row" id="progress" data-tone="morning">
@@ -112,35 +113,45 @@
       <details class="more">
         <summary>Charts and history</summary>
         <ul class="facts">
+          <li>See what you memorised or revised over a week, a month, three months, a year or all time.</li>
           <li>Measure in ayahs, lines or pages. Lines and pages come from your printed layout, never estimated.</li>
           <li>Memorisation added without a date is never called overdue until you revise it.</li>
           <li>The Journal keeps every month of your records, and each passage has its own history.</li>
         </ul>
       </details>
     </div>
-    <figure class="phone"><img src="assets/img/app-progress.jpg?v=53" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 52.9 pages revised in the last year, the whole-Qur’an line with revision in gold, 30 ayahs due, 75 per cent of memorised ayahs revised in 30 days, 7.4 new pages in 30 days and 3 whole juz."></figure>
+    <figure class="phone"><img src="assets/img/app-progress.jpg?v=55" width="603" height="1311" loading="lazy" alt="Progress in Surūr: 71.4 of 604 pages memorised, 7.4 new pages in 30 days, 79 per cent of memorised ayahs revised in 30 days and 3 whole juz."></figure>
   </section>
 
   <section class="row" id="garden" data-tone="day">
     <div>
       <h2>The garden</h2>
-      <p>One bed for each surah, with a leaf for each ayah you have memorised. Open a surah and its leaves become flowers.</p>
+      <p>A bed for each surah you know, with a tree for each ayah.</p>
       <ul class="facts">
-        <li>Each ayah grows with every day you revise it. It never shrinks.</li>
-        <li>Gold means revised in the last 7 days. A gold outline means due.</li>
+        <li>A tree grows on each day you revise its ayah. It never shrinks.</li>
+        <li>Its colour is deepest on the day you revise, then pales over about a month. An outline means the surah is due.</li>
+        <li>Open a bed to see how much you know and when you last revised it, and record revision from there.</li>
       </ul>
     </div>
-    <canvas class="beds" data-beds role="img" aria-label="The garden in Surūr: 114 beds in order, with Juz 28 to 30 memorised, some surahs in gold and five outlined as due."></canvas>
+    <canvas class="beds" data-garden="mine" data-air role="img" aria-label="The garden in Surūr: a bed for each surah of Juz 28 to 30 and three others. Beds revised lately are deep blue, others are pale, and three are outlined as due."></canvas>
   </section>
 
   <section class="row" id="people" data-tone="day">
     <div>
       <h2>Qur’an buddies</h2>
-      <p>Invite someone by their exact username. Each of you decides what the other sees.</p>
+      <p>Invite someone by their exact username, and choose what they see.</p>
+      <details class="more">
+        <summary>What you can share</summary>
+        <ul class="facts">
+          <li>Progress: nothing, totals, or dated sessions as well. Each of you chooses separately.</li>
+          <li>Activity: the surahs you each memorised or revised, by day, for up to 14 days. Never times, amounts, notes or what is due.</li>
+          <li>Garden: visit each other’s garden, with or without Premium.</li>
+          <li>Activity and gardens show only while you have both chosen them. Either of you can stop at any time.</li>
+        </ul>
+      </details>
       <details class="more">
         <summary>Choosing a buddy</summary>
         <ul class="facts">
-          <li>Share totals, or dated sessions as well.</li>
           <li>Choose a buddy to check your new memorisation, and one for revision.</li>
           <li>Record a session for each other; the other person accepts or declines it.</li>
           <li>They also see your emblem, a motif you pick. There are no photos and no public directory.</li>
@@ -149,14 +160,11 @@
       </details>
     </div>
     <div class="panel is-share">
-      <div class="seg" role="group" aria-label="What your buddy sees" data-seg="share"><button type="button" data-v="nothing" aria-pressed="false">Nothing</button><button type="button" data-v="totals" aria-pressed="true">Totals</button><button type="button" data-v="sessions" aria-pressed="false">Sessions</button></div>
-      <div class="share" data-share="totals" aria-live="polite">
-        <p class="small">Your buddy sees, for example:</p>
-        <p data-for="nothing">That you are connected.</p>
-        <p data-for="totals sessions"><strong>1,156 ayahs</strong> memorised</p>
-        <p data-for="totals sessions"><strong>4 sessions</strong> this week</p>
-        <p data-for="sessions"><strong>Mon</strong> Revision, Al‑Mulk 1–30</p>
-        <p data-for="sessions"><strong>Tue</strong> Memorisation, Yaseen 13–24</p>
+      <div class="seg" role="group" aria-label="What a buddy can see" data-seg="share"><button type="button" data-v="progress" aria-pressed="false">Progress</button><button type="button" data-v="activity" aria-pressed="false">Activity</button><button type="button" data-v="garden" aria-pressed="true">Garden</button></div>
+      <div class="share" data-share="garden" aria-live="polite">
+        <div data-for="progress"><p><strong>1,156 ayahs</strong> memorised</p><p><strong>4 sessions</strong> this week</p><p><strong>Mon</strong> Revision, Al‑Mulk 1–30</p><p><strong>Tue</strong> Memorisation, Yaseen 13–24</p></div>
+        <div data-for="activity"><p><strong>Today</strong><br>Memorised Yaseen</p><p><strong>Yesterday</strong><br>Revised Al‑Mulk, Al‑Qalam</p></div>
+        <div data-for="garden"><canvas class="visit" data-garden="buddy" role="img" aria-label="A buddy’s garden, as you see it when you visit."></canvas></div>
       </div>
     </div>
   </section>
@@ -189,20 +197,21 @@
   </section>
 
   <section class="top-scene is-skins" id="look" data-tone="night">
-    <canvas data-water="67" data-grow=".78" data-gold="3" data-disc="1" aria-hidden="true"></canvas>
+    <canvas data-garden="87-90" data-air data-days="40" aria-hidden="true"></canvas>
     <div>
       <h2>Five skins</h2>
-      <p>Each has morning, day and night colours.</p>
-      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-v="night" aria-pressed="true">Qiyam</button><button type="button" data-v="ward" aria-pressed="false">Ward</button><button type="button" data-v="riwaya" aria-pressed="false">Riwaya</button><button type="button" data-v="hajar" aria-pressed="false">Hajar</button><button type="button" data-v="bahr" aria-pressed="false">Bahr</button></div>
+      <p>Each has its own plant, and morning, day and night colours.</p>
+      <p class="out" data-skin-plant aria-live="polite">Orange trees</p>
+      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-v="night" data-plant="Orange trees" aria-pressed="true">Qiyam</button><button type="button" data-v="ward" data-plant="Roses" aria-pressed="false">Ward</button><button type="button" data-v="riwaya" data-plant="Olive trees" aria-pressed="false">Riwaya</button><button type="button" data-v="hajar" data-plant="Cypresses" aria-pressed="false">Hajar</button><button type="button" data-v="bahr" data-plant="Palms" aria-pressed="false">Bahr</button></div>
     </div>
   </section>
 
   <section class="end" data-tone="night">
-    <canvas data-water="36" data-grow=".8" data-gold="4" data-disc="1" aria-hidden="true"></canvas>
+    <canvas data-garden="99-108" data-air data-days="60" aria-hidden="true"></canvas>
     <div>
       <h2>Start with today’s revision</h2>
       <a class="join" href="https://apps.apple.com/app/id6842627742" data-store>Download for free</a>
-      <figure class="qr"><img src="assets/img/app-store-qr.svg?v=53" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
+      <figure class="qr"><img src="assets/img/app-store-qr.svg?v=55" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>
     </div>
   </section>
 </main>

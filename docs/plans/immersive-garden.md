@@ -1,5 +1,9 @@
 # The immersive garden
 
+> **23 Dec 2026: replaced again.** The app's garden is now beds of trees with colour that is deepest when revised, so the tulips on water are gone. The site draws the app's own garden from the app's own rules (`tools/garden-from-app.cjs` copies them into `assets/garden-plan.js`). The home page keeps its six screens. On Revise, colour fades over a quick month and the button brings it back; trees never shrink. How it works now covers activity and garden sharing, all-time progress and each skin's plant. `?debug` exposes `__home` or `__garden`.
+>
+> - Before publishing: the app live with activity and gardens sharing switched on, a check on a real iPhone, prices checked against App Store Connect, Apple's badge, and the owner's go-ahead, including for the changed privacy policy.
+
 > **22 Dec 2026: replaced.** The app's garden became a flat, still page (`docs/plans/garden-still-page.md` in the app repo), so the walled WebGL garden described below was removed. The site is now tulips on still water, one for each ayah, moving from night through morning and day and back to night.
 >
 > - Home, simplified the same day after a test on a real iPhone: opening, record, revise, progress, the whole Qur’an, download. One swipe moves one screen, then the scene plays by itself: one flower, Al-Mulk, then 6,236. On the Revise screen the gold fades over a quick week (gold lasts 7 days in the app) and the Revise button brings it back. The other features are on How it works.

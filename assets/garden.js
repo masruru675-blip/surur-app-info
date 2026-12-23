@@ -1,0 +1,259 @@
+// The garden, drawn as the app draws it: a bed for each surah and a tree for each ayah. Shapes, layout and colours come from garden-plan.js.
+(function () {
+  'use strict';
+  var P = window.SururPlan, Q = window.SururQuran, root = document.documentElement, query = new URLSearchParams(location.search), debug = query.has('debug');
+  if (!P || !Q) return;
+  var AY = Q.AYAHS, reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var skew = 0; function clock() { return performance.now() + skew; }
+  function calm() { return reduced.matches || (debug && query.has('reduce')); }
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  function ease(v) { v = clamp(v); return v * v * (3 - 2 * v); }
+  function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; }); }
+  function mix(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
+  // How far a tree has grown after this many days of revision, and how strong its colour is this many days after the last: the app's own rules.
+  function growth(days) { return 0.1 + 0.9 * Math.min(1, Math.log2(1 + days) / Math.log2(121)); }
+  function fresh(ago) { return 1 - Math.pow(clamp(ago / 35), 0.6); }
+
+  // ---------- Drawings, made once ----------
+  var LEFT = 1.75, UP = 3.55, WIDE = 3.85, HIGH = 3.95;
+  function pen(g) { // the app's path calls, on a canvas
+    var p = new Path2D();
+    return { path: p, moveTo: function (x, y) { p.moveTo(x, y); }, lineTo: function (x, y) { p.lineTo(x, y); }, quadTo: function (a, b, x, y) { p.quadraticCurveTo(a, b, x, y); }, close: function () { p.closePath(); },
+      addCircle: function (x, y, r) { p.moveTo(x + r, y); p.arc(x, y, r, 0, 7); }, addOval: function (b) { p.moveTo(b.x + b.width, b.y + b.height / 2); p.ellipse(b.x + b.width / 2, b.y + b.height / 2, b.width / 2, b.height / 2, 0, 0, 7); }, addRect: function (b) { p.rect(b.x, b.y, b.width, b.height); } };
+  }
+  function plant(size, skin, night, strong, variant) {
+    var c = document.createElement('canvas'), g = c.getContext('2d'), k = SKINS[skin], art = night ? k.night : k.day, thin = k.plant === 'cypress' ? 0.75 : 1; c.width = c.height = size;
+    g.scale(size / WIDE, size / HIGH); g.translate(LEFT, UP); g.lineCap = 'round';
+    g.globalAlpha = variant < 0 ? 0.7 : art.shadow.opacity; g.fillStyle = variant < 0 ? art.soilEdge : art.shadow.color; g.beginPath();
+    if (variant < 0) { g.ellipse(0, 0, 0.42, 0.16, 0, 0, 7); g.fill(); return c; } // an ayah not memorised yet: a mark in the soil
+    g.ellipse(art.shadow.offset * thin, 0.08, thin * art.shadow.length, 0.26, 0, 0, 7); g.fill();
+    var layers = {}, list = [], look = {}; for (var n in art) look[n] = art[n]; if (strong) look.leaves = art.fresh;
+    P.DRAW[k.plant]({ get: function (rank, color, alpha, stroke) { var id = [rank, color, alpha, stroke].join(); if (!layers[id]) { layers[id] = pen(g); list.push({ rank: rank, color: color, alpha: alpha === undefined ? 1 : alpha, stroke: stroke || 0, pen: layers[id] }); } return layers[id]; } }, look, variant * 31 + 7, 1);
+    list.sort(function (a, b) { return a.rank - b.rank; }).forEach(function (l) { g.globalAlpha = l.alpha; if (l.stroke) { g.strokeStyle = l.color; g.lineWidth = l.stroke; g.stroke(l.pen.path); } else { g.fillStyle = l.color; g.fill(l.pen.path); } });
+    // Seen this close, the crown also needs its small leaves: lit from the top left, only where the tree already is.
+    if (size > 300 && (k.plant === 'orange' || k.plant === 'olive')) {
+      g.globalCompositeOperation = 'source-atop'; var r = P.seededRandom(variant * 977 + 3), top = k.plant === 'orange' ? -1.02 : -1.1;
+      for (var i = 0; i < 950; i++) { var x = -1.5 + r() * 3, y = -3.4 + r() * (3.4 + top), lit = (-x * 0.55 - (y + 2) * 0.8) + (r() - 0.5) * 1.5; g.fillStyle = look.leaves[lit > 0.28 ? 1 : lit < -0.32 && r() < 0.6 ? 2 : 0]; g.globalAlpha = lit > 0.28 ? 0.5 : 0.62; g.beginPath(); g.ellipse(x, y, 0.062 + r() * 0.022, 0.03, -0.7 + r() * 1.5, 0, 7); g.fill(); }
+    }
+    return c;
+  }
+  var SKINS = P.SKINS;
+  function latticeTile(kind) { var c = document.createElement('canvas'), g = c.getContext('2d'), p = pen(g); c.width = c.height = 256; g.scale(256 / P.REPEAT, 256 / P.REPEAT); P.lattice(p, kind); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(p.path); return c; }
+  function birdFrame(i) { var c = document.createElement('canvas'), g = c.getContext('2d'), p = pen(g); c.width = c.height = 128; g.translate(64, 64); g.scale(38, 38); P.bird(p, -(0.18 + (i / 7 * 2 - 1) * 0.75)); g.fillStyle = '#fff'; g.fill(p.path); return c; }
+
+  // ---------- On the graphics chip ----------
+  var HEAD = '#version 300 es\nprecision highp float; precision highp sampler2DArray;\n';
+  var AIR = 'uniform vec2 res; uniform float t, q, roof, still; uniform vec3 fresh1, shade, sun, white; uniform sampler2D lines;\n' +
+    'float fade(float y) { return smoothstep(roof - 30.0, roof + 4.0, y); }\n' +
+    'float dice(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' +
+    'float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dice(i), dice(i + vec2(1, 0)), f.x), mix(dice(i + vec2(0, 1)), dice(i + vec2(1, 1)), f.x), f.y); }\n' +
+    'float mist(vec2 p) { vec2 u = p * 0.009 * min(1.0, 620.0 / res.x + 0.25) + 40.0; mat2 turn = mat2(0.8, 0.6, -0.6, 0.8); float fold = soft(turn * u * 1.3 + vec2(-t * 0.05, t * 0.03)); float n = soft(u + vec2(t * 0.07, 0) + fold) * 0.55 + soft(turn * u * 2.3 + vec2(t * 0.11, -t * 0.04) + fold) * 0.3 + soft(turn * turn * u * 4.6 + fold) * 0.15;\n' +
+    '  float s = p.x * 0.9 - p.y * 0.5 + sin(t * 0.09) * 70.0, ray = (0.5 + 0.5 * sin(s * 0.021)) * (0.5 + 0.5 * sin(s * 0.047 + t * 0.16));\n' +
+    '  return smoothstep(0.25, 0.9, n) * mix(0.2, 0.6, q) * mix(0.55, 1.0, smoothstep(0.0, res.y * 0.3, p.y)) + ray * ray * mix(0.1, 0.45, q) * max(0.0, 1.0 - p.y / (res.y * 0.8)); }\n' +
+    // Light from the top left, light through the lattice, and mist over the ground.
+    'vec3 lit(vec3 c, vec2 p) { float d = length(p - vec2(res.x * 0.12, -40.0)) / (max(res.x, res.y) * 1.15); c = mix(c, sun, mix(0.14 * max(0.0, 1.0 - d / 0.45), 0.2 * max(0.0, 1.0 - d / 0.5), q)); c = mix(c, shade, mix(0.31 * clamp((d - 0.45) / 0.55, 0.0, 1.0), 0.06 * clamp((d - 0.62) / 0.38, 0.0, 1.0), q));\n' +
+    '  float band = 0.5 + 0.5 * sin(p.x * 0.012 + p.y * 0.009 - t * 0.42), l = texture(lines, (p + vec2(t * 2.6, t * 1.7)) / 62.0).a * (0.3 + 0.7 * band * band * band) * mix(0.3, 0.8, smoothstep(roof - 60.0, roof + 60.0, p.y)); c = mix(c + fresh1 * l * 0.2, mix(c, fresh1, l * 0.3), q);\n' +
+    '  float m = clamp(mist(p), 0.0, 1.0); return mix(c + fresh1 * m * (1.0 - c), mix(c, white, m), q); }\n';
+  var QUAD = 'const vec2 Z[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(0, 1), vec2(1, 1));\nvec4 at(vec2 p, vec2 r) { return vec4(p.x / r.x * 2.0 - 1.0, 1.0 - p.y / r.y * 2.0, 0, 1); }\n';
+  var GROUND = [HEAD + 'uniform vec2 res; out vec2 p;\n' + QUAD + 'void main() { p = Z[gl_VertexID] * res; gl_Position = at(p, res); }',
+    HEAD + AIR + 'uniform vec3 path; in vec2 p; out vec4 o; void main() { o = vec4(mix(path, lit(path, p), smoothstep(0.0, 90.0, p.y)), 1); }'];
+  var BEDS = [HEAD + 'layout(location=0) in vec4 B; layout(location=1) in vec2 I; uniform vec2 res; uniform vec3 cam; uniform float opened, dim; out vec2 p, l, size; out float due, seen;\n' + QUAD +
+    'void main() { size = B.zw * cam.x; vec2 a = B.xy * cam.x + cam.yz; l = mix(vec2(-14), size + 14.0, Z[gl_VertexID]); p = a + l; due = I.x; seen = float(gl_InstanceID) == opened ? 1.0 : 1.0 - dim; gl_Position = at(p, res); }',
+    HEAD + AIR + 'uniform vec3 soil, path, dueLine; uniform float corner; in vec2 p, l, size; in float due, seen; out vec4 o;\n' +
+    'float box(vec2 a, float r) { vec2 h = size * 0.5, d = abs(a - h) - h + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }\n' +
+    'void main() { float r = min(corner, 0.24 * min(size.x, size.y)), d = box(l, r), inside = clamp(0.5 - d, 0.0, 1.0);\n' +
+    '  vec2 v = vec2(size.x * 0.35, size.y); float g = clamp(dot(l, v) / dot(v, v), 0.0, 1.0); vec3 c = lit(mix(soil, mix(soil, fresh1, 0.125), g < 0.45 ? g * 0.78 : 0.35 + (g - 0.45) * 1.18), p);\n' +
+    '  float edge = clamp(1.0 - abs(d - 0.3) / 0.8, 0.0, 1.0), lip = clamp(1.0 - abs(d + 0.9) / 0.8, 0.0, 1.0); vec2 w = vec2(size.x * 0.6, size.y); float k = clamp(dot(l, w) / dot(w, w), 0.0, 1.0);\n' +
+    '  c = mix(c, vec3(1), lip * mix(mix(0.3, 0.04, k), mix(0.95, 0.2, k), q)); vec4 a = vec4(c * inside, inside); vec3 e = mix(path, fresh1, 0.46); a = mix(a, vec4(e, 1), edge * mix(0.55, 0.8, q)); a = mix(a, vec4(dueLine, 1), due * clamp(1.6 - abs(d), 0.0, 1.0));\n' +
+    '  float dark = (1.0 - smoothstep(-3.0, 7.0, box(l - vec2(1.5, 3.0), r))) * mix(0.5, 0.2, q); a += vec4(shade * dark, dark) * (1.0 - a.a); o = a * fade(p.y) * seen; }'];
+  var TREES = [HEAD + 'layout(location=0) in vec4 T; layout(location=1) in vec3 D; layout(location=2) in float bed; uniform vec2 res; uniform vec3 cam, touch; uniform float t, still, opened, dim, halo, q, crown; out vec2 u, p; flat out float leaf; out float strong, seen, glint;\n' + QUAD +
+    'void main() { vec2 c = Z[gl_VertexID]; float x = clamp(D.x, 0.0, 1.0), pop = 1.0 + 2.2 * pow(x - 1.0, 3.0) + 1.2 * pow(x - 1.0, 2.0), R = T.z * cam.x; bool bare = D.x < 0.002; vec2 foot = T.xy * cam.x + cam.yz; float s = (0.45 + 0.55 * D.y) * pop;\n' +
+    '  float g = sin(foot.x * 0.017 + foot.y * 0.011 - t * 1.05) * 0.62 + sin(foot.x * 0.052 - foot.y * 0.031 - t * 1.9) * 0.38; g *= 0.6 + 0.4 * sin(t * 0.21 + foot.y * 0.006); vec2 f = foot - touch.xy; float far = length(f), ring = (far - touch.z * 260.0) / 46.0, push = touch.z < 0.0 ? 0.0 : exp(-ring * ring) * exp(-touch.z * 1.3); g = still > 0.5 ? 0.0 : g;\n' +
+    '  glint = 1.0 + mix(0.1, 0.07, q) * g + 0.35 * push; strong = D.z; leaf = bare ? -1.0 : T.w; seen = bed == opened ? 1.0 : 1.0 - dim; u = c;\n' +
+    '  if (halo > 0.5) { p = foot - vec2(0, q < 0.5 ? R * crown * s : 0.0) + (c * 2.0 - 1.0) * R * 2.6 * s; if (bare) p = vec2(-99); }\n' +
+    '  else { vec2 l = vec2(-1.75, -3.55) + c * vec2(3.85, 3.95); float h = max(0.0, -l.y) / 3.5; p = foot + l * R * (bare ? 1.0 : s); p.x += pow(h, 1.4) * (g + push * 2.0 * f.x / max(far, 1.0)) * min(R * 0.24, 13.0) * s; }\n' +
+    '  gl_Position = at(p, res); }',
+    HEAD + 'uniform sampler2DArray art; uniform float q, roof, halo, marks, soft; uniform vec3 glow; in vec2 u, p; flat in float leaf; in float strong, seen, glint; out vec4 o;\n' +
+    'vec4 one(float k) { return leaf < 0.0 ? texture(art, vec3(u, 16.0 + k)) * marks : mix(texture(art, vec3(u, k * 8.0 + leaf), -0.6), texture(art, vec3(u, k * 8.0 + 4.0 + leaf), -0.6), strong); }\n' +
+    'void main() { float f = smoothstep(roof - 30.0, roof + 4.0, p.y) * seen; if (halo > 0.5) { float d = length(u * 2.0 - 1.0), a = d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55); a *= strong * f * soft; o = q < 0.5 ? vec4(glow * a * 0.15 * (1.0 - q * 2.0), 0) : vec4(glow, 1) * a * 0.6 * (q * 2.0 - 1.0); return; }\n' +
+    '  vec4 c = q < 0.004 ? one(0.0) : q > 0.996 ? one(1.0) : mix(one(0.0), one(1.0), q); o = vec4(min(c.rgb * glint, vec3(c.a)), c.a) * f; }'];
+  var BITS = [HEAD + 'layout(location=0) in vec4 S; layout(location=1) in vec4 K; layout(location=2) in vec3 C; uniform vec2 res; out vec2 u; out vec4 k; out vec3 c;\n' + QUAD + 'void main() { u = Z[gl_VertexID]; k = K; c = C; vec2 l = (u * 2.0 - 1.0) * S.zw; float a = cos(K.z), b = sin(K.z); gl_Position = at(S.xy + vec2(l.x * a - l.y * b, l.x * b + l.y * a), res); }',
+    HEAD + 'uniform sampler2DArray birds; in vec2 u; in vec4 k; in vec3 c; out vec4 o; void main() { float d = length(u * 2.0 - 1.0), a = k.x >= 0.0 ? texture(birds, vec3(u, k.x)).a : k.x > -1.5 ? (d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55)) : smoothstep(1.0, 0.8, d); a *= k.y; o = vec4(c * a, a * (1.0 - k.w)); }'];
+
+  // ---------- One garden ----------
+  function Garden(cv, opts) {
+    opts = opts || {};
+    var gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' }), me = this; if (!gl) return;
+    var W = 0, H = 0, raf = 0, last = 0, seen = true, sharp = 2, slowFor = 0, skin = opts.skin || 'qiyam', night = 0, nightTo = 0, touch = [0, 0, -1], area = null, zoomed = 1, bed0 = -1, near0 = 1;
+    var surahs = opts.surahs || AY.map(function (_, i) { return i + 1; }), from = [], total = 0; surahs.forEach(function (n) { from.push(total); total += AY[n - 1]; });
+    var beds = [], trees = new Float32Array(total * 4), live = new Float32Array(total * 3), whose = new Float32Array(total), due = {}, rank = null;
+    var onTo = new Float32Array(total), onAt = new Float64Array(total), grow = new Float32Array(total), growTo = new Float32Array(total).fill(0.4), deep = new Float32Array(total), deepTo = new Float32Array(total), deepAt = new Float64Array(total), stale = true;
+    var cam = { scale: 1, x: 0, y: 0 }, was = cam, aim = null, aimAt = 0, aimFor = 0, roof = -99, roofTo = -99, dim = 0, dimTo = 0, opened = -1, marks = 0, marksTo = 0, made = {}, tex = null, kept = {};
+    surahs.forEach(function (n, b) { for (var i = 0; i < AY[n - 1]; i++) whose[from[b] + i] = b; });
+
+    function program(src) {
+      var p = gl.createProgram(); src.forEach(function (s, i) { var h = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(h, s); gl.compileShader(h); if (debug && !gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); });
+      gl.linkProgram(p); var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (var i = 0; i < n; i++) { var name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); } return { p: p, u: u };
+    }
+    function layers(unit, list, size) { var id = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.floor(Math.log2(size)) + 1, gl.RGBA8, size, size, list); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D_ARRAY, w, gl.CLAMP_TO_EDGE); }); return id; }
+    function put(unit, i, c) { gl.activeTexture(gl.TEXTURE0 + unit); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, c.width, c.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, c); }
+    var SIZE = opts.size || 384, buffers = {}, vao = {};
+    // The plants for night or day, drawn when first needed.
+    function draw(day) { if (made[day]) return; made[day] = true; for (var f = 0; f < 2; f++) for (var v = 0; v < 4; v++) put(0, day * 8 + f * 4 + v, plant(SIZE, skin, !day, !!f, v)); put(0, 16 + day, plant(SIZE, skin, !day, false, -1)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); }
+    function tile() { gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, latticeTile(SKINS[skin].plant)); gl.generateMipmap(gl.TEXTURE_2D); }
+    function setup() {
+      made = {}; kept = { ground: program(GROUND), beds: program(BEDS), trees: program(TREES), bits: program(BITS) };
+      tex = layers(0, 18, SIZE); layers(2, 8, 128); for (var i = 0; i < 8; i++) put(2, i, birdFrame(i)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); tile();
+      function lay(name, parts) { vao[name] = gl.createVertexArray(); gl.bindVertexArray(vao[name]); parts.forEach(function (p) { if (!buffers[p[0]]) buffers[p[0]] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[p[0]]); gl.enableVertexAttribArray(p[1]); gl.vertexAttribPointer(p[1], p[2], gl.FLOAT, false, p[3] || 0, p[4] || 0); gl.vertexAttribDivisor(p[1], 1); }); }
+      buffers = {}; vao.none = gl.createVertexArray(); lay('beds', [['bed', 0, 4, 24, 0], ['bed', 1, 2, 24, 16]]); lay('trees', [['tree', 0, 4], ['live', 1, 3], ['whose', 2, 1]]); lay('bits', [['bits', 0, 4, 44, 0], ['bits', 1, 4, 44, 16], ['bits', 2, 3, 44, 32]]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.whose); gl.bufferData(gl.ARRAY_BUFFER, whose, gl.STATIC_DRAW);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0); stale = true;
+    }
+
+    // ---------- Where everything stands ----------
+    function layout() {
+      if (!W || !area) return; zoomed = surahs.length > 60 ? (W < 700 ? 1.7 : 1.25) : surahs.length > 4 ? 1.15 : 1; // laid out a little larger than shown, so small beds keep room for their trees
+      var inner = { x: 0, y: 0, width: area.w * zoomed, height: area.h * zoomed }; beds = P.fitGarden(surahs.map(function (n) { return AY[n - 1]; }), inner, surahs.length > 60 ? 3 : 5);
+      beds.forEach(function (b, k) { P.grove(surahs[k], AY[surahs[k] - 1], b, SKINS[skin].plant).forEach(function (p) { var i = (from[k] + p.index) * 4; trees[i] = p.x; trees[i + 1] = p.y; trees[i + 2] = p.r; trees[i + 3] = p.variant; }); });
+      if (bed0 >= 0) { // trees in the order they bloom, spreading out from one bed
+        var c = beds[bed0], cx = c.x + c.width / 2, cy = c.y + c.height / 2, order = []; for (var i = 0; i < total; i++) order.push([whose[i] === bed0 ? -1 : (surahs[whose[i]] < near0 ? 1e6 : 0) + Math.hypot(trees[i * 4] - cx, trees[i * 4 + 1] - cy), i]);
+        order.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); rank = new Int32Array(total); order.forEach(function (o, k) { rank[o[1]] = k; });
+      }
+      place();
+    }
+    function place() {
+      if (!beds.length || !buffers.tree) return; var b = new Float32Array(beds.length * 6); beds.forEach(function (d, i) { b.set([d.x, d.y, d.width, d.height, due[surahs[i]] ? 1 : 0, 0], i * 6); });
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bed); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, buffers.tree); gl.bufferData(gl.ARRAY_BUFFER, trees, gl.STATIC_DRAW);
+    }
+    function size(again) {
+      var r = cv.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (w === W && h === H && !again) return false; W = w; H = h;
+      var d = Math.min(sharp, window.devicePixelRatio || 1); if (W * H * d * d > 5e6) d = Math.sqrt(5e6 / (W * H)); cv.width = Math.round(W * d); cv.height = Math.round(H * d); return true;
+    }
+    /** All of it, in its area. */
+    me.whole = function () { return { scale: 1 / zoomed, x: area.x, y: area.y }; };
+    /** One bed, as large as fits. */
+    me.bed = function (n, box) { var b = beds[surahs.indexOf(n)], s = Math.min(box.w * 0.96 / b.width, box.h / b.height); return { scale: s, x: box.x + box.w / 2 - (b.x + b.width / 2) * s, y: box.y + box.h / 2 - (b.y + b.height / 2) * s }; };
+    /** Several beds, from one surah to another. `cover` fills the box instead of fitting inside it. */
+    me.beds = function (a, b, box, cover) { var x = 1e9, y = 1e9, X = 0, Y = 0; for (var k = surahs.indexOf(a); k <= surahs.indexOf(b); k++) { var d = beds[k]; x = Math.min(x, d.x); y = Math.min(y, d.y); X = Math.max(X, d.x + d.width); Y = Math.max(Y, d.y + d.height); } var s = Math[cover ? 'max' : 'min'](box.w / (X - x), box.h / (Y - y)); return { scale: s, x: box.x + box.w / 2 - (x + X) / 2 * s, y: box.y + box.h / 2 - (y + Y) / 2 * s }; };
+    /** One ayah's tree, this tall as it stands now. */
+    me.tree = function (n, i, box) { var k = (from[surahs.indexOf(n)] + i), r = trees[k * 4 + 2], s = box.h / (3.1 * r * (0.45 + 0.55 * growTo[k])); return { scale: s, x: box.x + box.w / 2 - trees[k * 4] * s, y: box.y + box.h - trees[k * 4 + 1] * s }; };
+    // Between two views, zooming about the place both share.
+    me.between = function (a, b, k) {
+      if (k <= 0) return a; if (k >= 1) return b; var s = Math.exp(Math.log(a.scale) + (Math.log(b.scale) - Math.log(a.scale)) * k), share = Math.abs(Math.log(a.scale / b.scale)) < 0.05 ? k : (1 / a.scale - 1 / s) / (1 / a.scale - 1 / b.scale), px = W / 2, py = H / 2;
+      function at(p, u, v) { return (p - u) / v; } var ax = at(px, a.x, a.scale), bx = at(px, b.x, b.scale), ay = at(py, a.y, a.scale), by = at(py, b.y, b.scale); return { scale: s, x: px - (ax + (bx - ax) * share) * s, y: py - (ay + (by - ay) * share) * s };
+    };
+    /** Looks somewhere, taking `ms` to get there from wherever it is. Called every frame by a scene that moves. */
+    me.look = function (view, ms) { if (ms !== undefined) { was = { scale: cam.scale, x: cam.x, y: cam.y }; aimAt = clock(); aimFor = calm() ? 0 : ms; } aim = view; kick(); };
+
+    // ---------- What is planted ----------
+    function each(n, fn) { var a = 0, b = total; if (n) { var k = surahs.indexOf(n); a = from[k]; b = a + AY[n - 1]; } for (var i = a; i < b; i++) fn(i, i - a, b - a); }
+    function of(v, i, k) { return typeof v === 'function' ? v(i, k) : v; }
+    /** One surah, or all: how many ayahs, how grown, how lately revised (1 today, 0 over a month ago). `ms` spreads it over the trees. */
+    me.set = function (n, o) {
+      var now = clock() + (o.wait || 0);
+      each(n, function (k, i, m) {
+        var at = now + (o.ms || 0) * i / m;
+        if (o.count !== undefined) { var on = i < o.count ? 1 : 0; if (onTo[k] !== on) { onTo[k] = on; onAt[k] = at; } }
+        if (o.grow !== undefined) growTo[k] = clamp(of(o.grow, i, k)); if (o.fresh !== undefined) { var f = clamp(of(o.fresh, i, k)); if (deepTo[k] !== f || o.again) { deepTo[k] = f; deepAt[k] = at; } }
+        if (o.now) { live[k * 3] = onTo[k]; grow[k] = growTo[k]; deep[k] = deepTo[k]; }
+      }); if (o.marks !== undefined) marksTo = o.marks ? 1 : 0; stale = true; kick();
+    };
+    /** The first `n` of the 6,236 to bloom, outwards from the first bed. */
+    me.crowd = function (n) { if (!rank) return; var now = clock(); for (var i = 0; i < total; i++) { if (whose[i] === bed0) continue; var on = rank[i] < n ? 1 : 0; if (onTo[i] !== on) { onTo[i] = on; onAt[i] = on ? now : 0; } } stale = true; kick(); };
+    me.first = function (n, from) { bed0 = surahs.indexOf(n); near0 = from || 1; };
+    me.due = function (list) { due = {}; list.forEach(function (n) { due[n] = true; }); place(); };
+    me.open = function (n, amount) { opened = n ? surahs.indexOf(n) : -1; dimTo = n ? amount : 0; kick(); };
+    me.light = function (tone) { nightTo = tone === 'night' ? 0 : 1; kick(); };
+    me.skin = function (s) { if (s === skin) return; skin = s; made = {}; tile(); layout(); for (var i = 0; i < total; i++) { live[i * 3] = 0; onAt[i] = clock() + 500 * (i / total); } stale = true; kick(); };
+    me.roof = function (y, now) { roofTo = y; if (now) roof = y; kick(); };
+    me.resize = function (box) { var changed = size(), b = box(W, H), same = area && ['x', 'y', 'w', 'h'].every(function (k) { return Math.abs(area[k] - b[k]) < 1; }); if (!changed && same) return false; area = b; layout(); kick(); return true; };
+
+    // ---------- Each frame ----------
+    var bits = new Float32Array(11 * 90), drift = Array.from({ length: 20 }, function (_, i) { var r = P.seededRandom(i * 99 + 5); return { x: r(), y: r(), turn: r() * 6.283, size: 0.7 + r() * 0.6 }; }), born = clock();
+    function paint(now) {
+      var t = calm() ? 0 : (now - born) / 1000, q = night, S = SKINS[skin], a = S.night, b = S.day, blend = function (k) { return mix(rgb(a[k]), rgb(b[k]), q); }, fresh1 = mix(rgb(a.fresh[1]), rgb(b.fresh[1]), q), far = calm() ? 1 : 0;
+      if (q < 0.999) draw(0); if (q > 0.001) draw(1);
+      gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
+      function use(k) {
+        var p = kept[k], u = p.u; gl.useProgram(p.p); function f1(n, v) { if (u[n]) gl.uniform1f(u[n], v); } function f3(n, v) { if (u[n]) gl.uniform3f(u[n], v[0], v[1], v[2]); }
+        if (u.res) gl.uniform2f(u.res, W, H); f1('t', t); f1('q', q); f1('roof', roof); f1('still', far); f1('opened', opened); f1('dim', dim); f1('marks', marks); f1('soft', Math.min(1, 5 / cam.scale)); f1('corner', S.corner * (cam.scale > 1.5 ? 1.7 : 1)); f1('crown', { orange: 1.8, olive: 1.75, cypress: 2, rose: 0.85, palm: 2.35 }[S.plant]);
+        f3('cam', [cam.scale, cam.x, cam.y]); f3('touch', touch[2] < 0 ? touch : [touch[0], touch[1], (now - touch[2]) / 1000]); f3('fresh1', fresh1); f3('path', blend('path')); f3('soil', blend('soil')); f3('dueLine', blend('due')); f3('shade', mix([0, 0, 0], rgb(b.shadow.color), q)); f3('sun', mix(rgb('#AFC3FF'), rgb('#FFF6D6'), q)); f3('white', [1, 1, 1]); f3('glow', q < 0.5 ? fresh1 : mix(rgb(b.light), [1, 1, 1], 0.88));
+        if (u.art) gl.uniform1i(u.art, 0); if (u.lines) gl.uniform1i(u.lines, 1); if (u.birds) gl.uniform1i(u.birds, 2); return f1;
+      }
+      if (opts.ground) { use('ground'); gl.bindVertexArray(vao.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      use('beds'); gl.bindVertexArray(vao.beds); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, beds.length);
+      var f1 = use('trees'); gl.bindVertexArray(vao.trees); if (stale) { for (var i = 0; i < total; i++) { live[i * 3 + 1] = grow[i]; live[i * 3 + 2] = deep[i]; } gl.bindBuffer(gl.ARRAY_BUFFER, buffers.live); gl.bufferData(gl.ARRAY_BUFFER, live, gl.DYNAMIC_DRAW); }
+      function lay(halo) { f1('halo', halo); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, total); }
+      if (q > 0.5) lay(1); lay(0); if (q < 0.5) lay(1);
+      if (!calm() && opts.air !== false) air(t, q, S, use);
+    }
+    // Fireflies at night, motes and petals by day, and a few birds now and then.
+    function air(t, q, S, use) {
+      var n = 0, lamp = rgb(S.night.lamp), fall = S.day.falling && rgb(S.day.falling); function add(x, y, w, h, kind, alpha, turn, plus, c) { if (alpha > 0.01 && n < 90) bits.set([x, y, w, h, kind, alpha, turn, plus, c[0], c[1], c[2]], 11 * n++); } function wrap(v, m) { return ((v % m) + m) % m; }
+      drift.forEach(function (d, i) {
+        if (q < 1) { var a = (0.15 + 0.75 * Math.max(0, Math.sin(t * 1.1 + d.turn))) * (1 - q); add(wrap(d.x * W + Math.sin(t * 0.4 + d.turn) * 26, W), d.y * H + Math.sin(t * 0.6 + d.turn) * 14, 10, 10, -1, a * 0.7, 0, 1, lamp); }
+        if (q > 0 && i >= 9) add(wrap(d.x * W + Math.sin(t * 0.3 + d.turn) * 30, W), wrap(d.y * H - t * (3 + d.size * 4), H), 5 + d.size * 4, 5 + d.size * 4, -1, 0.9 * q * Math.max(0, Math.sin(t * 0.7 + d.turn)), 0, 0, [1, 1, 1]);
+        if (q > 0 && i < 9 && fall) add(wrap(d.x * W + t * 5 + Math.sin(t * 0.6 + d.turn) * 22, W), wrap(d.y * H + t * (9 + d.size * 7), H), 3.4 * d.size, 1.9 * d.size, -2, 0.9 * q, t * 0.7 + d.turn, 0, fall);
+      });
+      var EVERY = 17, pass = Math.floor((t + EVERY - 5) / EVERY), u = ((t + EVERY - 5) % EVERY) / 11, chance = function (k) { var v = Math.sin(pass * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+      if (u < 1 && t > 1) {
+        var way = chance(1) < 0.5 ? 1 : -1, y0 = H * (0.42 + chance(2) * 0.4), rise = H * (0.12 + chance(3) * 0.14), many = 3 + Math.floor(chance(4) * 3), flock = [[0, 0], [-15, 8], [-13, -11], [-30, 15], [-29, -20]], ink = mix(rgb(S.night.fresh[1]), rgb(S.day.fresh[2]), q), big = W < 700 ? 1 : 1.35;
+        for (var i = 0; i < many; i++) { var x = -50 + (W + 130) * u + flock[i][0] * big, y = y0 - rise * u + Math.sin(u * 5) * 16 + flock[i][1] * big + Math.sin(t * 0.9 + i * 2) * 3, beat = Math.max(0, Math.sin(t * 0.8 + i * 1.3)), frame = Math.round((Math.sin(t * 9 + i * 1.7) * beat + 1) / 2 * 7), s = (6.4 - i * 0.35) * 64 / 38 * big; if (q > 0) add(way > 0 ? x : W - x, y + 30, way * s, s, frame, 0.1 * q, -0.16 * way, 0, rgb(S.day.shadow.color)); add(way > 0 ? x : W - x, y, way * s, s, frame, 0.85, -0.16 * way, 0, ink); }
+      }
+      use('bits'); gl.bindVertexArray(vao.bits); gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bits); gl.bufferData(gl.ARRAY_BUFFER, bits.subarray(0, n * 11), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    }
+    function near(v, to, k) { return Math.abs(to - v) < 0.0015 ? to : v + (to - v) * k; }
+    function tick() {
+      raf = 0; if (!area || !beds.length) return; var now = clock(), gap = now - (last || now - 16), dt = Math.min(50, gap), still = calm(); last = now;
+      // A phone that cannot keep up gets a slightly softer picture instead of a jerky one. Low Power Mode's steady 30 frames a second does not count.
+      if (gap < 150 && !skew) { slowFor = Math.max(0, slowFor + (gap > 42 ? 1 : -1)); if (slowFor > 24 && sharp > 1.2) { slowFor = 0; sharp = sharp > 1.6 ? 1.5 : 1.2; size(true); } }
+      if (me.ontick) me.ontick(now);
+      var slow = still ? 1 : 1 - Math.exp(-dt / 420), quick = still ? 1 : 1 - Math.exp(-dt / 240), busy = false;
+      night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 480)); roof = near(roof, roofTo, quick); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
+      if (aim) { var k = aimFor ? ease((now - aimAt) / aimFor) : 1; cam = me.between(was, aim, k); }
+      for (var i = 0; i < total; i++) {
+        var j = i * 3, on = live[j], g = grow[i], f = deep[i];
+        if (on !== onTo[i] && (still || now >= onAt[i])) { live[j] = still ? onTo[i] : clamp(on + (onTo[i] ? dt / 620 : -dt / 380)); busy = true; }
+        if (g !== growTo[i]) { grow[i] = near(g, growTo[i], slow); busy = true; } if (f !== deepTo[i] && (still || now >= deepAt[i])) { deep[i] = near(f, deepTo[i], quick); busy = true; }
+      }
+      stale = stale || busy; paint(now); stale = false; if (!still) kick();
+    }
+    function kick() { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick); }
+    me.step = function (ms) { for (var t = 0; t < ms; t += 32) { skew += 32; cancelAnimationFrame(raf); raf = 0; tick(); } };
+    me.ready = function (tones) { tones.forEach(function (d, i) { setTimeout(function () { draw(d); }, 120 * i); }); };
+    me.state = function () { var on = 0, deepest = 0, tall = 0; for (var i = 0; i < total; i++) if (live[i * 3] > 0.5) { on++; deepest += deep[i]; tall += grow[i]; } return { on: on, fresh: +(deepest / Math.max(1, on)).toFixed(2), grow: +(tall / Math.max(1, on)).toFixed(2), scale: +cam.scale.toFixed(2), day: +night.toFixed(2), px: cv.width }; };
+    me.ok = true; setup();
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; }); cv.addEventListener('webglcontextrestored', function () { raf = 0; setup(); place(); kick(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { last = 0; kick(); } }); reduced.addEventListener && reduced.addEventListener('change', kick);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) { last = 0; kick(); } }).observe(cv);
+    window.addEventListener('pointerdown', function (e) { if (!seen || (e.target.closest && e.target.closest('a, button, summary'))) return; var r = cv.getBoundingClientRect(); touch = [e.clientX - r.left, e.clientY - r.top, clock()]; }, { passive: true });
+  }
+  window.SururGarden = { Garden: Garden, growth: growth, fresh: fresh, clock: clock, calm: calm };
+
+  // ---------- Scenes on the other pages ----------
+  var all = [];
+  function range(t) { var e = t.split('-'), l = []; for (var n = +e[0]; n <= +(e[1] || e[0]); n++) l.push(n); return l; }
+  function varied(i) { var v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); }
+  function onsize(cv, run) { function fn() { if (cv.clientWidth > 40) run(); } fn(); if (window.ResizeObserver) new ResizeObserver(fn).observe(cv); window.addEventListener('resize', fn); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fn); }
+  [].forEach.call(document.querySelectorAll('canvas[data-garden]'), function (cv) {
+    var d = cv.dataset, buddy = d.garden === 'buddy', mine = buddy || d.garden === 'mine', list = mine ? [1, 18, 36].concat(AY.map(function (_, i) { return i + 1; }).slice(57)) : range(d.garden), w = new Garden(cv, { surahs: list, size: mine ? 128 : 384, air: d.air !== undefined }); if (!w.ok) return; all.push(w);
+    onsize(cv, function () { var t = cv.nextElementSibling, over = t && t.tagName === 'DIV' ? t.offsetTop + t.offsetHeight + 26 : 3; if (w.resize(function (W, H) { var wide = Math.min(W - 24, 1180); return over === 3 ? { x: 3, y: 3, w: W - 6, h: H - 8 } : { x: (W - wide) / 2, y: over, w: wide, h: H - over - 22 }; })) w.look(w.whole(), 0); });
+    if (mine) { // a garden with the last three juz and parts of two others
+      var ago = {}; list.forEach(function (n) { ago[n] = buddy ? (n * 7) % 24 : n > 77 ? 3 : n > 66 ? [0, 1, 1, 30, 1, 35, 1, 35, 26, 22, 30][n - 67] : n > 57 ? 4 + (n % 3) * 3 : [3, 2, 35][[1, 18, 36].indexOf(n)]; });
+      list.forEach(function (n) { w.set(n, { count: n === 18 ? 49 : n === 36 ? 24 : AY[n - 1], grow: growth(ago[n] > 25 ? 7 : 12 + (n % 5) * 9), fresh: fresh(ago[n]), wait: 200 + list.indexOf(n) * 12, ms: 300, marks: true }); }); if (!buddy) w.due([70, 72, 74]);
+    } else list.forEach(function (n, k) { w.set(n, { count: d.count === undefined ? AY[n - 1] : +d.count, grow: function (i) { return growth(+(d.days || 20) * (0.5 + varied(i + n))); }, fresh: fresh(varied(n + 3) * 22), wait: 150 + k * 60, ms: 600, marks: true }); });
+  });
+  // One plant on its own, as it is when new and when just revised.
+  [].forEach.call(document.querySelectorAll('canvas[data-tree]'), function (cv) { var c = plant(384, 'qiyam', true, cv.dataset.tree === 'fresh', 1); cv.width = cv.height = 384; cv.getContext('2d').drawImage(c, 0, 0); });
+  // A chosen skin plants its own garden and colours the page.
+  var skins = document.querySelector('[data-seg="skin"]');
+  if (skins) skins.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; root.dataset.skin = b.dataset.v; all.forEach(function (w) { w.skin(b.dataset.v === 'night' ? 'qiyam' : b.dataset.v); }); var name = document.querySelector('[data-skin-plant]'); if (name) name.textContent = b.dataset.plant; });
+  // The light changes down the page, as it does through the day in the app.
+  var toned = [].slice.call(document.querySelectorAll('main > [data-tone]'));
+  if (toned.length && 'IntersectionObserver' in window && !document.querySelector('.scene')) {
+    var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var t = e.target.dataset.tone; root.dataset.tone = t; document.querySelector('meta[name="theme-color"]').content = { night: '#0C0F1A', morning: '#F2EFEA', day: '#EEF0F5' }[t]; all.forEach(function (w) { w.light(t); }); }); }, { rootMargin: '-50% 0px -50% 0px' });
+    toned.forEach(function (s) { eye.observe(s); });
+  }
+  if (debug) window.__garden = { all: all, step: function (ms) { all.forEach(function (w) { w.step(ms); }); } };
+})();

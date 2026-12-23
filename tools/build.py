@@ -8,7 +8,7 @@ import json, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 53
+V = 55
 BASE = "https://masruru675-blip.github.io/surur-app-info/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -75,7 +75,7 @@ def page(name, meta, body):
 <meta property="og:image" content="{BASE}assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. Tulips on still water at night.">
+<meta property="og:image:alt" content="Surūr. Record your hifdh. Know what to revise next. A garden at night, with a bed for each surah and a tree for each ayah.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -84,11 +84,12 @@ def page(name, meta, body):
 <link rel="stylesheet" href="assets/site.css?v={V}">
 {schema}<script src="assets/site.js?v={V}" defer></script>
 <script src="assets/quran-data.js?v={V}" defer></script>
-<script src="assets/water.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else ''}
+<script src="assets/garden-plan.js?v={V}" defer></script>
+<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else ''}
 </head>
 <body class="{'home' if home else 'sub'}">
 <a class="skip" href="#main">Skip to content</a>
-{f'<canvas id="water" data-today="assets/img/app-today.jpg?v={V}" data-progress="assets/img/app-progress.jpg?v={V}" aria-hidden="true"></canvas><div id="svh"></div><div class="on" aria-hidden="true"></div><p class="sr-only" id="live" aria-live="polite"></p>' if home else ''}
+{f'<canvas id="grove" aria-hidden="true"></canvas><div class="device" aria-hidden="true"><img class="is-today" src="assets/img/app-today.jpg?v={V}" width="603" height="1311" alt=""><img class="is-progress" src="assets/img/app-progress.jpg?v={V}" width="603" height="1311" alt=""></div><div id="svh"></div><div class="on" aria-hidden="true"></div><p class="sr-only" id="live" aria-live="polite"></p>' if home else ''}
 <header class="bar" data-bar>
   <a class="mark" href="{'#top' if home else 'index.html'}">Surūr</a>
   <span class="top">{bar}{store()["{{STORE_BAR}}"]}</span>
