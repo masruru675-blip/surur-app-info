@@ -3,7 +3,7 @@
 @font-face { font-family: "Literata"; src: url("fonts/literata-400.woff") format("woff"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("fonts/newsreader-400.woff") format("woff"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3-500.woff") format("woff"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Icons"; src: url("fonts/icons.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Icons"; src: url("fonts/icons.woff?v=2") format("woff"); font-display: block; }
 @font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3-400.woff") format("woff"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3-600.woff") format("woff"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Noto Naskh Arabic"; src: url("fonts/noto-naskh-arabic-400.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -136,9 +136,8 @@ html:not(.is-staged) #grove, html:not(.is-staged) .scene:first-child .words { he
 .row.is-text { grid-template-columns: minmax(0, 40rem); justify-content: center; } .row.is-text + .row.is-text { padding-top: 1rem; }
 .row h2 { font-size: clamp(2.05rem, 3.9vw, 3.3rem); line-height: 1.08; } .row h2 + p { margin-top: .8rem; font-size: 1.2rem; }
 .phone { margin: 0; width: min(19rem, 74vw); aspect-ratio: 603 / 1311; border-radius: 40px; overflow: hidden; border: 7px solid #05070F; box-shadow: 0 0 0 1px var(--line); } .phone img { width: 100%; height: 100%; object-fit: cover; }
-.is-tour { align-items: start; padding-top: 2rem; } .is-tour .phone { position: relative; background: var(--a-canvas); } .phone [data-shot] { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; } .phone[data-show="today"] [data-shot="today"], .phone[data-show="record"] [data-shot="record"], .phone[data-show="cycle"] [data-shot="cycle"], .phone[data-show="progress"] [data-shot="progress"] { opacity: 1; z-index: 1; }
-.phone [data-go] { position: absolute; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; } .phone [data-go]:active { background: rgb(255 255 255 / .12); } .phone:not(.is-used) .is-hint { animation: tap 2.2s ease-in-out infinite; } @keyframes tap { 50% { box-shadow: 0 0 0 6px rgb(216 180 101 / .5); } }
-.panes { margin-top: 1.8rem; min-height: 23rem; } .pane { display: none; } .panes[data-show="today"] [data-pane="today"], .panes[data-show="record"] [data-pane="record"], .panes[data-show="cycle"] [data-pane="cycle"], .panes[data-show="progress"] [data-pane="progress"] { display: block; } .pane h3, #look { font-size: 1.5rem; } .pane h3 + p { margin-top: .5rem; } #look { margin-top: 2.2rem; scroll-margin-top: 6rem; }
+.is-tour { align-items: start; padding-top: 2rem; } .is-tour .phone { position: relative; background: var(--a-canvas); } .is-tour .phone { width: min(22rem, 78vw, max(18rem, 43vh)); }
+.panes { margin-top: 1.8rem; min-height: 23rem; } .pane { display: none; } .panes[data-show="today"] [data-pane="today"], .panes[data-show="record"] [data-pane="record"], .panes[data-show="cycle"] [data-pane="cycle"], .panes[data-show="progress"] [data-pane="progress"], .panes[data-show="garden"] [data-pane="garden"], .panes[data-show="people"] [data-pane="people"], .panes[data-show="you"] [data-pane="you"] { display: block; } .pane h3, #look { font-size: 1.5rem; } .pane h3 + p { margin-top: .5rem; } #look { margin-top: 2.2rem; scroll-margin-top: 6rem; }
 .facts { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .65rem; } .facts li { padding-left: 1.3rem; position: relative; } .facts li::before { content: ""; position: absolute; left: 0; top: .45em; width: .5rem; height: .72rem; border-radius: 100% 0; background: var(--link); }
 summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; } summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg); transition: transform .2s; } details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
@@ -177,3 +176,11 @@ summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right:
   .share { margin-top: .6rem; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* The skin button in the bar, and the five it opens. */
+.wearing { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .wearing[hidden], .wardrobe[hidden] { display: none; } .wearing canvas { width: 34px; height: 34px; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); } .wearing[aria-expanded="true"] canvas { transform: scale(1.16); }
+.wardrobe { position: absolute; z-index: 5; right: 0; top: calc(100% + .4rem); width: 25rem; max-width: calc(100vw - 2rem); padding: .7rem; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 14px 40px rgb(0 0 0 / .28); animation: open-up .28s cubic-bezier(.2, .8, .3, 1); transform-origin: 85% 0; } @keyframes open-up { from { opacity: 0; transform: scale(.94) translateY(-6px); } } .wardrobe .skins { margin: 0; max-width: none; }
+.row .skins { justify-content: flex-start; margin-inline: 0; } .about { margin-top: .9rem; min-height: 3.2em; }
+@media (max-width: 420px) { .wardrobe .skins, .row .skins { gap: .3rem; } .wardrobe .skins canvas, .row .skins canvas { width: 42px; height: 42px; } }
+/* Roses grow low to the ground, so they are lifted to the middle of the button. */
+[data-skin="ward"] .wearing canvas { transform: translateY(-7px) scale(1.25); } [data-skin="ward"] .wearing[aria-expanded="true"] canvas { transform: translateY(-9px) scale(1.42); }

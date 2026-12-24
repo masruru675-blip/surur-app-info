@@ -296,6 +296,10 @@
   // One plant on its own, as it is when new and when just revised.
   function samples() { [].forEach.call(document.querySelectorAll('canvas[data-tree]'), function (cv) { var c = plant(384, root.dataset.skin, root.dataset.tone !== 'day', cv.dataset.tree === 'fresh', 1); cv.width = cv.height = 384; cv.getContext('2d').drawImage(c, 0, 0); }); }
   samples();
+  // The plants to choose from: on the skin button, and wherever else a page offers them. The home page's own are drawn in home.js.
+  function face(cv, skin) { if (cv.closest('[hidden]')) return; var tone = root.dataset.tone; if (cv.dataset.drawn === skin + tone) return; cv.dataset.drawn = skin + tone; cv.width = cv.height = 132; cv.getContext('2d').drawImage(plant(132, skin, tone !== 'day', true, 1), 0, 0); }
+  function faces() { var b = document.querySelector('.wearing canvas'); if (b) face(b, root.dataset.skin); [].forEach.call(document.querySelectorAll('.wardrobe [data-look], .row .skins [data-look]'), function (e) { face(e.firstChild, e.dataset.look); }); }
+  faces(); document.addEventListener('worn', faces); document.addEventListener('wardrobe', faces);
   // A chosen skin plants its own garden.
   document.addEventListener('look', function (e) { all.forEach(function (w) { w.light(e.detail.tone); w.skin(e.detail.skin); }); }); document.addEventListener('worn', samples);
   if (debug) window.__garden = { all: all, step: function (ms) { all.forEach(function (w) { w.step(ms); }); } };

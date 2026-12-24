@@ -199,3 +199,9 @@ The owner asked for every main feature, without a long line of screens before th
 - On a phone the trees have the room, one whole bed of them. A wide screen also shows the app's Today screen. A sideways swipe, or the left and right keys, goes to the next skin.
 - The app also has a morning. It is left out here because its garden is the same as by day.
 - While a skin's colours fade in, screens out of sight are left out of the fade (`is-still`). They cost most of the dropped frames.
+
+## The sample phone and the skin button (v104, 24 Dec 2026)
+
+- `assets/tour.js` runs the phone on How it works as a small copy of the app: recording (all three kinds, by suggestion, surah, juz or page), the cycle, Progress, People, You, Appearance and the garden. A record changes Today, the ring, Progress and the garden, and is gone when the page closes. Its sums come from `assets/cycle.js`, which `node tools/cycle-from-app.mjs` checks against the app's own code.
+- Screens are in `tools/tour.html` and `tools/screens.html`. `data-do` says what a part opens. A tap on a part that does nothing here lights up the ones that do.
+- Every page has a skin button beside the moon (`WEARING` in `tools/build.py`). The words tree and rose follow the skin through `data-word`.

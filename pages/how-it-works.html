@@ -11,7 +11,7 @@
   <section class="row is-tour" id="tour">
     <div>
       <h2>Have a go</h2>
-      <p>Tap around the phone and see what’s in there.</p>
+      <p>Tap around the phone. Try recording something, then go back to Today and see what’s changed.</p>
       <div class="seg" role="group" aria-label="Screen" data-seg="tour"><button type="button" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="record" aria-pressed="false">Record</button><button type="button" data-v="cycle" aria-pressed="false">Cycle</button><button type="button" data-v="progress" aria-pressed="false">Progress</button></div>
       <div class="panes" data-show="today" aria-live="polite">
         <div class="pane" data-pane="today" id="today">
@@ -28,6 +28,18 @@
           <h3>The surahs you haven’t touched in a while</h3>
           <p>Everything older gets shared out over however many days you choose, so even the one you’ve been avoiding gets its turn. You can go by pages a day instead if that’s easier.</p>
           <details class="more"><summary>Order and missed days</summary><ul class="facts"><li>Go in muṣḥaf order, or start with whatever has waited longest.</li><li>Missed a day? It stays open. Revise it late, spread it over the days left, or add it to today.</li></ul></details>
+        </div>
+        <div class="pane" data-pane="garden">
+          <h3>Go on, tap a bed</h3>
+          <p>Each one is a surah you know. Al‑Mulk has an outline because it’s due, so open it and record it from there, and you’ll see its colour come back.</p>
+        </div>
+        <div class="pane" data-pane="people">
+          <h3>See who else is at it</h3>
+          <p>Add a friend and you can each see what the other has been revising, as long as you’ve both turned it on. If you teach a class, that’s in here too.</p>
+        </div>
+        <div class="pane" data-pane="you">
+          <h3>Make it yours</h3>
+          <p>Your plan, your muṣḥaf layout and how the app looks are all kept here. Open Appearance and pick a skin, and this page will change along with it.</p>
         </div>
         <div class="pane" data-pane="progress" id="progress">
           <h3>How much do you actually know?</h3>
@@ -53,18 +65,18 @@
 
   <section class="row" id="garden">
     <div>
-      <h2>Al‑Mulk has 30 ayahs, so it gets 30 trees</h2>
-      <p>Every surah you know has its own bed. The colour is deepest when you’ve just revised it, and goes pale over the next month or so.</p>
+      <h2>Al‑Mulk has 30 ayahs, so it gets 30 <span data-word="all">trees</span></h2>
+      <p>Every surah you know has its own bed. The colour is strongest when you’ve just revised it, and it fades over the next month or so.</p>
       <ul class="facts">
-        <li>A tree grows on each day you revise its ayah, and it never shrinks.</li>
+        <li>A <span data-word="one">tree</span> grows on each day you revise its ayah, and it never shrinks.</li>
         <li>An outline means that surah is due.</li>
         <li>Open a bed to see when you last went over it, and record it from there.</li>
       </ul>
-      <h3 id="look">Prefer roses?</h3>
-      <p class="out" data-skin-plant aria-live="polite">Orange trees</p>
-      <div class="seg" role="group" aria-label="Skin" data-seg="skin"><button type="button" data-look="qiyam" data-plant="Orange trees" aria-pressed="true">Qiyam</button><button type="button" data-look="ward" data-plant="Roses" aria-pressed="false">Ward</button><button type="button" data-look="riwaya" data-plant="Olive trees" aria-pressed="false">Riwaya</button><button type="button" data-look="hajar" data-plant="Cypresses" aria-pressed="false">Hajar</button><button type="button" data-look="bahr" data-plant="Palms" aria-pressed="false">Bahr</button></div>
+      <h3 id="look">Pick what grows in yours</h3>
+      <div class="skins" role="radiogroup" aria-label="Skin"><button type="button" role="radio" data-look="qiyam" data-about="Midnight blue and lamp gold for the night hours, with orange trees in the garden." aria-checked="true" aria-label="Qiyam, orange trees"><canvas></canvas><span>Qiyam</span></button><button type="button" role="radio" data-look="ward" data-about="Dusty rose and plum, soft as a pressed flower, with roses in the garden." aria-checked="false" aria-label="Ward, roses"><canvas></canvas><span>Ward</span></button><button type="button" role="radio" data-look="riwaya" data-about="Sand, ink and terracotta like a well-kept notebook, with olive trees in the garden." aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas><span>Riwaya</span></button><button type="button" role="radio" data-look="hajar" data-about="Graphite and brass cut clean like stone, with cypresses in the garden." aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas><span>Hajar</span></button><button type="button" role="radio" data-look="bahr" data-about="Sea glass and deep teal, calm as still water, with palms in the garden." aria-checked="false" aria-label="Bahr, palms"><canvas></canvas><span>Bahr</span></button></div>
+      <p class="about" data-skin-about aria-live="polite">Midnight blue and lamp gold for the night hours, with orange trees in the garden.</p>
     </div>
-    <canvas class="beds" data-garden="mine" role="img" aria-label="The garden in Surūr: a bed for each surah of Juz 28 to 30 and three others. Beds revised lately are deep blue, others are pale, and three are outlined as due."></canvas>
+    <canvas class="beds" data-garden="mine" role="img" aria-label="The garden in Surūr: a bed for each surah of Juz 28 to 30 and three others. Beds revised lately are strong in colour, others are pale, and three are outlined as due."></canvas>
   </section>
 
   <section class="row is-pair">

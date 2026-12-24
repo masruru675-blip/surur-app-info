@@ -232,7 +232,7 @@
   el('.foot').addEventListener('focusin', function () { if (staged && name !== 'end') { if (spot >= 0) shut(); window.scrollTo(0, tops[secs.length - 1]); scroll(); } });
   // On the skins, sideways goes to the next one.
   var worn = root.dataset.skin; document.addEventListener('look', function (e) { worn = e.detail.skin; });
-  function skinBy(by) { var all = [].slice.call(document.querySelectorAll('.skins button')), i = all.findIndex(function (b) { return b.dataset.look === worn; }); all[(i + by + all.length) % all.length].click(); }
+  function skinBy(by) { var all = [].slice.call(document.querySelectorAll('.is-skin .skins button')), i = all.findIndex(function (b) { return b.dataset.look === worn; }); all[(i + by + all.length) % all.length].click(); }
   // The arrow and page keys do the same, except where they already have a job.
   window.addEventListener('keydown', function (e) {
     if (!staged || e.altKey || e.ctrlKey || e.metaKey) return; var j = e.target.closest && e.target.closest('[data-juz]'), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 10, ArrowUp: -10 }[e.key];
@@ -256,7 +256,7 @@
   function screen(id) { if (window.SururApp) window.SururApp.show(id, name === 'hero' || name === 'skin', name === 'spot' && !S.calm() ? (device.classList.contains('is-up') ? 500 : 1100) : 0); }
   // Five small plants to choose from, drawn like the garden's own. The choice itself is made in site.js.
   var drawn = '', still = 0; // while the colours fade, only what is on screen fades with them
-  function samples() { if (drawn === root.dataset.tone) return; drawn = root.dataset.tone; [].forEach.call(document.querySelectorAll('.skins button'), function (b) { var c = b.firstChild, g = c.getContext('2d'), k = b.dataset.look; c.width = c.height = 132; g.drawImage(S.plant(132, k, root.dataset.tone !== 'day', true, 1), 0, 0); }); }
+  function samples() { if (drawn === root.dataset.tone) return; drawn = root.dataset.tone; [].forEach.call(document.querySelectorAll('.is-skin .skins button'), function (b) { var c = b.firstChild, g = c.getContext('2d'), k = b.dataset.look; c.width = c.height = 132; g.drawImage(S.plant(132, k, root.dataset.tone !== 'day', true, 1), 0, 0); }); }
   samples(); document.addEventListener('look', function (e) { land(); w.light(e.detail.tone); w.skin(e.detail.skin); }); document.addEventListener('worn', function () { samples(); poses = {}; measure(); root.classList.add('is-still'); clearTimeout(still); still = setTimeout(function () { root.classList.remove('is-still'); }, 640); });
   setTimeout(function () { w.ready([0, 1]); root.classList.add('is-faced'); }, 1800); // the skins' own lettering, once the page has settled
   choose(); window.addEventListener('scroll', scroll, { passive: true }); measure(); requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('is-live'); }); }); lastW = window.innerWidth; lastH = el('#svh').offsetHeight;

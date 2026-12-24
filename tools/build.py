@@ -9,7 +9,7 @@ import math, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 103
+V = 104
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -58,13 +58,42 @@ def ring():
         pt = lambda d: f"{98 + math.cos(math.radians(d - 90)) * r:.2f} {98 + math.sin(math.radians(d - 90)) * r:.2f}"
         return f"M{pt(a)}A{r} {r} 0 0 1 {pt(b)}"
     day, done = 360 / 14, {3: (0.35, 0.6), 4: (0, 0), 5: (0, 1), 6: (0.3, 0.8), 7: (0.35, 0.95), 8: (0.35, 0.65), 9: (0.35, 0.75), 13: (0, 0.12)}
-    out = "".join(f'<path d="{arc(day * i + 1.5, day * (i + 1) - 1.5, 85)}"/>' for i in range(14)) + f'<path class="seg-open" d="{arc(1.5, day * 0.82, 85)}"/>'
+    out = "".join(f'<path d="{arc(day * i + 1.5, day * (i + 1) - 1.5, 85)}"/>' for i in range(14)) + f'<path class="seg-open" data-seg-open d="{arc(1.5, day * 0.82, 85)}"/>'
     out += "".join(f'<path class="seg-was" d="{arc(day * i + 1.5 + (day - 3) * a, day * i + 1.5 + (day - 3) * b, 85)}"/>' for i, (a, b) in done.items() if b > a)
-    return f'<svg viewBox="0 0 196 196">{out}<path class="seg-now" d="{arc(day + 1.5, day * 2 - 1.5, 96)}"/></svg>'
+    return f'<svg viewBox="0 0 196 196">{out}<path class="seg-was" data-seg-day="1" style="opacity:0" d="{arc(1.5, day - 1.5, 85)}"/><path class="seg-was" data-seg-day="2" style="opacity:0" d="{arc(day + 1.5, day * 2 - 1.5, 85)}"/><path class="seg-now" d="{arc(day + 1.5, day * 2 - 1.5, 96)}"/></svg>'
 
 
-TOUR = icons((ROOT / "tools/tour.html").read_text(encoding="utf-8")).strip().replace("{{RING}}", ring())
-TOUR = re.sub(r"\{\{SCREEN:(\w+)\}\}", lambda m: screen(m[1]), TOUR)
+# The app's skins on its Appearance screen: ground, panel, action, gold, quiet and title colours, by night then by day (src/theme/skins.ts).
+WEARS = (("qiyam", "Qiyam", "قيام", "1.25em", "0C0F1A 1E2A4A 3D5090 D9B56A 232A3E EEF0F7", "EEF0F5 1E2A4A 2B3A66 D8B465 E1E5EE 1B2033"),
+         ("riwaya", "Riwaya", "رواية", ".875em", "14100D 3B2A22 B2593A D9B56A 2F2620 F4ECE0", "F4EFE6 3B2A22 9A4A2E D9A55A EAE2D4 2A211C"),
+         ("hajar", "Hajar", "حجر", ".5em", "0E0F11 23272B 4A5058 C9A55C 25282C EEEDE9", "ECECEA 23272B 2F3439 C9A55C DFDFDB 1C1F22"),
+         ("ward", "Ward", "ورد", "1.625em", "140D11 4A2338 A44B71 E8B98A 30232A F6EAEF", "F7EEF0 4A2338 8A395B E8B98A EFE0E4 2E1C25"),
+         ("bahr", "Bahr", "بحر", "1.375em", "0A1114 123F4A 227585 D9B56A 1F2C31 E9F2F2", "EDF3F3 123F4A 17606F E0BC7A DCE8E8 16262A"))
+
+
+def wears():
+    """The rows of skins. Each has its own colours, whichever one the page is wearing."""
+    out = ""
+    for key, name, arabic, corner, night, day in WEARS:
+        style = "".join(f"--{t}{i}:#{c};" for t, line in (("n", night), ("d", day)) for i, c in enumerate(line.split()))
+        out += f'<div class="wear-a" data-do="skin:{key}" data-say="{name}" data-wear="{key}" style="{style}--r:{corner}"><p class="mini"><span lang="ar" dir="rtl">{arabic}</span><i></i></p><p><b>{name}</b><em>In use</em><span class="dots"><i></i><i></i><i></i></span></p></div>'
+    return out
+
+
+def tabs(now):
+    """The app's tab bar, on one of its main pages."""
+    html = re.search(r'<div class="tabs">(.*?)</div>', (ROOT / "tools/screens.html").read_text(encoding="utf-8"))[1].replace(' class="is-now"', "").replace("{{i:sunny}}", "{{i:sunny-outline}}")
+    solid = {"people": "people", "you": "person"}[now]
+    return html.replace(f'<span data-do="tab:{now}"', f'<span class="is-now" data-do="tab:{now}"').replace("{{i:" + solid + "-outline}}", "{{i:" + solid + "}}")
+
+
+TONES = "".join(f'<p data-tone-of="{t}"{do}><span class="mini"><i></i><i></i><i></i></span><small>{n}</small></p>' for t, n, do in
+                (("morning", "Morning", ""), ("day", "Day", ' data-do="tone:day" data-say="Day"'), ("night", "Night", ' data-do="tone:night" data-say="Night"')))
+HEAD = '<div class="head-row"><p class="back" data-do="back">{{i:chevron-back}}<span data-f="back"></span></p><span class="rnd" data-f="close" data-do="leave" data-say="Close recording">{{i:close}}</span></div>'
+TOUR = (ROOT / "tools/tour.html").read_text(encoding="utf-8").replace("{{HEAD}}", HEAD).replace("{{TONES}}", TONES).replace("{{SKINS}}", wears())
+TOUR = icons(re.sub(r"\{\{TABS:(\w+)\}\}", lambda m: tabs(m[1]), TOUR)).strip().replace("{{RING}}", ring())
+TOUR = re.sub(r"\{\{SCREEN:(\w+)\}\}", lambda m: screen(m[1]).replace(f'data-screen="{m[1]}" aria-hidden="true"', f'data-screen="{m[1]}"'), TOUR)
+TOUR = re.sub(r"<(h[34])", r'<\1 role="presentation"', TOUR)  # the page has its own headings
 # The home page's scene: the garden, and a phone with the app's own screens, rebuilt so they can move, answer to the visitor and change with the skin.
 STAGE = f"""<canvas id="grove" aria-hidden="true"></canvas>
 <div class="device">
@@ -75,6 +104,11 @@ STAGE = f"""<canvas id="grove" aria-hidden="true"></canvas>
 # The skin and time of day someone picked travel in the last part of the address (#~ward.day), which browsers never send to a server. This reads them before anything is drawn.
 WEAR = "(function(d,s,m){m=/~(\\w+)\\.(night|day)$/.exec(location.hash);if(m&&s[m[1]]){d.skin=m[1];d.tone=m[2]}window.SururSky=s;document.querySelector('meta[name=theme-color]').content=s[d.skin][d.tone]})(document.documentElement.dataset," + json.dumps(LOOK["sky"], separators=(",", ":")) + ")"
 TONE = '<button type="button" class="tone" data-tone-switch aria-pressed="false" aria-label="Daytime" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="bite"><rect width="24" height="24" fill="#fff"/><circle cx="17.5" cy="7" r="7.500" fill="#000"/></mask><circle class="orb" cx="12" cy="12" r="9" mask="url(#bite)"/><g><path d="M12 1.500v2.600M12 19.900v2.600M1.500 12h2.600M19.900 12h2.600M4.600 4.600l1.800 1.800M17.600 17.600l1.800 1.800M4.600 19.400l1.800-1.800M17.600 6.400l1.800-1.800"/></g></svg></button>'
+
+# The skin button beside it, and the five it opens, drawn like the garden's own plants.
+SKINS = "".join(f'<button type="button" role="radio" data-look="{k}" aria-checked="false" aria-label="{n}, {p}"><canvas></canvas><span>{n}</span></button>' for k, n, p in
+                (("qiyam", "Qiyam", "orange trees"), ("ward", "Ward", "roses"), ("riwaya", "Riwaya", "olive trees"), ("hajar", "Hajar", "cypresses"), ("bahr", "Bahr", "palms")))
+WEARING = f'<button type="button" class="wearing" data-skins-open aria-expanded="false" aria-controls="skins" aria-label="Skin" hidden><canvas></canvas></button><span class="wardrobe" id="skins" hidden><span class="skins" role="radiogroup" aria-label="Skin">{SKINS}</span></span>'
 
 
 def store():
@@ -162,14 +196,14 @@ def page(name, meta, body):
 {f'<link rel="stylesheet" href="assets/app.css?v={V}">{chr(10)}' if home or "class=\"shot" in body else ""}{schema}<script src="assets/site.js?v={V}" defer></script>
 <script src="assets/quran-data.js?v={V}" defer></script>
 <script src="assets/garden-plan.js?v={V}" defer></script>
-<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else f'{chr(10)}<script src="assets/app.js?v={V}" defer></script>' if tour else ''}
+<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/tour.js?v={V}" defer></script>' if tour else ''}
 </head>
 <body class="{'home' if home else 'sub'}">
 <a class="skip" href="#main">Skip to content</a>
 {re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', STAGE) if home else ''}
 <header class="bar" data-bar>
   <a class="mark" href="{'#top' if home else 'index.html'}">Surūr</a>
-  <span class="top">{TONE}{bar}{store()["{{STORE_BAR}}"]}</span>
+  <span class="top">{WEARING}{TONE}{bar}{store()["{{STORE_BAR}}"]}</span>
 </header>
 
 <main id="main">

@@ -9,19 +9,31 @@
     [].forEach.call(document.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); if (/^(\w+:|#)/.test(h)) return; h = bare(h); a.setAttribute('href', h + (mark() && h.indexOf('#') < 0 ? '#' : '') + mark()); });
     if (moon) moon.setAttribute('aria-pressed', d.tone === 'day'); var m = document.querySelector('meta[name="theme-color"]'); if (m && sky[d.skin]) m.content = sky[d.skin][d.tone];
     [].forEach.call(document.querySelectorAll('[data-tone-set]'), function (b) { b.setAttribute('aria-pressed', b.dataset.toneSet === d.tone); });
-    [].forEach.call(document.querySelectorAll('[data-look]'), function (b) { b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', b.dataset.look === d.skin); if (b.dataset.plant && b.dataset.look === d.skin) document.querySelector('[data-skin-plant]').textContent = b.dataset.plant; if (b.dataset.about && b.dataset.look === d.skin) document.querySelector('[data-skin-about]').textContent = b.dataset.about; });
+    [].forEach.call(document.querySelectorAll('[data-look]'), function (b) { b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', b.dataset.look === d.skin); if (b.dataset.about && b.dataset.look === d.skin) document.querySelector('[data-skin-about]').textContent = b.dataset.about; });
   }
+  // Every plant is a tree but the roses, so the words follow the garden.
+  function words() { var w = d.skin === 'ward' ? 'rose' : 'tree'; [].forEach.call(document.querySelectorAll('[data-word]'), function (e) { e.textContent = e.dataset.word === 'one' ? w : w + 's'; }); }
   var FACE = { qiyam: '600 20px Literata', riwaya: '400 20px Literata', hajar: '600 20px "Source Sans 3"', ward: '400 20px Newsreader', bahr: '500 20px "Source Sans 3"' }, turn = 0, want = { skin: d.skin, tone: d.tone }; // what was asked for last, which a font may still be holding up
   function wear(skin, tone) {
     want = { skin: skin, tone: tone }; if (skin === d.skin && tone === d.tone && !turn) return; var id = ++turn; document.dispatchEvent(new CustomEvent('look', { detail: { skin: skin, tone: tone } }));
-    function put() { if (id !== turn) return; turn = 0; root.classList.add('is-turning'); clearTimeout(timer); timer = setTimeout(function () { root.classList.remove('is-turning'); }, 620); void root.offsetWidth; d.skin = skin; d.tone = tone; carry(); address(); document.dispatchEvent(new Event('worn')); }
+    function put() { if (id !== turn) return; turn = 0; root.classList.add('is-turning'); clearTimeout(timer); timer = setTimeout(function () { root.classList.remove('is-turning'); }, 620); void root.offsetWidth; d.skin = skin; d.tone = tone; carry(); words(); address(); document.dispatchEvent(new Event('worn')); }
     // The skin's own title face first, so the headings change once.
     if (skin === d.skin || !document.fonts || !document.fonts.load) put(); else Promise.race([document.fonts.load(FACE[skin]), new Promise(function (r) { setTimeout(r, 600); })]).then(put, put);
   }
   if (moon) { moon.hidden = false; moon.addEventListener('click', function () { wear(want.skin, want.tone === 'day' ? 'night' : 'day'); }); }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-look]'); if (b) wear(b.dataset.look, want.tone); b = e.target.closest && e.target.closest('[data-tone-set]'); if (b) wear(want.skin, b.dataset.toneSet); });
   document.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('[role="radio"][data-look]'), by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !by) return; var all = [].slice.call(b.parentNode.children), to = all[(all.indexOf(b) + by + all.length) % all.length]; e.preventDefault(); to.focus(); to.click(); });
-  window.addEventListener('hashchange', address); carry();
+  // The skin button on every page opens the five to choose from, and they stay open while they are tried.
+  var opener = document.querySelector('[data-skins-open]'), box = document.getElementById('skins');
+  function wardrobe(on) { if (box.hidden === !on) return; box.hidden = !on; opener.setAttribute('aria-expanded', on); if (on) { root.classList.add('is-faced'); document.dispatchEvent(new Event('wardrobe')); } }
+  function outside(e) { return !box.hidden && !(e.target.closest && e.target.closest('.wardrobe, .wearing, .tone')); }
+  if (opener) {
+    opener.hidden = false; opener.addEventListener('click', function () { wardrobe(box.hidden); });
+    document.addEventListener('pointerdown', function (e) { if (outside(e)) wardrobe(false); }, true); document.addEventListener('focusin', function (e) { if (outside(e)) wardrobe(false); }); document.addEventListener('scene', function () { wardrobe(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { wardrobe(false); opener.focus(); } });
+  }
+  document.addEventListener('wear', function (e) { wear(e.detail.skin || want.skin, e.detail.tone || want.tone); }); // from the sample phone
+  window.addEventListener('hashchange', address); carry(); words();
   if (mark()) { address(); var at = bare(location.hash).slice(1), el = at && document.getElementById(at); if (el) setTimeout(function () { el.scrollIntoView(); }, 0); }
 })();
 
@@ -41,18 +53,10 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); show(); });
     others.forEach(function (o) { io.observe(o); }); document.addEventListener('scene', show);
   }
-  // The app's screens on How it works: a tap on the phone goes where it goes in the app.
-  function tour(to) { [].forEach.call(document.querySelectorAll('.is-tour [data-show]'), function (e) { e.dataset.show = to; }); [].forEach.call(document.querySelectorAll('[data-shot]'), function (e) { e.inert = e.dataset.shot !== to; }); }
-  if (document.querySelector('.is-tour')) {
-    var open = function (to) { var b = document.querySelector('[data-seg="tour"] [data-v="' + to + '"]'); if (b) b.click(); return !!b; };
-    document.querySelector('.phone[data-show]').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { e.currentTarget.classList.add('is-used'); open(b.dataset.go); } });
-    tour('today'); var asked = location.hash.slice(1).replace(/~.*$/, ''); setTimeout(function () { if (/^(record|today|cycle|progress)$/.test(asked) && open(asked)) document.getElementById('tour').scrollIntoView(); }, 0);
-  }
-  [].forEach.call(document.querySelectorAll('[data-seg]'), function (seg) {
+  [].forEach.call(document.querySelectorAll('[data-seg]:not([data-seg="tour"])'), function (seg) {
     var all = [].slice.call(seg.querySelectorAll('button'));
     all.forEach(function (b) { b.addEventListener('click', function () {
       all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      if (seg.dataset.seg === 'tour') tour(b.dataset.v);
       if (seg.dataset.seg === 'share') seg.nextElementSibling.dataset.share = b.dataset.v;
     }); });
   });
