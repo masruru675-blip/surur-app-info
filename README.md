@@ -9,6 +9,7 @@ Static site for Surūr, served by GitHub Pages. No trackers, cookies or build de
 - After changing anything in `assets/`, raise `V` in `tools/build.py` and rebuild.
 - The address is `BASE` in `tools/build.py` (surur.app). The build writes `CNAME`, `robots.txt` and `sitemap.xml` from it. surur.app went live on 23 Dec 2026: the web records in Cloudflare are "DNS only" (four A records and www), and GitHub Pages enforces HTTPS. The old github.io links redirect. The domain is verified in GitHub; keep its `_github-pages-challenge` TXT record in Cloudflare.
 - Google Search Console: surur.app is verified by its `google-site-verification` TXT record in Cloudflare (keep it), and `sitemap.xml` was submitted on 23 Dec 2026. Still to do: Bing Webmaster Tools can import it from there; set surur.app as the Marketing URL in App Store Connect.
+- `assets/img/email-banner.jpg` is the picture at the top of the app's account emails. No page uses it; never delete or rename it.
 - `main` is the published site and is kept the same as the latest finished work (owner's decision, 23 Dec 2026).
 - Until the app is released, `RELEASED = False` in `tools/build.py` shows "Coming soon" in place of the download buttons and QR codes. On launch day set it to `True`, raise `V`, rebuild and publish.
 - Fonts are subsets of the app's OFL fonts and its MIT icons; licences are in `assets/fonts/`.
