@@ -205,3 +205,11 @@ The owner asked for every main feature, without a long line of screens before th
 - `assets/tour.js` runs the phone on How it works as a small copy of the app: recording (all three kinds, by suggestion, surah, juz or page), the cycle, Progress, People, You, Appearance and the garden. A record changes Today, the ring, Progress and the garden, and is gone when the page closes. Its sums come from `assets/cycle.js`, which `node tools/cycle-from-app.mjs` checks against the app's own code.
 - Screens are in `tools/tour.html` and `tools/screens.html`. `data-do` says what a part opens. A tap on a part that does nothing here lights up the ones that do.
 - Every page has a skin button beside the moon (`WEARING` in `tools/build.py`). The words tree and rose follow the skin through `data-word`.
+
+## Matching the app's next build (v105, 24 Dec 2026)
+
+- The sample phones stand the person's own trees on Today, Progress and You (`trees` in `assets/app.js`), by the rules in the app's `src/domain/tree-row.ts`. Colour returns from left to right after a revision. One difference: the site stands them in the passage's own order, so what was just recorded is easy to see.
+- The Saved screen shows the surah that grew, in its bed. You → Existing memorisation works: tap a juz or a surah and it is planted, then counted in Progress and the garden.
+- Page titles use the display face everywhere, as in the app.
+- App pictures and the link preview were retaken from the demo account.
+- None of this is in a TestFlight build yet (build 51 is older).

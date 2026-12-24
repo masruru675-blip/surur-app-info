@@ -3,7 +3,7 @@
 <div class="shot is-today" data-screen="today" aria-hidden="true">
   <div class="head-row"><h3>Today</h3><span class="rnd">{{i:notifications-outline}}</span></div>
   <p class="cap" data-date>Wednesday 23 December<br>14 Rajab 1448</p>
-  <div class="panel-a"><span class="tex"></span><canvas class="grove"></canvas><span class="leaf" data-do="garden" data-say="Your garden">{{i:leaf-outline}}</span>
+  <div class="panel-a"><span class="tex"></span><canvas class="trees-a is-today-row" data-trees="today"></canvas><span class="leaf" data-do="garden" data-say="Your garden">{{i:leaf-outline}}</span>
     <div class="part" data-part="new"><p class="lab">New</p><p class="what">Yaseen 25–41</p><div class="fold det"><p class="cap">1.2 pages · from page 441</p></div><div class="fold more-a"><div><p class="fab" data-do="part:new" data-say="Record New">Record</p></div></div><span class="end-mark tick">{{i:checkmark-circle}}</span><span class="go-on" data-do="part:new" data-say="Record New">{{i:chevron-forward}}</span></div>
     <div class="part" data-part="recent"><p class="lab">Recent</p><p class="what">Al-Kahf 22–49, Yaseen 1–24</p><div class="fold det"><p class="cap">4.9 pages · from page 296</p></div><div class="fold more-a"><div><p class="fab" data-do="part:recent" data-say="Record Recent">Record</p></div></div><span class="end-mark tick">{{i:checkmark-circle}}</span><span class="go-on" data-do="part:recent" data-say="Record Recent">{{i:chevron-forward}}</span></div>
     <div class="part" data-part="weak"><p class="lab">Weak</p><p class="what">Al-Mujaadila (complete)</p><div class="fold det"><p class="cap">3.4 pages · from page 542</p></div><div class="fold more-a"><div><p class="fab" data-do="part:weak" data-say="Record Weak">Record</p></div></div><span class="end-mark tick">{{i:checkmark-circle}}</span><span class="go-on" data-do="part:weak" data-say="Record Weak">{{i:chevron-forward}}</span></div>
@@ -23,25 +23,25 @@
 </div>
 
 <div class="shot is-recording" data-screen="recording" aria-hidden="true">
-  <div class="step" data-step="0"><div class="head-row"><p class="back">{{i:chevron-back}}Back</p><span class="rnd">{{i:close}}</span></div><h3 class="is-plain">What did you memorise?</h3>
+  <div class="step" data-step="0"><div class="head-row"><p class="back">{{i:chevron-back}}Back</p><span class="rnd">{{i:close}}</span></div><h3>What did you memorise?</h3>
     <p class="lab">Find the place</p><div class="kinds-a"><span>{{i:list-outline}}Surah</span><span>{{i:grid-outline}}Juz</span><span class="is-now">{{i:document-outline}}Page</span></div>
     <div class="pager"><span>−10</span><span>−1</span><p><b data-page>558</b><small>of 604</small></p><span>+1</span><span>+10</span></div>
     <div class="strip-a" data-strip><span>557</span><span>558</span><span>559</span><span>560</span><span>561</span><span>562</span><span>563</span><span>564</span></div>
     <p class="fab" style="background:var(--a-deep);color:var(--a-on)">Choose ayahs on page <span data-page>558</span></p></div>
-  <div class="step" data-step="1"><p class="back">{{i:chevron-back}}Today</p><h3 class="is-plain">Record memorisation</h3>
+  <div class="step" data-step="1"><p class="back">{{i:chevron-back}}Today</p><h3>Record memorisation</h3>
     <div class="panel-a"><span class="tex"></span><div class="chips"><p class="lab">Memorised</p><p><span>Choose ayahs</span> <span>Change</span></p></div><p class="big">Al-Mulk 1–12</p><p>12 ayahs</p><p>Today, just now</p></div>
     <div class="fold-a">{{i:options-outline}}<p style="flex:1">More options</p>{{i:chevron-down}}</div><p class="btn foot-a">Save memorisation</p></div>
-  <div class="step" data-step="2"><h3 class="is-plain">Saved</h3>
+  <div class="step" data-step="2"><h3>Saved</h3>
     <div class="panel-a" style="border-radius:var(--a-corner)"><span class="tex"></span><p class="lab">Memorisation recorded</p><p lang="ar" dir="rtl" style="font-size:2.1em;line-height:1.7;text-align:left;color:var(--a-on)">الملك</p><p>Al-Mulk 1–12</p><p><b class="fig" data-count="12">12</b><span>ayahs</span></p>
       <div class="spine"><span class="run"><i style="left:0;width:.11%"></i><i style="left:34.300%;width:.79%"></i><i style="left:59.400%;width:.66%"></i><i style="left:81.850%;width:2.200%"></i></span><i class="just" style="left:84.050%;width:2%"></i></div><p class="ends"><span lang="ar">الفاتحة</span><small>Just recorded</small><span lang="ar">الناس</span></p></div>
-    <p style="margin-top:1em;color:var(--a-ink)">Added to your revision plan.</p>
+    <p class="added">Added to your revision plan.</p><p class="cap">Review or correct it in activity history.</p><div class="bed-a" data-f="grew"><canvas data-trees="bed"></canvas><p><b data-f="grown">Al-Mulk</b><span data-f="stage">Seedling</span></p></div>
     <div class="foot-a"><p class="fold-a is-go"><b>Back to Today</b>{{i:arrow-forward}}</p></div></div>
 </div>
 
 <div class="shot is-progress" data-screen="progress" aria-hidden="true">
   <div class="step" data-step="0"><div class="head-row"><h3>Progress</h3><span class="rnd">{{i:notifications-outline}}</span></div>
-    <div class="panel-a is-sum" style="margin-top:1.4em"><span class="tex"></span><canvas class="grove"></canvas><div class="corner-a"><span class="leaf" data-do="garden" data-say="Your garden">{{i:leaf-outline}}</span>{{i:options-outline}}</div><p class="lab">Memorised</p><p><b class="fig" data-count="72.6">72.6</b><span>of 604 pages</span></p><p>20% of the Qur'an, 3 whole juz</p>
-      <div class="spine"><span class="run"><i style="left:0;width:.11%"></i><i style="left:34.300%;width:.79%"></i><i style="left:59.400%;width:.66%"></i><i style="left:81.900%;width:18.100%"></i></span></div><p class="ends"><span lang="ar">الفاتحة</span><span lang="ar">الناس</span></p></div>
+    <div class="panel-a is-sum" style="margin-top:1.4em"><span class="tex"></span><div class="corner-a"><span class="leaf" data-do="garden" data-say="Your garden">{{i:leaf-outline}}</span>{{i:options-outline}}</div><p class="lab">Memorised</p><p><b class="fig" data-count="72.6">72.6</b><span>of 604 pages</span></p><p>20% of the Qur’an, 3 whole juz</p>
+      <canvas class="trees-a is-bar" data-trees="bar"></canvas><div class="spine"><span class="run"><i style="left:0;width:.11%"></i><i style="left:34.300%;width:.79%"></i><i style="left:59.400%;width:.66%"></i><i style="left:81.900%;width:18.100%"></i></span></div><p class="ends"><span lang="ar">الفاتحة</span><span lang="ar">الناس</span></p></div>
     <div class="tiles"><div data-do="cycle" data-say="To revise today"><span class="lab">To revise today</span><b>11.4</b><small>pages, 1 open day included</small></div><div><span class="lab">New in 30 days</span><b>8.6</b><small>pages</small><span class="bars"><i style="height:100%"></i><i style="height:8%"></i><i style="height:66%"></i></span></div><div><span class="lab">Revised in 30 days</span><b>86%</b><small>of memorised ayahs</small><span class="cells is-rev" data-cells="1,15,22,23,28,29,30"></span></div><div><span class="lab">Whole juz</span><b>3</b><small>of 30 memorised</small><span class="cells" data-cells="28,29,30"></span></div></div>
     <div class="tabs"><span data-do="tab:today" data-say="Today">{{i:sunny-outline}}<small>Today</small></span><span class="is-now" data-do="tab:progress" data-say="Progress">{{i:analytics}}<small>Progress</small></span><span class="plus" data-do="new" data-say="Record">{{i:add}}</span><span data-do="tab:people" data-say="People">{{i:people-outline}}<small>People</small></span><span data-do="tab:you" data-say="You">{{i:person-outline}}<small>You</small></span></div></div>
   <div class="step" data-step="1"><p class="back">{{i:chevron-back}}Progress</p><h3>Patterns</h3><div class="seg-a" style="margin-top:1.2em"><span>3 months</span><span>Year</span><span>All</span></div>

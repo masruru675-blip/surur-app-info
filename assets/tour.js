@@ -10,7 +10,7 @@
 
   // ---------- What is known, and what has been revised ----------
   function r(a, i, b, j) { return [Q.START[a - 1] + i - 1, Q.START[b - 1] + j - 1]; }
-  var known = new Uint8Array(N), done = new Uint8Array(N);
+  var known = new Uint8Array(N), done = new Uint8Array(N), early = new Uint8Array(N), T = A && A.trees;
   function fill(set, list) { list.forEach(function (x) { for (var i = x[0]; i <= x[1]; i++) set[i] = 1; }); }
   function ranges(test) { var out = [], l = null; for (var i = 0; i < N; i++) if (test(i)) { if (l) l[1] = i; else out.push(l = [i, i]); } else l = null; return out; }
   function within(list, test) { var on = new Uint8Array(N); fill(on, list); return ranges(function (i) { return on[i] && test(i); }); }
@@ -22,6 +22,7 @@
   fill(known, [r(1, 1, 1, 7), r(18, 1, 18, 49), r(36, 1, 36, 41), r(58, 1, 114, 6)]); fill(done, [r(58, 1, 58, 22)]);
   var RECENT = [r(18, 22, 18, 49), r(36, 1, 36, 24)], OLDER = [r(18, 1, 18, 13), r(59, 3, 60, 4)], DAY1 = [r(1, 1, 1, 7), r(58, 1, 59, 2)], moved = '', extra = [], start = count(ranges(function (i) { return known[i]; })), fresh = 0;
   var last = { memorised: [r(36, 25, 36, 41)], revision: [r(58, 1, 58, 22)], recitation: [r(18, 50, 18, 110)] }, stopped = { memorised: r(36, 42, 36, 42)[0], recitation: r(19, 1, 19, 1)[0] };
+  function tree(i) { return T.tree(i, done[i]); }
   function open() { return moved ? [] : left(DAY1); }
   function older() { return C.join(left(OLDER.concat(extra))); }
 
@@ -32,6 +33,7 @@
       if (id === 'recent' || id === 'older') { e.querySelector('.what').textContent = C.name(l.length ? l : id === 'recent' ? RECENT : OLDER, 2); if (l.length) e.querySelector('.det .cap').textContent = C.pages(l) + ' pages \u00b7 from page ' + C.from(l[0]) + (id === 'older' ? ' \u00b7 day 2 of 14' : ''); }
     });
     shots.today.querySelector('.under').hidden = !open().length;
+    if (T) T.stand(shots.today.querySelector('[data-trees]'), T.across(RECENT.concat([r(58, 1, 58, 22)], OLDER, extra), 13).map(tree));
   }
   function drawCycle() {
     var today = older(), day1 = open(), was = count(DAY1), had = f('cycle', 'now').classList.contains('is-done');
@@ -48,14 +50,14 @@
   function drawProgress() {
     var s = shots.progress, all = ranges(function (i) { return known[i]; }), whole = []; for (var j = 1; j <= 30; j++) { var z = Q.juzRange(j), n = 0; for (var i = z[0]; i <= z[1]; i++) n += known[i]; if (n === z[1] - z[0] + 1) whole.push(j); }
     var fig = s.querySelector('.fig'), lines = s.querySelectorAll('.is-sum > p'), tiles = s.querySelectorAll('.tiles > div'), now = left(RECENT.concat(OLDER, extra, open())), day = open().length;
-    fig.dataset.count = parseFloat(C.pages(all).replace(/,/g, '')); fig.textContent = C.pages(all); lines[2].textContent = Math.round(count(all) / N * 100) + '% of the Qur\'an, ' + whole.length + ' whole juz'; spine(s.querySelector('.spine'));
+    fig.dataset.count = parseFloat(C.pages(all).replace(/,/g, '')); fig.textContent = C.pages(all); lines[2].textContent = Math.round(count(all) / N * 100) + '% of the Qur’an, ' + whole.length + ' whole juz'; spine(s.querySelector('.spine')); if (T) { var ends = T.along(all); T.stand(s.querySelector('[data-trees]'), ends.map(function (x) { return tree(x[0]); }), { at: ends.map(function (x) { return x[1]; }) }); }
     tiles[0].querySelector('b').textContent = sum(now); tiles[0].querySelector('small').textContent = day ? 'pages, 1 open day included' : 'pages';
     tiles[1].querySelector('b').textContent = (8.6 + fresh).toFixed(1); tiles[3].querySelector('b').textContent = whole.length;
     [].forEach.call(tiles[3].querySelectorAll('.cells i'), function (c, k) { c.className = whole.indexOf(k + 1) >= 0 ? 'is-on' : ''; });
   }
 
   // ---------- Going from page to page ----------
-  var MAIN = { today: 'Today', progress: 'Progress', people: 'People', you: 'You' }, FLOW = { type: 1, place: 1, ayahs: 1, confirm: 1, saved: 1 }, PANE = { type: 'record', place: 'record', ayahs: 'record', confirm: 'record', saved: 'record', person: 'people', class: 'people', visit: 'people', appearance: 'you' };
+  var MAIN = { today: 'Today', progress: 'Progress', people: 'People', you: 'You' }, FLOW = { type: 1, place: 1, ayahs: 1, confirm: 1, saved: 1 }, PANE = { type: 'record', place: 'record', ayahs: 'record', confirm: 'record', saved: 'record', person: 'people', class: 'people', visit: 'people', appearance: 'you', known: 'you', added: 'you' };
   var trail = ['today'], now = 'today', rec = null, leaving = 0;
   function under() { for (var i = trail.length - 1; i >= 0; i--) if (!FLOW[trail[i]]) return trail[i]; return 'today'; }
   function label(before) { return MAIN[before] || (before === 'garden' ? 'Garden' : 'Back'); }
@@ -64,7 +66,7 @@
     if (before) put(to, 'back', label(before)); var x = f(to, 'close'); if (x) x.style.visibility = FLOW[before] ? '' : 'hidden';
     phone.classList.toggle('is-back', !!back); clearTimeout(leaving);
     if (to !== now) { [].forEach.call(phone.querySelectorAll('.is-was'), function (e) { e.classList.remove('is-was'); }); was.classList.add('is-was'); leaving = setTimeout(function () { was.classList.remove('is-was'); }, 380); void shots[to].offsetWidth; if (!back) { var roll = shots[to].querySelector('.rolls'); if (roll) roll.scrollTop = 0; } }
-    for (var k in shots) { shots[k].classList.toggle('is-on', k === to); shots[k].inert = k !== to; } now = to; if (AFTER[to]) AFTER[to]();
+    for (var k in shots) { shots[k].classList.toggle('is-on', k === to); shots[k].inert = k !== to; } now = to; if (AFTER[to]) AFTER[to](); if (T) T.go();
     [].forEach.call(document.querySelectorAll('.panes'), function (e) { if (e.dataset.show !== pane) e.dataset.show = pane; });
     [].forEach.call(document.querySelectorAll('[data-seg="tour"] button'), function (b) { b.setAttribute('aria-pressed', b.dataset.v === pane); });
   }
@@ -127,11 +129,11 @@
     [].forEach.call(shots.confirm.querySelectorAll('.pair > span'), function (e) { var on = e.dataset.do === 'was:' + rec.was; e.classList.toggle('is-on', on); e.querySelector('button').setAttribute('aria-pressed', on); }); f('confirm', 'save').firstChild.nodeValue = w[4];
   }
   function save() {
-    if (!f('confirm', 'warn').hidden) return flash('[data-do="mark"]'); var n = count(rec.list);
+    if (!f('confirm', 'warn').hidden) return flash('[data-do="mark"]'); var n = count(rec.list), change = new Uint8Array(N), grown = null; within(rec.list, function (i) { if (rec.kind === 'memorised' && !known[i]) change[i] = 2; else if (rec.kind === 'revision' && !done[i]) change[i] = 1; return false; });
     if (rec.kind === 'memorised') { fresh += parseFloat(C.pages(within(rec.list, function (i) { return !known[i]; })) || 0) || 0; fill(known, rec.list); stopped.memorised = Math.min(N - 1, rec.list[rec.list.length - 1][1] + 1); }
     if (rec.kind === 'recitation') stopped.recitation = (rec.list[rec.list.length - 1][1] + 1) % N; if (rec.kind === 'revision') fill(done, rec.list); last[rec.kind] = rec.list; rec.saved = true;
-    put('saved', 'recorded', WORDS[rec.kind][5]); put('saved', 'arabic', Q.ARABIC[place(rec.list[0][0])[0] - 1]); put('saved', 'name', C.name(rec.list)); put('saved', 'figure', n.toLocaleString('en-GB')); put('saved', 'unit', n === 1 ? 'ayah' : 'ayahs'); f('saved', 'figure').dataset.count = n; f('saved', 'added').hidden = rec.kind !== 'memorised'; spine(f('saved', 'spine'), rec.list);
-    while (trail.length > 1 && FLOW[trail[trail.length - 1]]) trail.pop(); var to = label(under()); f('saved', 'leave').textContent = to === 'Back' ? 'Done' : 'Back to ' + to; push('saved');
+    put('saved', 'recorded', WORDS[rec.kind][5]); put('saved', 'arabic', Q.ARABIC[place(rec.list[0][0])[0] - 1]); put('saved', 'name', C.name(rec.list)); put('saved', 'figure', n.toLocaleString('en-GB')); put('saved', 'unit', n === 1 ? 'ayah' : 'ayahs'); f('saved', 'figure').dataset.count = n; f('saved', 'added').hidden = rec.kind !== 'memorised'; spine(f('saved', 'spine'), rec.list); for (var c = 0; c < N && !change[c]; c++); f('saved', 'grew').hidden = !T || c === N; if (T && c < N) grown = grew(place(c)[0], change);
+    while (trail.length > 1 && FLOW[trail[trail.length - 1]]) trail.pop(); var to = label(under()); f('saved', 'leave').textContent = to === 'Back' ? 'Done' : 'Back to ' + to; push('saved'); if (grown) grown();
     var e = shots.saved.firstElementChild; e.classList.remove('play'); void e.offsetWidth; e.classList.add('play'); up(f('saved', 'figure'), n);
   }
   function up(el, to) { if (calm.matches) return; var t0 = performance.now(); (function tick() { var p = Math.min(1, (performance.now() - t0) / 800); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('en-GB'); if (p < 1) requestAnimationFrame(tick); })(); }
@@ -143,7 +145,7 @@
   function mulk() { return !all(MULK, done); }
   function openGarden() {
     var beds = []; for (var n = 1; n <= 114; n++) if (some(n, known)) beds.push(n); var was = plot && plot.garden.shown; plot = A && A.plot('garden', beds); if (!plot) return; var w = plot.garden, late = w.shown || was; w.list = beds; w.shown = {};
-    beds.forEach(function (n) { var base = S.fresh(w.ago[n] || 30), at = Q.START[n - 1]; if (some(n, done)) { w.shown[n] = 1; w.set(n, { fresh: function (i) { return done[at + i] ? (late && !late[n] ? base : 1) : base; }, now: true }); if (late && !late[n]) w.set(n, { fresh: function (i) { return done[at + i] ? 1 : base; }, grow: S.growth(45), again: true, wait: 700, ms: 500 }); } if (!w.ago[n]) w.set(n, { grow: S.growth(1), fresh: function (i) { return done[at + i] ? 1 : base; }, now: true }); w.set(n, { on: function (i) { return known[at + i]; }, now: true }); });
+    beds.forEach(function (n) { var base = S.fresh(w.ago[n] || 30), at = Q.START[n - 1]; if (some(n, done)) { w.shown[n] = 1; w.set(n, { fresh: function (i) { return done[at + i] ? (late && !late[n] ? base : 1) : base; }, now: true }); if (late && !late[n]) w.set(n, { fresh: function (i) { return done[at + i] ? 1 : base; }, grow: S.growth(45), again: true, wait: 700, ms: 500 }); } if (!w.ago[n]) w.set(n, { grow: function (i) { return S.growth(early[at + i] ? 7 : 1); }, fresh: function (i) { return done[at + i] ? 1 : base; }, now: true }); w.set(n, { on: function (i) { return known[at + i]; }, now: true }); });
     w.due(mulk() ? [MULK] : []); if (bed) openBed(bed, 0); else shut(0);
   }
   function openBed(n, ms) {
@@ -153,7 +155,9 @@
   }
   function shut(ms) { bed = 0; plot.garden.open(0); plot.garden.look(plot.garden.whole(), ms); shots.garden.firstElementChild.classList.remove('is-carded'); }
 
-  var DRAW = { today: drawToday, cycle: drawCycle, progress: drawProgress, place: drawPlace, ayahs: function () { drawAyahs(); }, confirm: drawConfirm };
+  var DRAW = { today: drawToday, cycle: drawCycle, progress: drawProgress, place: drawPlace, ayahs: function () { drawAyahs(); }, confirm: drawConfirm, known: drawKnown, you: drawYou };
+  // Short surahs show whole, a different one each day.
+  function drawYou() { if (!T) return; var short = []; for (var n = 1; n <= 114; n++) if (Q.AYAHS[n - 1] <= 13 && Q.AYAHS[n - 1] > 4 && some(n, known)) short.push(n); var s = short[Math.floor(Date.now() / 864e5) % short.length]; T.stand(shots.you.querySelector('[data-trees]'), T.across([[Q.START[s - 1], Q.START[s] - 1]], 13).filter(function (i) { return known[i]; }).map(tree)); }
   var AFTER = { ayahs: function () { centre(f('ayahs', 'strip')); }, place: function () { var s = shots.place.querySelector('.pages-a'); if (s) centre(s); }, garden: openGarden, visit: function () { if (A) A.plot('buddies'); }, person: plants };
   function plants() { var cv = f('person', 'plant'), g = cv.getContext('2d'); if (!S) return; g.clearRect(0, 0, 132, 132); g.drawImage(S.plant(132, root.dataset.skin, root.dataset.tone !== 'day', true, 1), 0, 0); }
 
@@ -171,14 +175,41 @@
     whole: function () { var z = rec.zone; rec.at = rec.at[0] === z.a && rec.at[1] === z.b ? [z.a, z.a] : [z.a, z.b]; drawAyahs(true); }, use: function () { passage([rec.at]); },
     narrow: function () { pick(around(rec.list[0]), rec.list[0].slice()); }, swap: function () { push('place'); }, was: function (v) { rec.was = rec.was === v ? '' : v; drawConfirm(); }, mark: function () { fill(known, rec.list); drawConfirm(); }, save: save,
     spread: function () { extra = C.split(left(DAY1), 13)[0]; moved = 'spread'; drawCycle(); }, add: function () { extra = left(DAY1); moved = 'added'; drawCycle(); },
-    half: half, person: function () { push('person'); }, class: function () { push('class'); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
+    half: half, person: function () { push('person'); }, class: function () { push('class'); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, known: function () { by = 'juz'; chosen = new Uint8Array(N); strength = 'unknown'; push('known'); }, 'by-what': function (v) { by = v; drawKnown(); }, plant: plantUnit, strength: function (v) { strength = v; drawKeep(); }, keep: keep, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
     bed: function (by) { if (!bed) return; var l = plot.garden.list; openBed(l[(l.indexOf(bed) + +by + l.length) % l.length], 700); }, revise: function () { if (!bed) return; record('revision', within([[Q.START[bed - 1], Q.START[bed] - 1]], function (i) { return known[i]; })); push('confirm'); }
   };
+  // ---------- What was known before joining: the app's own picker, where a tap plants a bed ----------
+  var by = 'juz', chosen = new Uint8Array(N), strength = 'unknown', JUZ = [[0.54, 1, 0.95], [0.18, 1, 0.95], [0.72, 8, 0.8], [0.32, 8, 0.8]], SURAH = [[0.86, 4, 1], [0.74, 4, 0.9]];
+  function unit(id) { var v = id.split(' '); return v[0] === 'juz' ? Q.juzRange(+v[1]) : [Q.START[+v[1] - 1], Q.START[+v[1]] - 1]; }
+  function how(z, test) { var n = 0; for (var i = z[0]; i <= z[1]; i++) n += test(i) ? 1 : 0; return n === 0 ? 'none' : n === z[1] - z[0] + 1 ? 'all' : 'part'; }
+  function drawBed(b, tapped) {
+    var id = b.dataset.unit, z = unit(id), saved = how(z, function (i) { return known[i]; }) === 'all', on = !saved && how(z, function (i) { return chosen[i]; }) === 'all', held = saved || on ? 'all' : how(z, function (i) { return known[i] || chosen[i]; }), was = b.dataset.held;
+    b.classList.toggle('is-on', on); b.classList.toggle('is-planted', held !== 'none'); b.disabled = saved; b.setAttribute('aria-pressed', held === 'all'); if (was === held) return; b.dataset.held = held; var old = b.querySelector('.plants'); if (old) old.remove(); if (held === 'none') return;
+    var n = +id.split(' ')[1], e = document.createElement('span'); e.className = 'plants' + (tapped ? ' is-new' : ''); (id[0] === 'j' ? JUZ : SURAH).slice(0, held === 'part' ? 1 : 4).map(function (s, i) { var t = document.createElement('i'), v = (n + i) % 4; t.style.cssText = 'left:' + s[0] * 100 + '%;bottom:' + (s[1] / 16 - 0.1) + 'em;--z:' + s[2] + ';--p:var(--p' + v + ');--b:var(--b' + v + ');--k:' + i; return t; }).reverse().forEach(function (t) { e.appendChild(t); }); b.appendChild(e);
+  }
+  function choice() { return ranges(function (i) { return chosen[i] && !known[i]; }); }
+  function drawKeep() { var l = choice(), p = l.length ? C.pages(l) : ''; f('known', 'keep').hidden = f('known', 'strength').hidden = !l.length; if (l.length) f('known', 'keeping').firstChild.nodeValue = 'Save ' + p + (p === '1' ? ' page' : ' pages'); [].forEach.call(f('known', 'strength').querySelectorAll('.pick-a'), function (e) { var on = e.dataset.do === 'strength:' + strength; e.classList.toggle('is-on', on); e.querySelector('button').setAttribute('aria-pressed', on); }); }
+  function planted() { if (T) T.pictures().forEach(function (p, v) { shots.known.style.setProperty('--p' + v, 'url(' + p[0] + ')'); shots.known.style.setProperty('--b' + v, 'url(' + p[1] + ')'); }); }
+  function drawKnown() {
+    var box = f('known', 'beds'), x; planted(); box.textContent = ''; box.classList.toggle('is-wide', by !== 'juz'); f('known', 'find').hidden = by === 'juz'; [].forEach.call(f('known', 'by').children, function (e) { var on = e.dataset.do === 'by-what:' + by; e.classList.toggle('is-now', on); if (e.firstElementChild) e.firstElementChild.setAttribute('aria-pressed', on); });
+    if (by === 'juz') for (x = 1; x <= 30; x++) add(x, 'juz', x, 'Juz ' + x); else for (x = 114; x; x--) add(x, 'surah', Q.NAMES[x - 1], Q.NAMES[x - 1]); drawKeep();
+    function add(n, what, text, say) { var b = button('', '<b>' + text + '</b>', 'plant:' + what + ' ' + n, say); b.dataset.unit = what + ' ' + n; box.appendChild(b); drawBed(b); }
+  }
+  function plantUnit(id) { var z = unit(id), on = how(z, function (i) { return chosen[i]; }) !== 'all'; for (var i = z[0]; i <= z[1]; i++) chosen[i] = on ? 1 : 0; [].forEach.call(f('known', 'beds').children, function (b) { if (b.dataset.unit === id) drawBed(b, true); }); drawKeep(); }
+  function keep() { var l = choice(); if (!l.length) return; fill(early, l); fill(known, l); chosen = new Uint8Array(N); put('added', 'name', C.name(l)); trail.pop(); push('added'); }
+  // ---------- After saving: the surah that grew, in its bed ----------
+  var STAGES = [['Seedling', 0], ['Sprout', 1], ['Young', 3], ['Growing', 7], ['Flowering', 15], ['Mature', 30], ['Established', 60], ['Fully grown', 120]];
+  function grew(n, fresh0) {
+    var a = Q.START[n - 1], days = 0, list = []; for (var i = a; i < Q.START[n]; i++) { var t = T.tree(i, done[i]), k = i - a; t.id = k; t.on = known[i]; if (fresh0[i] === 2) { t.born = true; t.g = S.growth(1); t.f = t.was = 1; } else if (fresh0[i] === 1) t.was = T.tree(i, false).f; list.push(t); }
+    days = T.tree(a, false).g; var stage = 'Seedling'; if (!list.some(function (t) { return t.born; })) STAGES.forEach(function (s) { if (days >= S.growth(s[1]) - 1e-6) stage = s[0]; }); put('saved', 'grown', Q.NAMES[n - 1]); put('saved', 'stage', stage); return function () { T.bed(shots.saved.querySelector('[data-trees]'), n, list); };
+  }
   function goOn() { var i = stopped[rec.kind], p = place(i); pick({ kind: 'surah', number: p[0], a: i, b: Q.START[Math.min(114, p[0] + 1)] - 1 }, [i, i], true); }
+  // Today is longer than the phone, so it scrolls under its tabs, as in the app.
+  shots.today.firstElementChild.classList.add('rolls', 'has-tabs'); shots.today.appendChild(shots.today.querySelector('.tabs'));
   // Whatever can be tapped gets a real button laid over it.
   function lay(e) { var b = button('go', '', e.dataset.do, e.dataset.say || ''); if (!e.dataset.say) { b.removeAttribute('aria-label'); if (e.dataset.do === 'back' || e.dataset.f) { b.innerHTML = '<span class="sr-only"></span>'; b.setAttribute('aria-label', 'Back'); } } e.appendChild(b); e.classList.add('has-go'); return b; }
   [].forEach.call(phone.querySelectorAll('[data-do]:not(button)'), function (e) { if (e.dataset.f === 'A' || e.dataset.f === 'B') return; var on = e.classList.contains('go-on') ? e.closest('.part') : e; if (on !== e) { var b = button('go', '', e.dataset.do, e.dataset.say); on.appendChild(b); } else lay(e); });
-  ['use', 'save', 'narrow'].forEach(function (n) { var e = f(n === 'use' ? 'ayahs' : 'confirm', n); if (e.firstChild.nodeType !== 3) e.insertBefore(document.createTextNode(''), e.firstChild); }); f('confirm', 'save').querySelector('button').setAttribute('aria-label', 'Save'); f('ayahs', 'whole').querySelector('button').setAttribute('aria-label', 'All of it'); f('confirm', 'narrow').querySelector('button').setAttribute('aria-label', 'Choose ayahs'); f('saved', 'leave').parentNode.querySelector('button').setAttribute('aria-label', 'Back');
+  ['use', 'save', 'narrow', 'keeping'].forEach(function (n) { var e = f(n === 'use' ? 'ayahs' : n === 'keeping' ? 'known' : 'confirm', n); if (e.firstChild.nodeType !== 3) e.insertBefore(document.createTextNode(''), e.firstChild); }); f('confirm', 'save').querySelector('button').setAttribute('aria-label', 'Save'); f('known', 'keeping').querySelector('button').setAttribute('aria-label', 'Save'); f('ayahs', 'whole').querySelector('button').setAttribute('aria-label', 'All of it'); f('confirm', 'narrow').querySelector('button').setAttribute('aria-label', 'Choose ayahs'); f('saved', 'leave').parentNode.querySelector('button').setAttribute('aria-label', 'Back');
   // A tap on something that does nothing here shows what does.
   var flashing = 0; function flash(sel) { var l = [].slice.call(shots[now].querySelectorAll(sel || '.go')).filter(function (e) { return !e.closest('.many'); }); [].forEach.call(phone.querySelectorAll('.is-flash'), function (e) { e.classList.remove('is-flash'); }); void phone.offsetWidth; l.forEach(function (e) { (e.querySelector('.go') || e).classList.add('is-flash'); }); clearTimeout(flashing); flashing = setTimeout(function () { l.forEach(function (e) { (e.querySelector('.go') || e).classList.remove('is-flash'); }); }, 900); }
   phone.addEventListener('click', function (e) {
@@ -186,7 +217,7 @@
     if (now === 'garden' && plot && !e.target.closest('.sheet, .pill')) { var c = plot.garden.cv.getBoundingClientRect(), hit = plot.garden.at(e.clientX - c.left, e.clientY - c.top); phone.classList.add('is-used'); if (hit && hit.surah !== bed) openBed(hit.surah, 800); else if (bed) shut(700); return; }
     flash();
   });
-  function marks() { [].forEach.call(shots.appearance.querySelectorAll('[data-wear], [data-tone-of]'), function (e) { var on = (e.dataset.wear || e.dataset.toneOf) === (e.dataset.wear ? root.dataset.skin : root.dataset.tone); e.classList.toggle('is-on', on); var b = e.querySelector('button'); if (b) b.setAttribute('aria-pressed', on); }); put('you', 'tone', root.dataset.tone === 'day' ? 'Day' : 'Night'); if (now === 'person') plants(); }
+  function marks() { [].forEach.call(shots.appearance.querySelectorAll('[data-wear], [data-tone-of]'), function (e) { var on = (e.dataset.wear || e.dataset.toneOf) === (e.dataset.wear ? root.dataset.skin : root.dataset.tone); e.classList.toggle('is-on', on); var b = e.querySelector('button'); if (b) b.setAttribute('aria-pressed', on); }); put('you', 'tone', root.dataset.tone === 'day' ? 'Day' : 'Night'); if (now === 'person') plants(); if (now === 'known') planted(); }
   document.addEventListener('worn', marks); marks(); half('buddies');
   [].forEach.call(document.querySelectorAll('[data-seg="tour"] button'), function (b) { b.addEventListener('click', function () { var v = b.dataset.v; phone.classList.add('is-used'); if (v === 'record' || v === 'cycle') { trail = ['today', v === 'record' ? 'type' : 'cycle']; show(); } else home(v); }); });
   drawProgress(); show();

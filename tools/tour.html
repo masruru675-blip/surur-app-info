@@ -1,35 +1,35 @@
 <figure class="phone" aria-label="A sample of the app. Nothing you record here is kept.">{{SCREEN:clock}}
 <div data-shot="today" class="is-on">{{SCREEN:today}}</div>
 <div data-shot="progress">{{SCREEN:progress}}</div>
-<div data-shot="type"><div class="shot">{{HEAD}}<h3 class="is-plain">Record</h3><p class="ask-a">What did you do?</p>
+<div data-shot="type"><div class="shot">{{HEAD}}<h3>Record</h3><p class="ask-a">What did you do?</p>
   <div class="row-a is-big" data-do="kind:memorised" data-say="Memorised">{{i:sparkles-outline}}<p><b>Memorised</b><small>New ayahs you learnt</small></p>{{i:chevron-forward}}</div>
   <div class="row-a is-big" data-do="kind:revision" data-say="Revision">{{i:repeat-outline}}<p><b>Revision</b><small>Ayahs you already know</small></p>{{i:chevron-forward}}</div>
   <div class="row-a is-big" data-do="kind:recitation" data-say="Recitation">{{i:book-outline}}<p><b>Recitation</b><small>Reading or reciting</small></p>{{i:chevron-forward}}</div></div></div>
-<div data-shot="place"><div class="shot rolls">{{HEAD}}<h3 class="is-plain" data-f="ask"></h3>
+<div data-shot="place"><div class="shot rolls">{{HEAD}}<h3 data-f="ask"></h3>
   <div class="line-a"><span data-f="kind"></span><b data-do="change" data-say="Change type of record">Change</b></div>
   <p class="lab">Suggested</p><div class="list-a" data-f="tips"></div>
   <p class="lab">Find the place</p><div class="kinds-a" data-f="kinds"><span data-do="find:surah" data-say="Find by surah">{{i:list-outline}}Surah</span><span data-do="find:juz" data-say="Find by juz">{{i:grid-outline}}Juz</span><span data-do="find:page" data-say="Find by page">{{i:document-outline}}Page</span></div>
   <div class="found" data-f="found"></div></div></div>
-<div data-shot="ayahs"><div class="shot rolls">{{HEAD}}<h3 class="is-plain" data-f="ask"></h3>
+<div data-shot="ayahs"><div class="shot rolls">{{HEAD}}<h3 data-f="ask"></h3>
   <p class="lab" data-f="going">Continuing from where you stopped</p><p class="ask-a" data-f="which"></p>
   <div class="ends-a"><div data-f="A" data-do="end:0" data-say="From"></div><div data-f="B" data-do="end:1" data-say="To"></div></div>
   <div class="jumps" data-f="marks"></div><div class="many" data-f="strip"></div>
   <p class="sum-a" data-f="sum" aria-live="polite"></p><p class="whole" data-f="whole" data-do="whole">{{i:ellipse-outline}}{{i:checkmark-circle}}<span></span></p>
   <p class="btn" data-do="use" data-f="use" data-say="Use this passage"></p><p class="back is-mid" data-do="back">{{i:chevron-back}}<span data-f="undo"></span></p></div></div>
-<div data-shot="confirm"><div class="shot rolls">{{HEAD}}<h3 class="is-plain" data-f="title"></h3>
+<div data-shot="confirm"><div class="shot rolls">{{HEAD}}<h3 data-f="title"></h3>
   <div class="panel-a"><span class="tex"></span><div class="chips"><p class="lab" data-f="noun"></p><p><span data-do="narrow" data-f="narrow">Choose ayahs</span> <span data-do="swap" data-say="Change passage">Change</span></p></div><p class="big" data-f="name"></p><p data-f="count"></p><p>Today, just now</p></div>
   <div class="warn" data-f="warn"><p><b>Not all of this is marked memorised</b></p><p class="cap">Revision only counts memorised ayahs. If you knew these before Surūr, mark them as memorised.</p><p class="soft-btn" data-do="mark" data-say="Mark the missing ayahs as memorised">Mark the missing ayahs as memorised</p></div>
   <div data-f="how"><p class="ask-a">How was it?</p><div class="pair"><span data-do="was:strong" data-say="Strong">Strong</span><span data-do="was:weak" data-say="Weak">Weak</span></div><p class="cap" data-f="was"></p></div>
   <div class="foot-b"><p class="btn" data-do="save" data-f="save"></p></div></div></div>
-<div data-shot="saved"><div class="shot"><h3 class="is-plain">Saved</h3>
+<div data-shot="saved"><div class="shot rolls"><h3>Saved</h3>
   <div class="panel-a" style="border-radius:var(--a-corner)"><span class="tex"></span><p class="lab" data-f="recorded"></p><p lang="ar" dir="rtl" class="big-ar" data-f="arabic"></p><p data-f="name"></p><p><b class="fig" data-f="figure"></b><span data-f="unit"></span></p>
     <div class="spine" data-f="spine"></div><p class="ends"><span lang="ar">الفاتحة</span><small>Just recorded</small><span lang="ar">الناس</span></p></div>
-  <p class="added" data-f="added">Added to your revision plan.</p>
-  <div class="foot-a"><p class="fold-a is-go" data-do="leave"><b data-f="leave"></b>{{i:arrow-forward}}</p><p class="fold-a is-more" data-do="new" data-say="Record another passage">{{i:add-circle-outline}}<b>Record another passage</b>{{i:arrow-forward}}</p></div></div></div>
+  <p class="added" data-f="added">Added to your revision plan.</p><p class="cap">Review or correct it in activity history.</p><div class="bed-a" data-f="grew"><canvas data-trees="bed"></canvas><p><b data-f="grown">Al-Mulk</b><span data-f="stage">Seedling</span></p></div></div>
+  <div class="foot-a"><p class="fold-a is-go" data-do="leave"><b data-f="leave"></b>{{i:arrow-forward}}</p><p class="fold-a is-more" data-do="new" data-say="Record another passage">{{i:add-circle-outline}}<b>Record another passage</b>{{i:arrow-forward}}</p></div></div>
 <div data-shot="cycle"><div class="shot is-cycle rolls"><p class="back" data-do="back">{{i:chevron-back}}<span data-f="back"></span></p><h3>Revision cycle</h3><div class="ring">{{RING}}<p><b>2</b><span>of 14</span><i data-f="share">26%</i></p></div>
   <div class="card" data-f="now"><p class="line"><span>Today</span><span data-f="size"></span></p><p class="passage" data-f="name"></p><div class="track"><i></i></div><p class="fab" data-do="cycled" data-say="Record">Record</p><p class="done">{{i:checkmark-circle}}Done</p></div>
   <div class="card is-open-day" data-f="open"><p><b><u></u>Day 1 is open</b></p><small>Al-Faatiha (complete), Al-Mujaadila 1 – Al-Hashr 2</small><p class="soft-btn" data-do="spread" data-say="Spread over 13 days">Spread over 13 days</p><p class="soft-btn" data-do="add" data-say="Add to today">Add to today</p></div>
-  <div class="sets"><div class="seg-a"><span>Days</span><span>Pages a day</span></div><div class="seg-a is-third"><span>7 days</span><span>10 days</span><span>14 days</span><span>30 days</span></div></div></div></div>
+  <div class="sets"><div class="seg-a"><span>Days</span><span>Pages a day</span></div><p class="cap">Length</p><div class="seg-a is-third"><span>7 days</span><span>10 days</span><span>14 days</span><span>30 days</span></div></div></div></div>
 <div data-shot="people"><div class="shot rolls has-tabs"><div class="head-row"><h3>People</h3><p class="chip-a">{{i:add}}Connect</p><span class="rnd">{{i:notifications-outline}}</span></div>
   <div class="seg-a is-live" data-f="half"><span data-do="half:buddies" data-say="Buddies">Buddies</span><span data-do="half:classes" data-say="Classes">Classes</span></div>
   <div data-half="buddies"><div class="over"><h4>Your people</h4><b>See all</b></div>
@@ -50,11 +50,18 @@
   <div class="list-a is-people"><p><span class="emb">{{emblem:crescent:indigo}}</span><span><b>Aisha</b><small>@aisha</small></span>{{i:chevron-forward}}</p><p><span class="emb">{{emblem:palm:emerald}}</span><span><b>Yusuf</b><small>@yusuf</small></span>{{i:chevron-forward}}</p><p><span class="emb">{{emblem:mountain:terracotta}}</span><span><b>Ibrahim</b><small>@ibrahim</small></span>{{i:chevron-forward}}</p></div>
   <div class="list-a"><p><b>Notes</b>{{i:chevron-forward}}</p><p><b>Reports</b>{{i:chevron-forward}}</p></div></div></div>
 <div data-shot="you"><div class="shot rolls has-tabs">
-  <div class="panel-a is-hero"><span class="tex"></span><canvas class="grove"></canvas><span class="leaf" data-do="garden" data-say="Your garden">{{i:leaf-outline}}</span><span class="emb">{{emblem:dome:plum}}</span><h4>Sumayya</h4><p class="cap">@sumayya</p><p class="pill-a">{{i:create-outline}}Edit profile</p></div>
+  <div class="panel-a is-hero"><span class="tex"></span><span class="leaf" data-do="garden" data-say="Your garden">{{i:leaf-outline}}</span><span class="emb">{{emblem:dome:plum}}</span><h4>Sumayya</h4><p class="cap">@sumayya</p><p class="pill-a">{{i:create-outline}}Edit profile</p><canvas class="trees-a" data-trees="you"></canvas></div>
   <h4 class="sec">Your plan</h4><div class="list-a"><p><b>Days, amount and reminders</b><small>Every day · No reminders</small>{{i:chevron-forward}}</p><p><b>Goals</b><em>None active</em>{{i:chevron-forward}}</p></div>
-  <h4 class="sec">Qur’an setup</h4><div class="list-a"><p><b>Muṣḥaf layout</b><em>Madani 15-line</em>{{i:chevron-forward}}</p><p><b>Existing memorisation</b><small>Passages memorised before you joined</small>{{i:chevron-forward}}</p></div>
+  <h4 class="sec">Qur’an setup</h4><div class="list-a"><p><b>Muṣḥaf layout</b><em>Madani 15-line</em>{{i:chevron-forward}}</p><p data-do="known" data-say="Existing memorisation"><b>Existing memorisation</b><small>Passages memorised before you joined</small>{{i:chevron-forward}}</p></div>
   <h4 class="sec">App</h4><div class="list-a"><p data-do="appearance" data-say="Appearance"><b>Appearance</b><em data-f="tone">Night</em>{{i:chevron-forward}}</p></div></div>
   <div class="tabs">{{TABS:you}}</div></div>
+<div data-shot="known"><div class="shot rolls"><p class="back" data-do="back">{{i:chevron-back}}<span data-f="back"></span></p><h3>Existing memorisation</h3><p class="lead-a">Saved without a memorisation date.</p>
+  <div class="seg-a is-live" data-f="by"><span data-do="by-what:juz" data-say="Juz">Juz</span><span data-do="by-what:surahs" data-say="Surahs">Surahs</span><span>Pages</span></div>
+  <div class="find-a" data-f="find"><span class="lab">Find a surah</span><p>Name or number</p></div>
+  <div class="beds-a many" data-f="beds"></div>
+  <div class="strong-a" data-f="strength"><h4>Current strength (optional)</h4><p>Applies to everything selected.</p><p class="pick-a" data-do="strength:unknown" data-say="Don’t know"><i></i>Don’t know</p><p class="pick-a" data-do="strength:weak" data-say="Weak"><i></i>Weak</p><p class="pick-a" data-do="strength:strong" data-say="Strong"><i></i>Strong</p></div></div>
+  <div class="foot-a" data-f="keep"><p class="btn" data-do="keep" data-f="keeping"></p></div></div>
+<div data-shot="added"><div class="shot"><h3>Existing memorisation added</h3><div class="box-a is-added"><b data-f="name"></b><p>Added to your memorised passages.</p></div><div class="foot-a"><p class="btn" data-do="back" data-say="Done">Done</p></div></div></div>
 <div data-shot="appearance"><div class="shot rolls"><p class="back" data-do="back">{{i:chevron-back}}<span data-f="back"></span></p><h3>Appearance</h3>
   <h4 class="sec">Morning, day and night</h4><div class="times-a" data-f="tones">{{TONES}}</div>
   <h4 class="sec">Skin</h4><div class="skins-a" data-f="skins">{{SKINS}}</div></div></div>
