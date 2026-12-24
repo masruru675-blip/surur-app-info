@@ -213,3 +213,8 @@ The owner asked for every main feature, without a long line of screens before th
 - Page titles use the display face everywhere, as in the app.
 - App pictures and the link preview were retaken from the demo account.
 - None of this is in a TestFlight build yet (build 51 is older).
+
+## Existing memorisation: Pages, and finding a surah (v106, 24 Dec 2026)
+
+- Pages works, with copies of recording's two pickers (`host()` in `assets/tour.js` says which copy is in use). Juz, Surahs and Pages are three views of one choice, so nothing is counted twice. "Find a surah" is a real field and searches as the app does, except by English name, which the site has no list of.
+- By keyboard, focus stays with the button pressed, or goes to the new page's title.

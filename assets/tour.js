@@ -79,7 +79,7 @@
   var WORDS = { memorised: ['Memorised', 'What did you memorise?', 'Record memorisation', 'Memorised', 'Save memorisation', 'Memorisation recorded'], revision: ['Revision', 'What did you revise?', 'Record revision', 'Revised', 'Save revision', 'Revision recorded'], recitation: ['Recitation', 'What did you recite?', 'Record recitation', 'Recited', 'Save recitation', 'Recitation recorded'] };
   function record(kind, list) { rec = { kind: kind, list: list || [], was: '', find: '', page: 0 }; }
   function passage(list) { rec.list = list; rec.was = ''; var at = trail.indexOf('confirm'); trail = at >= 0 ? trail.slice(0, at + 1) : trail.concat('confirm'); show(at >= 0); }
-  function pick(z, from, fixed) { rec.zone = z; rec.at = from === undefined ? [z.a, z.a] : from; rec.end = fixed ? 1 : 0; rec.fixed = !!fixed; push('ayahs'); }
+  function pick(z, from, fixed) { rec.zone = z; rec.at = from === undefined ? [z.a, z.a] : from; rec.end = fixed ? 1 : 0; rec.fixed = !!fixed; if (rec.host) { drawPages(); top(); } else push('ayahs'); }
   function surah(n) { return { kind: 'surah', number: n, a: Q.START[n - 1], b: Q.START[n] - 1 }; }
   function button(cls, text, act, say) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.do = act; b.innerHTML = text; if (say) b.setAttribute('aria-label', say); return b; }
   function around(x) { var p = place(x[0]); if (place(x[1])[0] === p[0]) return surah(p[0]); for (var j = 1; j <= 30; j++) { var z = Q.juzRange(j); if (x[0] >= z[0] && x[1] <= z[1]) return { kind: 'juz', number: j, a: z[0], b: z[1] }; } return null; }
@@ -91,8 +91,9 @@
     list.forEach(function (t) { tips.appendChild(button('', '<b>' + t[0] + '</b><small>' + t[1] + '</small>' + ON, t[2])); }); drawFound();
   }
   function letter(n) { return n.replace(/^(?:al|an|ar|as|at|az|ad|ash|ath|adh)[-\s]+/i, '').match(/[A-Za-z]/)[0].toUpperCase(); }
+  function host(shot) { return rec && rec.host || shot; } // where the pickers stand: recording has pages of its own, Existing memorisation has them on the page
   function drawFound() {
-    var box = f('place', 'found'); box.textContent = ''; [].forEach.call(f('place', 'kinds').children, function (e) { e.classList.toggle('is-now', e.dataset.do === 'find:' + rec.find); });
+    var box = f(host('place'), 'found'); box.textContent = ''; [].forEach.call(f(host('place'), 'kinds').children, function (e) { var on = e.dataset.do === 'find:' + rec.find; e.classList.toggle('is-now', on); e.querySelector('button').setAttribute('aria-pressed', on); });
     if (rec.find === 'juz') { var g = document.createElement('div'); g.className = 'grid-a many'; for (var j = 1; j <= 30; j++) g.appendChild(button('', j, 'juz:' + j, 'Juz ' + j)); box.appendChild(g); }
     if (rec.find === 'surah') {
       var ls = document.createElement('div'), rows = document.createElement('div'), seen = {}; ls.className = 'jumps many'; rows.className = 'rows many';
@@ -101,7 +102,7 @@
       box.appendChild(ls); box.appendChild(rows);
     }
     if (rec.find === 'page') {
-      rec.page = rec.page || C.from([stopped[rec.kind] || last.memorised[0][0]]); var p = rec.page, row = document.createElement('div'), jump = document.createElement('div'), strip = document.createElement('div'); row.className = 'pager'; jump.className = 'jumps many'; strip.className = 'pages-a many';
+      rec.page = rec.page || (rec.host ? 1 : C.from([stopped[rec.kind] || last.memorised[0][0]])); var p = rec.page, row = document.createElement('div'), jump = document.createElement('div'), strip = document.createElement('div'); row.className = 'pager'; jump.className = 'jumps many'; strip.className = 'pages-a many';
       [-10, -1].forEach(function (b) { row.appendChild(button('', '\u2212' + -b, 'by:' + b, -b + ' pages back')); }); var m = document.createElement('p'); m.innerHTML = '<b>' + p + '</b><small>of 604</small>'; row.appendChild(m); [1, 10].forEach(function (b) { row.appendChild(button('', '+' + b, 'by:' + b, b + ' pages on')); });
       [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600].forEach(function (n) { jump.appendChild(button('', n, 'page:' + n, 'Page ' + n)); });
       for (var k = Math.max(1, p - 12); k <= Math.min(604, p + 12); k++) strip.appendChild(button(k === p ? 'is-now' : '', k, 'page:' + k, 'Page ' + k));
@@ -111,17 +112,17 @@
   function centre(strip) { var on = strip.querySelector('.is-now, .is-end.is-focus'); if (on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2; }
 
   function drawAyahs(quick) {
-    var z = rec.zone, a = rec.at, whole = a[0] === z.a && a[1] === z.b, many = place(z.a)[0] !== place(z.b)[0], strip = f('ayahs', 'strip');
-    put('ayahs', 'ask', WORDS[rec.kind][1]); f('ayahs', 'going').hidden = !rec.fixed; put('ayahs', 'which', z.kind === 'surah' ? 'Which ayahs?' : 'Which ayahs ' + (z.kind === 'juz' ? 'of Juz ' : 'on page ') + z.number + '?');
-    ['A', 'B'].forEach(function (id, k) { var e = f('ayahs', id), p = place(a[k]), fixed = rec.fixed && !k; e.className = rec.end === k ? 'is-on' : ''; e.innerHTML = '<small><b>' + (k ? 'To' : fixed ? 'From \u00b7 where you stopped' : 'From') + '</b></small><strong>' + p[0] + ':' + p[1] + '</strong><small>' + Q.NAMES[p[0] - 1] + '</small>'; if (!fixed) { var s = document.createElement('span'); s.className = 'steps-a'; [-10, -1, 1, 10].forEach(function (b) { s.appendChild(button('', (b < 0 ? '\u2212' + -b : '+' + b), 'nudge:' + k + ',' + b, (k ? 'Last' : 'First') + ' ayah, ' + Math.abs(b) + (b < 0 ? ' back' : ' on'))); }); e.appendChild(s); if (rec.end !== k) lay(e); } });
+    var z = rec.zone, a = rec.at, whole = a[0] === z.a && a[1] === z.b, many = place(z.a)[0] !== place(z.b)[0], on = host('ayahs'), strip = f(on, 'strip');
+    if (!rec.host) { put('ayahs', 'ask', WORDS[rec.kind][1]); f('ayahs', 'going').hidden = !rec.fixed; } put(on, 'which', z.kind === 'surah' ? 'Which ayahs?' : 'Which ayahs ' + (z.kind === 'juz' ? 'of Juz ' : 'on page ') + z.number + '?');
+    ['A', 'B'].forEach(function (id, k) { var e = f(on, id), p = place(a[k]), fixed = rec.fixed && !k; e.className = rec.end === k ? 'is-on' : ''; e.innerHTML = '<small><b>' + (k ? 'To' : fixed ? 'From \u00b7 where you stopped' : 'From') + '</b></small><strong>' + p[0] + ':' + p[1] + '</strong><small>' + Q.NAMES[p[0] - 1] + '</small>'; if (!fixed) { var s = document.createElement('span'); s.className = 'steps-a'; [-10, -1, 1, 10].forEach(function (b) { s.appendChild(button('', (b < 0 ? '\u2212' + -b : '+' + b), 'nudge:' + k + ',' + b, (k ? 'Last' : 'First') + ' ayah, ' + Math.abs(b) + (b < 0 ? ' back' : ' on'))); }); e.appendChild(s); if (rec.end !== k) lay(e); } });
     if (!quick || +strip.dataset.a !== z.a || +strip.dataset.b !== z.b) {
       strip.textContent = ''; strip.dataset.a = z.a; strip.dataset.b = z.b; for (var i = z.a; i <= z.b; i++) { var p = place(i), b = button('', (many && (p[1] === 1 || i === z.a) ? '<small>' + Q.NAMES[p[0] - 1] + '</small>' : '') + p[1], 'ayah:' + i, Q.NAMES[p[0] - 1] + ' ayah ' + p[1]); strip.appendChild(b); } strip.classList.toggle('is-named', many);
-      var marks = f('ayahs', 'marks'), n = z.b - z.a + 1, step = n <= 80 ? 10 : n <= 200 ? 25 : 50, at = [z.a]; marks.textContent = ''; marks.hidden = n <= 20; if (n > 20) { for (var k = step; k < n; k += step) at.push(z.a + k - 1); at.forEach(function (i) { var p = place(i); marks.appendChild(button('', many ? p[0] + ':' + p[1] : p[1], 'jump:' + i, 'Go to ' + Q.NAMES[p[0] - 1] + ' ayah ' + p[1])); }); }
+      var marks = f(on, 'marks'), n = z.b - z.a + 1, step = n <= 80 ? 10 : n <= 200 ? 25 : 50, at = [z.a]; marks.textContent = ''; marks.hidden = n <= 20; if (n > 20) { for (var k = step; k < n; k += step) at.push(z.a + k - 1); at.forEach(function (i) { var p = place(i); marks.appendChild(button('', many ? p[0] + ':' + p[1] : p[1], 'jump:' + i, 'Go to ' + Q.NAMES[p[0] - 1] + ' ayah ' + p[1])); }); }
     }
-    [].forEach.call(strip.children, function (b, k) { var i = z.a + k, on = i >= a[0] && i <= a[1], end = i === a[0] || i === a[1]; b.className = (on ? 'is-in' : '') + (end ? ' is-end' : '') + (i === a[rec.end] ? ' is-focus' : ''); });
-    f('ayahs', 'sum').innerHTML = '<b>' + C.name([a]) + '</b><small>' + ayahs(a[1] - a[0] + 1) + ' \u00b7 ' + C.place(a) + '</small>';
-    var w = f('ayahs', 'whole'); w.hidden = rec.fixed; w.classList.toggle('is-on', whole); w.querySelector('span').textContent = 'Whole ' + z.kind; w.querySelector('button').setAttribute('aria-pressed', whole);
-    var use = f('ayahs', 'use'); use.firstChild.nodeValue = rec.fixed ? 'Use this passage' : 'Use these ayahs'; put('ayahs', 'undo', rec.fixed ? 'Back to suggestions' : trail[trail.length - 2] === 'confirm' ? 'Back' : 'Choose another place');
+    [].forEach.call(strip.children, function (b, k) { var i = z.a + k, within = i >= a[0] && i <= a[1], end = i === a[0] || i === a[1]; b.className = (within ? 'is-in' : '') + (end ? ' is-end' : '') + (i === a[rec.end] ? ' is-focus' : ''); });
+    f(on, 'sum').innerHTML = '<b>' + C.name([a]) + '</b><small>' + ayahs(a[1] - a[0] + 1) + ' \u00b7 ' + C.place(a) + '</small>';
+    var w = f(on, 'whole'); w.hidden = rec.fixed; w.classList.toggle('is-on', whole); w.querySelector('span').textContent = 'Whole ' + z.kind; w.querySelector('button').setAttribute('aria-pressed', whole);
+    if (rec.host) return; var use = f('ayahs', 'use'); use.firstChild.nodeValue = rec.fixed ? 'Use this passage' : 'Use these ayahs'; put('ayahs', 'undo', rec.fixed ? 'Back to suggestions' : trail[trail.length - 2] === 'confirm' ? 'Back' : 'Choose another place');
   }
   function drawConfirm() {
     var w = WORDS[rec.kind], gap = rec.kind === 'revision' && within(rec.list, function (i) { return !known[i]; }).length; put('confirm', 'title', w[2]); put('confirm', 'noun', w[3]); put('confirm', 'name', C.name(rec.list)); put('confirm', 'count', ayahs(count(rec.list)));
@@ -163,19 +164,19 @@
 
   // ---------- Taps ----------
   function half(v) { [].forEach.call(shots.people.querySelectorAll('[data-half]'), function (e) { e.hidden = e.dataset.half !== v; }); [].forEach.call(f('people', 'half').children, function (e) { e.classList.toggle('is-now', e.dataset.do === 'half:' + v); e.querySelector('button').setAttribute('aria-pressed', e.dataset.do === 'half:' + v); }); }
-  function set(k, i) { var z = rec.zone, a = rec.at; i = Math.max(z.a, Math.min(z.b, i)); if (k) { if (rec.fixed) i = Math.max(a[0], i); a = [Math.min(a[0], i), i]; } else a = [i, Math.max(a[1], i)]; rec.at = a; drawAyahs(true); centre(f('ayahs', 'strip')); }
+  function set(k, i) { var z = rec.zone, a = rec.at; i = Math.max(z.a, Math.min(z.b, i)); if (k) { if (rec.fixed) i = Math.max(a[0], i); a = [Math.min(a[0], i), i]; } else a = [i, Math.max(a[1], i)]; rec.at = a; drawAyahs(true); centre(f(host('ayahs'), 'strip')); }
   function look(d) { document.dispatchEvent(new CustomEvent('wear', { detail: d })); }
   var DO = {
-    tab: home, back: back, leave: leave, new: function () { if (now === 'saved') trail.pop(); push('type'); }, cycle: function () { push('cycle'); }, garden: function () { bed = 0; push('garden'); },
+    tab: home, back: function () { if (now === 'known' && by === 'pages' && rec.zone) elsewhere(); else back(); }, elsewhere: elsewhere, leave: leave, new: function () { if (now === 'saved') trail.pop(); push('type'); }, cycle: function () { push('cycle'); }, garden: function () { bed = 0; push('garden'); },
     part: function (id) { var l = id === 'recent' ? left(RECENT) : older(); if (!l.length) return; record('revision', l); push('confirm'); }, cycled: function () { record('revision', older()); push('confirm'); },
     recite: function () { record('recitation'); goOn(); }, kind: function (k) { record(k); push('place'); }, change: function () { var at = trail.lastIndexOf('type'); if (at >= 0) { trail = trail.slice(0, at + 1); show(true); } else { trail = trail.slice(0, -1); push('type'); } },
-    'go-on': goOn, last: function (k) { passage(last[k]); }, find: function (k) { rec.find = rec.find === k ? '' : k; rec.letter = ''; drawFound(); var s = shots.place.querySelector('.rolls'); if (rec.find) s.scrollTo({ top: f('place', 'kinds').offsetTop - s.clientWidth * 0.25, behavior: calm.matches ? 'auto' : 'smooth' }); },
+    'go-on': goOn, last: function (k) { passage(last[k]); }, find: function (k) { rec.find = rec.find === k ? '' : k; rec.letter = ''; drawFound(); var s = shots[host('place')].querySelector('.rolls'); if (rec.find) s.scrollTo({ top: f(host('place'), 'kinds').offsetTop - s.clientWidth * 0.25, behavior: calm.matches ? 'auto' : 'smooth' }); },
     letter: function (l) { rec.letter = l; drawFound(); }, surah: function (n) { pick(surah(+n)); }, juz: function (n) { var z = Q.juzRange(+n); pick({ kind: 'juz', number: +n, a: z[0], b: z[1] }); }, page: function (n) { rec.page = +n; drawFound(); }, by: function (n) { rec.page = Math.max(1, Math.min(604, rec.page + +n)); drawFound(); }, paged: function () { var z = C.page(rec.page); pick({ kind: 'page', number: rec.page, a: z[0], b: z[1] }); },
-    end: function (k) { if (rec.fixed) return; rec.end = +k; drawAyahs(true); }, nudge: function (v) { var p = v.split(','); rec.end = +p[0]; set(+p[0], rec.at[+p[0]] + +p[1]); }, ayah: function (i) { var k = rec.end; if (!k) rec.end = 1; set(k, +i); }, jump: function (i) { var s = f('ayahs', 'strip'); s.scrollTo({ left: s.children[+i - rec.zone.a].offsetLeft, behavior: calm.matches ? 'auto' : 'smooth' }); },
-    whole: function () { var z = rec.zone; rec.at = rec.at[0] === z.a && rec.at[1] === z.b ? [z.a, z.a] : [z.a, z.b]; drawAyahs(true); }, use: function () { passage([rec.at]); },
+    end: function (k) { if (rec.fixed) return; rec.end = +k; drawAyahs(true); }, nudge: function (v) { var p = v.split(','); rec.end = +p[0]; set(+p[0], rec.at[+p[0]] + +p[1]); }, ayah: function (i) { var k = rec.end; if (!k) rec.end = 1; set(k, +i); }, jump: function (i) { var s = f(host('ayahs'), 'strip'); s.scrollTo({ left: s.children[+i - rec.zone.a].offsetLeft, behavior: calm.matches ? 'auto' : 'smooth' }); },
+    whole: function () { var z = rec.zone; rec.at = rec.at[0] === z.a && rec.at[1] === z.b ? [z.a, z.a] : [z.a, z.b]; drawAyahs(true); }, use: function () { if (rec.host) { listed.push(rec.at.slice()); adding = false; rec.zone = null; relist(); top(); } else passage([rec.at]); }, unlist: function (i) { listed.splice(+i, 1); if (!listed.length) adding = true; relist(); }, another: function () { adding = true; browse(); drawPages(); }, never: function () { adding = false; browse(); drawPages(); },
     narrow: function () { pick(around(rec.list[0]), rec.list[0].slice()); }, swap: function () { push('place'); }, was: function (v) { rec.was = rec.was === v ? '' : v; drawConfirm(); }, mark: function () { fill(known, rec.list); drawConfirm(); }, save: save,
     spread: function () { extra = C.split(left(DAY1), 13)[0]; moved = 'spread'; drawCycle(); }, add: function () { extra = left(DAY1); moved = 'added'; drawCycle(); },
-    half: half, person: function () { push('person'); }, class: function () { push('class'); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, known: function () { by = 'juz'; chosen = new Uint8Array(N); strength = 'unknown'; push('known'); }, 'by-what': function (v) { by = v; drawKnown(); }, plant: plantUnit, strength: function (v) { strength = v; drawKeep(); }, keep: keep, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
+    half: half, person: function () { push('person'); }, class: function () { push('class'); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, known: function () { by = 'juz'; chosen = new Uint8Array(N); strength = 'unknown'; f('known', 'query').value = ''; push('known'); }, 'by-what': function (v) { if (by === v) return; by = v; if (v === 'pages') { listed = ranges(function (i) { return chosen[i]; }); adding = !listed.length; browse(); } f('known', 'query').value = ''; drawKnown(); }, plant: plantUnit, strength: function (v) { strength = v; drawKeep(); }, keep: keep, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
     bed: function (by) { if (!bed) return; var l = plot.garden.list; openBed(l[(l.indexOf(bed) + +by + l.length) % l.length], 700); }, revise: function () { if (!bed) return; record('revision', within([[Q.START[bed - 1], Q.START[bed] - 1]], function (i) { return known[i]; })); push('confirm'); }
   };
   // ---------- What was known before joining: the app's own picker, where a tap plants a bed ----------
@@ -188,12 +189,36 @@
     var n = +id.split(' ')[1], e = document.createElement('span'); e.className = 'plants' + (tapped ? ' is-new' : ''); (id[0] === 'j' ? JUZ : SURAH).slice(0, held === 'part' ? 1 : 4).map(function (s, i) { var t = document.createElement('i'), v = (n + i) % 4; t.style.cssText = 'left:' + s[0] * 100 + '%;bottom:' + (s[1] / 16 - 0.1) + 'em;--z:' + s[2] + ';--p:var(--p' + v + ');--b:var(--b' + v + ');--k:' + i; return t; }).reverse().forEach(function (t) { e.appendChild(t); }); b.appendChild(e);
   }
   function choice() { return ranges(function (i) { return chosen[i] && !known[i]; }); }
-  function drawKeep() { var l = choice(), p = l.length ? C.pages(l) : ''; f('known', 'keep').hidden = f('known', 'strength').hidden = !l.length; if (l.length) f('known', 'keeping').firstChild.nodeValue = 'Save ' + p + (p === '1' ? ' page' : ' pages'); [].forEach.call(f('known', 'strength').querySelectorAll('.pick-a'), function (e) { var on = e.dataset.do === 'strength:' + strength; e.classList.toggle('is-on', on); e.querySelector('button').setAttribute('aria-pressed', on); }); }
+  function drawKeep() { var l = choice(), p = l.length ? C.pages(l) : ''; f('known', 'keep').hidden = f('known', 'strength').hidden = !l.length; f('known', 'had').hidden = !!l.length || chosen.indexOf(1) < 0; if (l.length) f('known', 'keeping').firstChild.nodeValue = 'Save ' + p + (p === '1' ? ' page' : ' pages'); [].forEach.call(f('known', 'strength').querySelectorAll('.pick-a'), function (e) { var on = e.dataset.do === 'strength:' + strength; e.classList.toggle('is-on', on); e.querySelector('button').setAttribute('aria-pressed', on); }); }
   function planted() { if (T) T.pictures().forEach(function (p, v) { shots.known.style.setProperty('--p' + v, 'url(' + p[0] + ')'); shots.known.style.setProperty('--b' + v, 'url(' + p[1] + ')'); }); }
   function drawKnown() {
-    var box = f('known', 'beds'), x; planted(); box.textContent = ''; box.classList.toggle('is-wide', by !== 'juz'); f('known', 'find').hidden = by === 'juz'; [].forEach.call(f('known', 'by').children, function (e) { var on = e.dataset.do === 'by-what:' + by; e.classList.toggle('is-now', on); if (e.firstElementChild) e.firstElementChild.setAttribute('aria-pressed', on); });
-    if (by === 'juz') for (x = 1; x <= 30; x++) add(x, 'juz', x, 'Juz ' + x); else for (x = 114; x; x--) add(x, 'surah', Q.NAMES[x - 1], Q.NAMES[x - 1]); drawKeep();
+    var box = f('known', 'beds'), pages = by === 'pages'; planted(); fit(); box.textContent = ''; box.classList.toggle('is-wide', by === 'surahs'); box.hidden = pages; f('known', 'pages').hidden = !pages; f('known', 'find').hidden = by !== 'surahs'; [].forEach.call(f('known', 'by').children, function (e) { var on = e.dataset.do === 'by-what:' + by; e.classList.toggle('is-now', on); if (e.firstElementChild) e.firstElementChild.setAttribute('aria-pressed', on); });
+    if (by === 'juz') for (var x = 1; x <= 30; x++) add(x, 'juz', x, 'Juz ' + x); else if (pages) drawPages(); else { var l = found(f('known', 'query').value); l.forEach(function (n) { add(n, 'surah', Q.NAMES[n - 1], Q.NAMES[n - 1]); }); if (!l.length) { var none = document.createElement('p'); none.className = 'cap'; none.textContent = 'No surah matches.'; box.appendChild(none); } } drawKeep();
     function add(n, what, text, say) { var b = button('', '<b>' + text + '</b>', 'plant:' + what + ' ' + n, say); b.dataset.unit = what + ' ' + n; box.appendChild(b); drawBed(b); }
+  }
+  // By name or number, best matches first; with nothing typed, every surah from the last.
+  function fold(s) { return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/^(a[lnrstdz]|at|ad|as|ash|az|ar|an)[-\s]/, '').replace(/[^a-z0-9\u0600-\u06ff]/g, ''); }
+  function found(q) {
+    var l = [], n; q = q.trim(); for (n = 114; n; n--) l.push(n); if (!q) return l; if (/^\d+$/.test(q)) return l.filter(function (n) { return n === +q; }); q = fold(q); if (!q) return [];
+    function score(n) { var a = [fold(Q.NAMES[n - 1]), fold(Q.ARABIC[n - 1])]; return a.some(function (s) { return s.indexOf(q) === 0; }) ? 0 : a.some(function (s) { return s.indexOf(q) > 0; }) ? 1 : 2; }
+    return l.filter(function (n) { return score(n) < 2; }).sort(function (a, b) { return score(a) - score(b) || a - b; }).slice(0, 12);
+  }
+  // An iPhone zooms the page into a field whose letters are under 16px, so the field is 16px and drawn to size.
+  function fit() { var e = f('known', 'query'), k = parseFloat(getComputedStyle(shots.known).fontSize) / 16; e.style.transform = 'scale(' + k + ')'; e.style.width = 100 / k + '%'; }
+  // Pages: the same choice as a list of passages, each a place and then exact ayahs.
+  var listed = [], adding = true;
+  function size(l) { return ayahs(count(ranges(function (i) { return l.some(function (x) { return i >= x[0] && i <= x[1]; }); }))) + ' \u00b7 ' + amount(C.join(l)); }
+  function amount(l) { var p = C.pages(l); return p + (p === '1' ? ' page' : ' pages'); }
+  function browse() { rec = { host: 'known', find: '', letter: '', page: 0, zone: null }; }
+  function elsewhere() { browse(); drawPages(); top(); }
+  function top() { shots.known.querySelector('.rolls').scrollTop = 0; }
+  function relist() { chosen = new Uint8Array(N); fill(chosen, listed); browse(); drawPages(); drawKeep(); }
+  function drawPages() {
+    var box = f('known', 'picked'); box.textContent = ''; box.hidden = !listed.length;
+    listed.forEach(function (x, i) { var p = document.createElement('p'), name = C.name([x]); p.innerHTML = '<b>' + name + '</b><small>' + size([x]) + '</small>'; p.appendChild(button('', CROSS, 'unlist:' + i, 'Remove ' + name)); box.appendChild(p); });
+    if (listed.length > 1) { var all = document.createElement('p'); all.className = 'is-total'; all.innerHTML = '<small>' + size(listed) + ' in all</small>'; box.appendChild(all); }
+    f('known', 'another').hidden = adding; f('known', 'browse').hidden = !adding || !!rec.zone; f('known', 'exact').hidden = !adding || !rec.zone; f('known', 'never').hidden = !adding || !listed.length;
+    if (!adding) return; if (rec.zone) { drawAyahs(); centre(f('known', 'strip')); } else drawFound();
   }
   function plantUnit(id) { var z = unit(id), on = how(z, function (i) { return chosen[i]; }) !== 'all'; for (var i = z[0]; i <= z[1]; i++) chosen[i] = on ? 1 : 0; [].forEach.call(f('known', 'beds').children, function (b) { if (b.dataset.unit === id) drawBed(b, true); }); drawKeep(); }
   function keep() { var l = choice(); if (!l.length) return; fill(early, l); fill(known, l); chosen = new Uint8Array(N); put('added', 'name', C.name(l)); trail.pop(); push('added'); }
@@ -206,17 +231,29 @@
   function goOn() { var i = stopped[rec.kind], p = place(i); pick({ kind: 'surah', number: p[0], a: i, b: Q.START[Math.min(114, p[0] + 1)] - 1 }, [i, i], true); }
   // Today is longer than the phone, so it scrolls under its tabs, as in the app.
   shots.today.firstElementChild.classList.add('rolls', 'has-tabs'); shots.today.appendChild(shots.today.querySelector('.tabs'));
+  // Existing memorisation's Pages view has copies of recording's two pickers.
+  var CROSS = shots.type.querySelector('[data-f="close"]').innerHTML;
+  ['kinds', 'found'].forEach(function (n) { f('known', 'browse').appendChild(f('place', n).cloneNode(true)); });
+  [].forEach.call(shots.ayahs.querySelector('.rolls').children, function (e) { if (!e.matches('.head-row, h3, [data-f="going"]')) f('known', 'exact').appendChild(e.cloneNode(true)); });
+  (function () { var e = f('known', 'use'), u = f('known', 'undo'); e.textContent = e.dataset.say = 'Add these ayahs'; u.textContent = 'Choose another place'; u.parentNode.dataset.do = 'elsewhere'; u.parentNode.dataset.say = 'Choose another place'; })();
+  f('known', 'query').addEventListener('input', function () { phone.classList.add('is-used'); drawKnown(); });
   // Whatever can be tapped gets a real button laid over it.
   function lay(e) { var b = button('go', '', e.dataset.do, e.dataset.say || ''); if (!e.dataset.say) { b.removeAttribute('aria-label'); if (e.dataset.do === 'back' || e.dataset.f) { b.innerHTML = '<span class="sr-only"></span>'; b.setAttribute('aria-label', 'Back'); } } e.appendChild(b); e.classList.add('has-go'); return b; }
   [].forEach.call(phone.querySelectorAll('[data-do]:not(button)'), function (e) { if (e.dataset.f === 'A' || e.dataset.f === 'B') return; var on = e.classList.contains('go-on') ? e.closest('.part') : e; if (on !== e) { var b = button('go', '', e.dataset.do, e.dataset.say); on.appendChild(b); } else lay(e); });
-  ['use', 'save', 'narrow', 'keeping'].forEach(function (n) { var e = f(n === 'use' ? 'ayahs' : n === 'keeping' ? 'known' : 'confirm', n); if (e.firstChild.nodeType !== 3) e.insertBefore(document.createTextNode(''), e.firstChild); }); f('confirm', 'save').querySelector('button').setAttribute('aria-label', 'Save'); f('known', 'keeping').querySelector('button').setAttribute('aria-label', 'Save'); f('ayahs', 'whole').querySelector('button').setAttribute('aria-label', 'All of it'); f('confirm', 'narrow').querySelector('button').setAttribute('aria-label', 'Choose ayahs'); f('saved', 'leave').parentNode.querySelector('button').setAttribute('aria-label', 'Back');
+  ['use', 'save', 'narrow', 'keeping'].forEach(function (n) { var e = f(n === 'use' ? 'ayahs' : n === 'keeping' ? 'known' : 'confirm', n); if (e.firstChild.nodeType !== 3) e.insertBefore(document.createTextNode(''), e.firstChild); }); f('confirm', 'save').querySelector('button').setAttribute('aria-label', 'Save'); f('known', 'keeping').querySelector('button').setAttribute('aria-label', 'Save'); ['ayahs', 'known'].forEach(function (n) { f(n, 'whole').querySelector('button').setAttribute('aria-label', 'All of it'); }); f('confirm', 'narrow').querySelector('button').setAttribute('aria-label', 'Choose ayahs'); f('saved', 'leave').parentNode.querySelector('button').setAttribute('aria-label', 'Back');
   // A tap on something that does nothing here shows what does.
   var flashing = 0; function flash(sel) { var l = [].slice.call(shots[now].querySelectorAll(sel || '.go')).filter(function (e) { return !e.closest('.many'); }); [].forEach.call(phone.querySelectorAll('.is-flash'), function (e) { e.classList.remove('is-flash'); }); void phone.offsetWidth; l.forEach(function (e) { (e.querySelector('.go') || e).classList.add('is-flash'); }); clearTimeout(flashing); flashing = setTimeout(function () { l.forEach(function (e) { (e.querySelector('.go') || e).classList.remove('is-flash'); }); }, 900); }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-do]'); if (b) { phone.classList.add('is-used'); var v = b.dataset.do, at = v.indexOf(':'); DO[at < 0 ? v : v.slice(0, at)](at < 0 ? undefined : v.slice(at + 1)); return; }
+    var b = e.target.closest('button[data-do]'); if (b) { phone.classList.add('is-used'); var v = b.dataset.do, at = v.indexOf(':'); DO[at < 0 ? v : v.slice(0, at)](at < 0 ? undefined : v.slice(at + 1)); if (!e.detail) follow(v); return; }
+    if (e.target.closest('.find-a')) return;
     if (now === 'garden' && plot && !e.target.closest('.sheet, .pill')) { var c = plot.garden.cv.getBoundingClientRect(), hit = plot.garden.at(e.clientX - c.left, e.clientY - c.top); phone.classList.add('is-used'); if (hit && hit.surah !== bed) openBed(hit.surah, 800); else if (bed) shut(700); return; }
     flash();
   });
+  // By keyboard, the place is kept when the button pressed is drawn again or gone.
+  function follow(v) {
+    var a = document.activeElement; if (a && a !== document.body && shots[now].contains(a) && a.offsetParent) return; var s = shots[now], b = s.querySelector('button[data-do="' + v + '"]'); if (b && !b.offsetParent) b = null;
+    if (!b) { b = s.querySelector(now === 'known' && rec && rec.zone && by === 'pages' ? '[data-f="which"]' : now === 'known' && by === 'pages' && v !== 'by-what:pages' ? '[data-f="by"] .is-now button' : 'h3, h4'); if (b && b.tagName !== 'BUTTON') b.tabIndex = -1; } if (b) b.focus({ preventScroll: true });
+  }
   function marks() { [].forEach.call(shots.appearance.querySelectorAll('[data-wear], [data-tone-of]'), function (e) { var on = (e.dataset.wear || e.dataset.toneOf) === (e.dataset.wear ? root.dataset.skin : root.dataset.tone); e.classList.toggle('is-on', on); var b = e.querySelector('button'); if (b) b.setAttribute('aria-pressed', on); }); put('you', 'tone', root.dataset.tone === 'day' ? 'Day' : 'Night'); if (now === 'person') plants(); if (now === 'known') planted(); }
   document.addEventListener('worn', marks); marks(); half('buddies');
   [].forEach.call(document.querySelectorAll('[data-seg="tour"] button'), function (b) { b.addEventListener('click', function () { var v = b.dataset.v; phone.classList.add('is-used'); if (v === 'record' || v === 'cycle') { trail = ['today', v === 'record' ? 'type' : 'cycle']; show(); } else home(v); }); });
