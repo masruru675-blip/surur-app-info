@@ -9,7 +9,7 @@ import math, pathlib, re, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 100
+V = 101
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.

@@ -190,3 +190,4 @@ The owner asked for every main feature, without a long line of screens before th
 - The phone shows the app's screens as HTML (`tools/screens.html`, `tools/tour.html`, `assets/app.css`, `assets/app.js`), so they follow the skin. Colours, icons and textures come from the app: run `node --no-warnings tools/look-from-app.mjs` after its skins change. Spacing was measured against the app on an iPhone 17.
 - The small garden inside the phone is built while the visitor looks at the beds. Built on opening, it held up a frame for 79 ms.
 - Checked in a desktop browser at 402×690, 375×553, 720×390 and 1280×720. Not yet checked on a real iPhone. The owner tries it there before it is published.
+- The site's links stand at the foot of the last screen (v101). They used to scroll up over the beds, and hid Back and Next if a bed was opened while they were showing.

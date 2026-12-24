@@ -180,7 +180,7 @@
     var first = cur < 0, back = k < cur, was = spot, up = device.classList.contains('is-up'); came = back; if (scrub && !first) leave(); if (!first) { lifted = true; liftAt = risen = 0; } if (closer) { closer = false; poses = {}; }
     cur = k; spot = s; name = s < 0 ? secs[k].dataset.scene : 'spot'; if (name === 'garden') grownTo = back || S.calm() ? 1 : 0; hush();
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k && s < 0); d.classList.toggle('is-past', i < k || (i === k && s >= 0)); d.style.opacity = d.style.transform = ''; d.inert = i !== k || s >= 0; });
-    spots.forEach(function (d, i) { d.classList.toggle('is-on', i === s); d.inert = i !== s; }); root.classList.toggle('is-spot', s >= 0); nav.inert = s < 0; root.classList.remove('is-plots');
+    spots.forEach(function (d, i) { d.classList.toggle('is-on', i === s); d.inert = i !== s; }); root.classList.toggle('is-spot', s >= 0); root.classList.toggle('is-last', name === 'end'); nav.inert = s < 0; root.classList.remove('is-plots');
     device.classList.toggle('is-cut', !up); device.classList.toggle('is-brisk', s >= 0 || was >= 0); screen(s >= 0 ? spots[s].dataset.spot : PHONE[name]); cycle.inert = name !== 'today'; w.open(s < 0 ? 0 : PLOT + s, 0.5); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
     began = S.clock(); if (scrub && !first) began += name === 'garden' ? (back ? 1300 : 2300) : name === 'spot' ? 700 : 1700; /* a scene plays once the garden is nearly there */
@@ -200,7 +200,7 @@
   nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { if (b.dataset.spotGo === 'back') shut(); else next(); } });
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
-    if (!staged) return; var y = window.scrollY, k = 0; root.classList.toggle('is-below', y > tops[secs.length - 1] + 2);
+    if (!staged) return; var y = window.scrollY, k = 0;
     if (scrub) { go(Math.max(0, Math.min(secs.length - 1, Math.round(y / VH)))); return; }
     while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
     go(k); if (spot >= 0) return; var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
@@ -208,12 +208,10 @@
   w.ontick = function (now) { play(now); lift(now); if (scrub && cur >= 0) follow(); };
   // On a phone one swipe is one scene, and the next waits until this one has had time to arrive. Left to itself, an iPhone scrolls on to the next
   // screen in half a second and every movement is cut short. A swipe made while waiting is kept, so it is never lost.
-  var finger = null, ready = 0, asked = 0, later = 0, below = false;
-  function slide(y) { var a = window.scrollY, t = performance.now(); (function step() { var p = clamp((performance.now() - t) / 450); window.scrollTo(0, a + (y - a) * ease(p)); if (p < 1) requestAnimationFrame(step); })(); }
+  var finger = null, ready = 0, asked = 0, later = 0;
   function turn(by) {
     var wait = ready - performance.now(); if (wait > 0) { asked = by; clearTimeout(later); later = setTimeout(function () { if (scrub && asked) { var b = asked; asked = 0; turn(b); } }, wait); return; }
-    asked = 0; if (spot >= 0) { if (by > 0) next(); else shut(); ready = performance.now() + 900; return; } var last = secs.length - 1, k = cur + by; below = window.scrollY > tops[last] + 2; if (k < 0) return;
-    if (k > last || (below && by < 0)) { below = by > 0; slide(below ? document.documentElement.scrollHeight - window.innerHeight : tops[last]); return; } // the links under the last scene
+    asked = 0; if (spot >= 0) { if (by > 0) next(); else shut(); ready = performance.now() + 900; return; } var last = secs.length - 1, k = cur + by; if (k < 0 || k > last) return;
     go(k); window.scrollTo(0, tops[k]); ready = performance.now() + (flight ? flight.ms * 0.85 : 1500);
   }
   window.addEventListener('touchstart', function (e) { finger = scrub && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
@@ -222,22 +220,22 @@
     var x = e.touches[0].clientX - finger[0], y = e.touches[0].clientY - finger[1]; if (Math.abs(y) < 24 || Math.abs(y) < Math.abs(x) * 1.2) return; finger = null; drag = null; turn(y < 0 ? 1 : -1);
   }, { passive: false });
   function to(k) { window.scrollTo({ top: tops[k], behavior: S.calm() ? 'auto' : 'smooth' }); }
-  // A mouse wheel or trackpad also moves one screen at a time; the last screen scrolls on to the footer as usual.
+  // A mouse wheel or trackpad also moves one screen at a time. The site's links stand at the foot of the last one, so nothing scrolls over the beds.
   var moved = 0, wheelAt = 0, wheelBy = 0;
   window.addEventListener('wheel', function (e) {
     if (!staged || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var last = secs.length - 1, down = e.deltaY > 0;
-    if (spot < 0 && (window.scrollY > tops[last] + 2 || (cur === last && down && window.scrollY >= tops[last] - 2 && performance.now() - moved > 700))) return;
     e.preventDefault(); var now = performance.now(), size = Math.abs(e.deltaY), fresh = now - wheelAt > 140 || size > wheelBy * 1.6 + 8; wheelAt = now; wheelBy = size;
     if (now - moved < 700 || !fresh) return; if (spot >= 0) { moved = now; if (down) next(); else shut(); return; } var k = Math.max(0, Math.min(last, cur + (down ? 1 : -1))); if (k !== cur) { moved = now; to(k); }
   }, { passive: false });
-  // So does the arrow at the foot of the screen; from the last scene it goes to the links.
-  el('.on').addEventListener('click', function () { if (scrub) turn(1); else if (cur < secs.length - 1) to(cur + 1); else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: S.calm() ? 'auto' : 'smooth' }); });
+  // So does the arrow at the foot of the screen, which gives way to the links on the last.
+  el('.on').addEventListener('click', function () { if (scrub) turn(1); else if (cur < secs.length - 1) to(cur + 1); });
+  el('.foot').addEventListener('focusin', function () { if (staged && name !== 'end') { if (spot >= 0) shut(); window.scrollTo(0, tops[secs.length - 1]); scroll(); } });
   // The arrow and page keys do the same, except where they already have a job.
   window.addEventListener('keydown', function (e) {
     if (!staged || e.altKey || e.ctrlKey || e.metaKey) return; var j = e.target.closest && e.target.closest('[data-juz]'), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 10, ArrowUp: -10 }[e.key];
     if (j && step) { var c = cells[+j.dataset.juz - 1 + step]; if (c) { e.preventDefault(); c.focus(); } return; }
     if (e.target.closest && e.target.closest('[data-look]')) return; if (spot >= 0) { var d = { ArrowDown: 1, PageDown: 1, ArrowRight: 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1, Escape: -1 }[e.key]; if (d) { e.preventDefault(); if (d > 0) next(); else shut(); } return; }
-    var by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!by || (cur === secs.length - 1 && by > 0) || window.scrollY > tops[secs.length - 1] + 2) return; var k = Math.max(0, cur + by); if (k !== cur) { e.preventDefault(); to(k); }
+    var by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!by || (cur === secs.length - 1 && by > 0)) return; var k = Math.max(0, cur + by); if (k !== cur) { e.preventDefault(); to(k); }
   });
   function measure() {
     land();    root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 820 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide);

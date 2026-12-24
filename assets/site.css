@@ -96,7 +96,7 @@ html:not(.is-staged) #grove, html:not(.is-staged) .scene:first-child .words { he
 
 /* The scene fades into the colour of the browser's own bar. */
 @media (max-width: 760px) { .is-staged body::after { content: ""; position: fixed; z-index: 0; inset: auto 0 0; height: 80px; background: linear-gradient(transparent, var(--canvas)); pointer-events: none; } }
-.is-staged { scroll-snap-type: y mandatory; } .is-scrub, .is-scrub .scene, .is-scrub .foot { scroll-snap-type: none; scroll-snap-align: none !important; } .is-scrub body, .is-scrub .juz { touch-action: pinch-zoom; } .is-staged .scene { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; } .is-staged .foot { scroll-snap-align: end; }
+.is-staged { scroll-snap-type: y mandatory; } .is-scrub, .is-scrub .scene { scroll-snap-type: none; scroll-snap-align: none !important; } .is-scrub body, .is-scrub .juz { touch-action: pinch-zoom; } .is-staged .scene { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
 .is-staged .scene .words { position: fixed; top: max(5rem, 11.5vh); left: 0; right: 0; min-height: 0; padding-block: 0; opacity: 0; pointer-events: none; color: var(--text); }
 .is-staged .scene .words.is-on { opacity: 1; } .is-staged .words.is-on > * { pointer-events: auto; }
 /* On a phone the words and the app's screen glide along with the garden. */
@@ -108,7 +108,7 @@ html:not(.is-staged) #grove, html:not(.is-staged) .scene:first-child .words { he
 .is-flying .veil { display: block; position: absolute; z-index: 9; inset: 0 0 auto; background: linear-gradient(var(--canvas) 80%, transparent); }
 /* Shown when a scene has finished playing: it goes on to the next one. */
 .on { display: none; } .is-staged .on { display: grid; place-items: center; position: fixed; z-index: 1; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); width: 44px; height: 44px; margin-left: -22px; padding: 0; border-radius: 50%; cursor: pointer; background: var(--canvas); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; pointer-events: none; }
-.on::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--title); border-bottom: 2px solid var(--title); transform: translateY(-3px) rotate(45deg); } .is-ready:not(.is-below) .on { opacity: 1; pointer-events: auto; animation: nudge 1.8s ease-in-out infinite; } .is-staged .on:focus-visible { opacity: 1; } .is-staged .on:active { background: var(--line); } @media (hover: hover) { .is-staged .on:hover { background: var(--line); } }
+.on::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--title); border-bottom: 2px solid var(--title); transform: translateY(-3px) rotate(45deg); } .is-ready:not(.is-last) .on { opacity: 1; pointer-events: auto; animation: nudge 1.8s ease-in-out infinite; } .is-staged .on:focus-visible { opacity: 1; } .is-staged .on:active { background: var(--line); } @media (hover: hover) { .is-staged .on:hover { background: var(--line); } }
 @keyframes nudge { 50% { transform: translateY(6px); } }
 .act { min-height: 48px; margin-top: 1.1rem; padding: 0 2.2rem; border: 0; border-radius: 14px; background: var(--go); color: var(--on-go); font: 600 1.1rem/1 var(--sans); cursor: pointer; transition: transform .12s, box-shadow .4s; } .act:active { transform: scale(.96); } .is-staged .act:not(.is-near) { visibility: hidden; opacity: 0; } .is-staged .act { transition: transform .12s, box-shadow .4s, opacity .4s; } .act.is-due { box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 55%, transparent); }
 .foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.6rem; padding: 1.2rem 1rem max(1.4rem, env(safe-area-inset-bottom)); background: var(--canvas); border-top: 1px solid var(--line); }
@@ -117,6 +117,9 @@ html:not(.is-staged) #grove, html:not(.is-staged) .scene:first-child .words { he
 
 /* ---------- The other pages ---------- */
 .sub { background: none; } .heaven { position: fixed; z-index: -1; inset: 0 0 auto; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+/* On the home page the links stand at the foot of the last screen, clear of the beds. */
+.is-staged .foot { position: fixed; left: 0; right: 0; bottom: 0; flex-wrap: nowrap; padding: 0 1rem calc(.7rem + env(safe-area-inset-bottom)); border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity .25s; } .is-staged.is-last .foot { opacity: 1; pointer-events: auto; transition: opacity .6s .5s; } .is-last .on { display: none !important; }
+.is-staged.is-wide-view .foot { left: max(2.5rem, 5vw); right: auto; flex-wrap: wrap; justify-content: flex-start; max-width: 37vw; padding: 0 0 1.6rem; }
 .sub .foot { background: none; } .is-moving .rise { opacity: 0; transform: translateY(28px); } .is-moving .rise.is-in { opacity: 1; transform: none; transition: opacity 1s ease-out, transform 1.2s cubic-bezier(.2, .7, .2, 1); }
 .strip { width: 100%; height: 11rem; margin-bottom: 1.3rem; } .adds { display: grid; gap: 1rem; margin: 1.3rem 0 0; } .adds dt { font: var(--display-weight) 1.25rem/1.3 var(--display); color: var(--title); } .adds dd { margin: .15rem 0 0; }
 .top-scene, .end { position: relative; text-align: center; overflow: hidden; }
