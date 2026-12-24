@@ -37,7 +37,7 @@ for (const skin of Object.values(SKINS)) {
   }
 }
 // Registered as colours, so a new skin or time of day fades in everywhere at once.
-css += [...names].map((n) => `@property ${n} { syntax: "<color>"; inherits: true; initial-value: #1A2036; }`).join('\n') + `\n:root.is-turning { transition: ${[...names].map((n) => n + ' .5s').join(', ')}; }\n`;
+css += [...names].map((n) => `@property ${n} { syntax: "<color>"; inherits: true; initial-value: #1A2036; }`).join('\n') + `\n:root.is-turning { transition: ${[...names].map((n) => n + ' .5s').join(', ')}; }\n:root.is-turning.is-bare { transition: ${[...names].filter((n) => !n.startsWith('--a-')).map((n) => n + ' .5s').join(', ')}; }\n`;
 fs.writeFileSync('assets/skins.css', css);
 
 // Emblems people choose, and the app's icons and title faces.

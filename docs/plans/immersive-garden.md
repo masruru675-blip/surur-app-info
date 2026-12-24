@@ -192,3 +192,10 @@ The owner asked for every main feature, without a long line of screens before th
 - Checked in a desktop browser at 402×690, 375×553, 720×390 and 1280×720. Not yet checked on a real iPhone. The owner tries it there before it is published.
 - The site's links stand at the foot of the last screen (v101). They used to scroll up over the beds, and hid Back and Next if a bed was opened while they were showing.
 - Each phone screen waits at its first frame while the phone rises, then plays once (v102). It used to play on the way up and again on arrival.
+
+## Skins get their own screen, 24 December 2026 (v103)
+
+- Home is six screens. The skin choice moved from the opening to the second screen: five plants named in their own lettering, the app's own description of each, and Day or Night. The opening keeps one button.
+- On a phone the trees have the room, one whole bed of them. A wide screen also shows the app's Today screen. A sideways swipe, or the left and right keys, goes to the next skin.
+- The app also has a morning. It is left out here because its garden is the same as by day.
+- While a skin's colours fade in, screens out of sight are left out of the fade (`is-still`). They cost most of the dropped frames.

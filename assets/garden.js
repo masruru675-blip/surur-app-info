@@ -189,9 +189,9 @@
     function hue(d, k) { var v = raw(d, k), t = tints ? ease((clock() - tintAt) / 520) : 1; return t < 1 && !calm() ? mix(tints[d][k], v, t) : v; }
     function turn(dt, still) {
       var day = nightTo; if (next.day !== day) { next = []; next.day = day; } do { if (next.length < 9) { var i = next.length; next.push(i < 8 ? plant(SIZE, skinTo, !day, i > 3, i % 4) : plant(SIZE, skinTo, !day, false, -1)); } } while (still && next.length < 9);
-      swell = still ? 0 : Math.max(0, swell - dt / 260); if (swell || next.length < 9) return;
+      swell = still ? 0 : Math.max(0, swell - dt / 360); if (swell || next.length < 9) return;
       skin = skinTo; made = {}; next.forEach(function (c, i) { put(0, i < 8 ? day * 8 + i : 16 + day, c); }); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); made[day] = true; next = []; if (Math.abs(night - day) < 0.02) night = day; tile(); layout(); swell = 1;
-      var x = (W / 2 - cam.x) / cam.scale, y = (H / 2 - cam.y) / cam.scale, now = clock(), k = cam.scale / Math.max(W, H) * 1100; if (!still) for (i = 0; i < total; i++) if (live[i * 3] > 0) { live[i * 3] = 0; onAt[i] = Math.max(onAt[i], now + Math.min(700, Math.hypot(trees[i * 4] - x, trees[i * 4 + 1] - y) * k)); } stale = pending = true; setTimeout(function () { later(1 - day); }, 1600);
+      var x = (W / 2 - cam.x) / cam.scale, y = (H / 2 - cam.y) / cam.scale, now = clock(), k = cam.scale / Math.max(W, H) * 2300; if (!still) for (i = 0; i < total; i++) if (live[i * 3] > 0) { live[i * 3] = 0; onAt[i] = Math.max(onAt[i], now + Math.min(1300, Math.hypot(trees[i * 4] - x, trees[i * 4 + 1] - y) * k)); } stale = pending = true; setTimeout(function () { later(1 - day); }, 1600);
     }
     me.roof = function (y, now) { roofTo = y; if (now) roof = y; kick(); };
     /** How far in from the left the garden begins, on a wide screen. */
@@ -250,7 +250,7 @@
       if (gap < 150 && !skew) { slowFor = Math.max(0, slowFor + (gap > (phone ? 42 : 21) ? 1 : -1)); if (slowFor > 24 && sharp > (gap > 42 ? 1.2 : 1.5)) { slowFor = 0; sharp = sharp > 1.6 ? 1.5 : 1.2; size(true); } }
       if (me.ontick) me.ontick(now);
       var slow = still ? 1 : 1 - Math.exp(-dt / 420), quick = still ? 1 : 1 - Math.exp(-dt / 240), busy = false;
-      if (skinTo !== skin) turn(dt, still); else if (swell < 1) swell = Math.min(1, swell + dt / 260); else if (made[nightTo] === true || still) night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 300)); else { var i = made[nightTo] || 0; part(nightTo, i); made[nightTo] = i === 8 ? true : i + 1; }
+      if (skinTo !== skin) turn(dt, still); else if (swell < 1) swell = Math.min(1, swell + dt / 260); else if (made[nightTo] === true || still) night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 420)); else { var i = made[nightTo] || 0; part(nightTo, i); made[nightTo] = i === 8 ? true : i + 1; }
       web = near(web, skinTo === skin ? 1 : 0, still ? 1 : 1 - Math.exp(-dt / 160)); corner = near(corner, SKINS[skinTo].corner, still ? 1 : 1 - Math.exp(-dt / 200)); roof = near(roof, roofTo, quick); wall = near(wall, wallTo, slow); hand = [0, 1, 2].map(function (i) { return near(hand[i], handTo[i], i < 2 && hand[2] < 0.02 ? 1 : 1 - Math.exp(-dt / 110)); }); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
       if (aim) { var k = aimFor ? ease((now - aimAt) / aimFor) : 1; cam = me.between(was, aim, k); }
       if (pending) { pending = false; planted = total; for (var i = 0; i < total; i++) {

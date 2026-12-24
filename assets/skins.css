@@ -55,3 +55,4 @@
 @property --a-memorised { syntax: "<color>"; inherits: true; initial-value: #1A2036; }
 @property --a-recitation { syntax: "<color>"; inherits: true; initial-value: #1A2036; }
 :root.is-turning { transition: --canvas .5s, --title .5s, --text .5s, --link .5s, --gold .5s, --line .5s, --fill .5s, --surface .5s, --go .5s, --on-go .5s, --petal .5s, --arabic .5s, --a-canvas .5s, --a-top .5s, --a-low .5s, --a-read .5s, --a-deep .5s, --a-night .5s, --a-ink .5s, --a-soft .5s, --a-faint .5s, --a-arabic .5s, --a-on .5s, --a-on-soft .5s, --a-line .5s, --a-line-strong .5s, --a-act .5s, --a-on-act .5s, --a-tab .5s, --a-on-tab .5s, --a-off-tab .5s, --a-link .5s, --a-gold .5s, --a-known .5s, --a-track .5s, --a-mark .5s, --a-new .5s, --a-revision .5s, --a-memorised .5s, --a-recitation .5s; }
+:root.is-turning.is-bare { transition: --canvas .5s, --title .5s, --text .5s, --link .5s, --gold .5s, --line .5s, --fill .5s, --surface .5s, --go .5s, --on-go .5s, --petal .5s, --arabic .5s; }

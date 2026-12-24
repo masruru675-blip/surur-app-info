@@ -8,17 +8,18 @@
   function carry() {
     [].forEach.call(document.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); if (/^(\w+:|#)/.test(h)) return; h = bare(h); a.setAttribute('href', h + (mark() && h.indexOf('#') < 0 ? '#' : '') + mark()); });
     if (moon) moon.setAttribute('aria-pressed', d.tone === 'day'); var m = document.querySelector('meta[name="theme-color"]'); if (m && sky[d.skin]) m.content = sky[d.skin][d.tone];
-    [].forEach.call(document.querySelectorAll('[data-look]'), function (b) { b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', b.dataset.look === d.skin); if (b.dataset.plant && b.dataset.look === d.skin) document.querySelector('[data-skin-plant]').textContent = b.dataset.plant; });
+    [].forEach.call(document.querySelectorAll('[data-tone-set]'), function (b) { b.setAttribute('aria-pressed', b.dataset.toneSet === d.tone); });
+    [].forEach.call(document.querySelectorAll('[data-look]'), function (b) { b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', b.dataset.look === d.skin); if (b.dataset.plant && b.dataset.look === d.skin) document.querySelector('[data-skin-plant]').textContent = b.dataset.plant; if (b.dataset.about && b.dataset.look === d.skin) document.querySelector('[data-skin-about]').textContent = b.dataset.about; });
   }
-  var FACE = { qiyam: '600 20px Literata', riwaya: '400 20px Literata', hajar: '600 20px "Source Sans 3"', ward: '400 20px Newsreader', bahr: '500 20px "Source Sans 3"' }, turn = 0;
+  var FACE = { qiyam: '600 20px Literata', riwaya: '400 20px Literata', hajar: '600 20px "Source Sans 3"', ward: '400 20px Newsreader', bahr: '500 20px "Source Sans 3"' }, turn = 0, want = { skin: d.skin, tone: d.tone }; // what was asked for last, which a font may still be holding up
   function wear(skin, tone) {
-    if (skin === d.skin && tone === d.tone && !turn) return; var id = ++turn; document.dispatchEvent(new CustomEvent('look', { detail: { skin: skin, tone: tone } }));
+    want = { skin: skin, tone: tone }; if (skin === d.skin && tone === d.tone && !turn) return; var id = ++turn; document.dispatchEvent(new CustomEvent('look', { detail: { skin: skin, tone: tone } }));
     function put() { if (id !== turn) return; turn = 0; root.classList.add('is-turning'); clearTimeout(timer); timer = setTimeout(function () { root.classList.remove('is-turning'); }, 620); void root.offsetWidth; d.skin = skin; d.tone = tone; carry(); address(); document.dispatchEvent(new Event('worn')); }
     // The skin's own title face first, so the headings change once.
     if (skin === d.skin || !document.fonts || !document.fonts.load) put(); else Promise.race([document.fonts.load(FACE[skin]), new Promise(function (r) { setTimeout(r, 600); })]).then(put, put);
   }
-  if (moon) { moon.hidden = false; moon.addEventListener('click', function () { wear(d.skin, d.tone === 'day' ? 'night' : 'day'); }); }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-look]'); if (b) wear(b.dataset.look, d.tone); });
+  if (moon) { moon.hidden = false; moon.addEventListener('click', function () { wear(want.skin, want.tone === 'day' ? 'night' : 'day'); }); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-look]'); if (b) wear(b.dataset.look, want.tone); b = e.target.closest && e.target.closest('[data-tone-set]'); if (b) wear(want.skin, b.dataset.toneSet); });
   document.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('[role="radio"][data-look]'), by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !by) return; var all = [].slice.call(b.parentNode.children), to = all[(all.indexOf(b) + by + all.length) % all.length]; e.preventDefault(); to.focus(); to.click(); });
   window.addEventListener('hashchange', address); carry();
   if (mark()) { address(); var at = bare(location.hash).slice(1), el = at && document.getElementById(at); if (el) setTimeout(function () { el.scrollIntoView(); }, 0); }
