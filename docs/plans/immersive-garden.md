@@ -218,3 +218,8 @@ The owner asked for every main feature, without a long line of screens before th
 
 - Pages works, with copies of recording's two pickers (`host()` in `assets/tour.js` says which copy is in use). Juz, Surahs and Pages are three views of one choice, so nothing is counted twice. "Find a surah" is a real field and searches as the app does, except by English name, which the site has no list of.
 - By keyboard, focus stays with the button pressed, or goes to the new page's title.
+
+## What doesn't open looks like a label (v107, 24 Dec 2026)
+
+- On How it works, only what opens keeps an arrow, a filled button or bold text. The rule is at the end of `assets/app.css` and goes by `.has-go`, which `lay()` adds to whatever has a `data-do`, so a new control needs nothing else.
+- The cycle's length and Days / Pages a day choices became one line, "Length 14 days". The filter and list icons are left out.
