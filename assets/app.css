@@ -95,3 +95,5 @@
 .is-today > .cap { margin-top: .85em; line-height: 1.64; } .is-today .panel-a { margin-top: 1.55em; padding-top: 1.65em; padding-bottom: 1.4em; } .is-today .part .det .cap { line-height: 1.6; } .is-today .part .under { margin-top: .65em; margin-bottom: .55em; }
 .shot .is-sum { padding-top: 2.3em; } .shot .is-sum p + p + p { margin-top: 1.1em; } .shot .is-sum .corner-a { position: absolute; right: 1em; top: 1.6em; display: flex; align-items: center; gap: .6em; margin: 0; color: var(--a-on-soft); } .corner-a .leaf { position: static !important; } .is-sum + .tiles { margin-top: 1.8em; } .tiles > div { min-height: 8.75em; }
 .line-a { margin-top: 2.4em; margin-bottom: 2em; }
+/* Waiting for the phone to arrive: each screen stands at its first frame, and gets there at once. */
+.is-held * { animation-play-state: paused !important; } .is-snap * { transition: none !important; }

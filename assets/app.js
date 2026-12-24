@@ -8,10 +8,11 @@
   function part(id, state) { [].forEach.call(screens.today.querySelectorAll('.part'), function (p) { if (p.dataset.part === id) p.className = 'part ' + state; }); }
   function parts(a, b, c, d) { part('new', a); part('recent', b); part('weak', c); part('older', d); }
   function hit(e) { e.classList.remove('is-hit'); void e.offsetWidth; e.classList.add('is-hit'); }
-  function step(id, n) { [].forEach.call(screens[id].querySelectorAll('.step'), function (e, i) { e.classList.toggle('is-on', i === n); e.classList.toggle('is-gone', i < n); if (i === n) play(e); }); }
-  // Bars and figures start again each time they come into view.
-  function play(e) {
-    e.classList.remove('play'); void e.offsetWidth; e.classList.add('play');
+  function step(id, n, held) { [].forEach.call(screens[id].querySelectorAll('.step'), function (e, i) { e.classList.toggle('is-on', i === n); e.classList.toggle('is-gone', i < n); if (i === n) play(e, held); }); }
+  // Bars and figures start again each time they come into view. Held, they wait at their first frame while the phone rises, and the next call lets them run.
+  function play(e, held) {
+    if (held || !e.classList.contains('is-held')) { e.classList.remove('play'); void e.offsetWidth; e.classList.toggle('is-held', !!held); e.classList.add('play'); } else e.classList.remove('is-held');
+    if (held) { [].forEach.call(e.querySelectorAll('[data-count]'), function (f) { f.dataset.run = ++count; f.textContent = '0'; }); return; }
     [].forEach.call(e.querySelectorAll('[data-count]'), function (f) { var to = +f.dataset.count, dot = to % 1 ? 1 : 0, id = ++count, t0 = performance.now(); if (S.calm()) { f.textContent = to.toFixed(dot); return; } f.dataset.run = id; (function tick() { if (+f.dataset.run !== id) return; var p = Math.min(1, (performance.now() - t0) / 850); f.textContent = (to * (1 - Math.pow(1 - p, 3))).toFixed(dot); if (p < 1) requestAnimationFrame(tick); })(); });
   }
   function page(n) { [].forEach.call(screens.recording.querySelectorAll('[data-page]'), function (e) { e.textContent = n; }); [].forEach.call(screens.recording.querySelectorAll('[data-strip] span'), function (e) { e.classList.toggle('is-now', +e.textContent === n); }); }
@@ -51,7 +52,7 @@
   /** Shows a screen and plays it. Nothing given leaves the last one there while the phone goes away. */
   window.SururApp = { early: early, show: function (id, hero, wait) {
     timers.forEach(clearTimeout); timers = []; device.classList.toggle('is-up', !!id); if (!id) return; for (var k in screens) screens[k].classList.toggle('is-shown', k === id); now = id; if (!PLAY[id]) return;
-    if (S.calm() || !wait) PLAY[id](hero); else { if (id === 'today') parts('is-open', 'is-later', 'is-later', 'is-later'); else if (id === 'recording') { page(558); step(id, 0); } else if (id === 'progress' || id === 'buddies') { screens.buddies.classList.remove('is-approved'); step(id, 0); } else if (id === 'garden') screens.garden.classList.remove('is-carded', 'is-after'); at(wait, function () { PLAY[id](hero); }); }
+    if (S.calm() || !wait) PLAY[id](hero); else { var s = screens[id]; s.classList.add('is-snap'); if (id === 'today') { parts('is-open', 'is-later', 'is-later', 'is-later'); s.querySelector('.note-a').classList.remove('is-in'); } else if (id === 'recording') { page(558); step(id, 0, true); } else if (id === 'progress' || id === 'buddies') { screens.buddies.classList.remove('is-approved'); step(id, 0, true); } else if (id === 'classes') play(s, true); else if (id === 'garden') { s.classList.remove('is-carded', 'is-after'); if (small) plot('garden'); } void s.offsetWidth; s.classList.remove('is-snap'); at(wait, function () { PLAY[id](hero); }); }
   } };
 
   // The faint trees on the app's panels.

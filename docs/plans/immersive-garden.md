@@ -191,3 +191,4 @@ The owner asked for every main feature, without a long line of screens before th
 - The small garden inside the phone is built while the visitor looks at the beds. Built on opening, it held up a frame for 79 ms.
 - Checked in a desktop browser at 402×690, 375×553, 720×390 and 1280×720. Not yet checked on a real iPhone. The owner tries it there before it is published.
 - The site's links stand at the foot of the last screen (v101). They used to scroll up over the beds, and hid Back and Next if a bed was opened while they were showing.
+- Each phone screen waits at its first frame while the phone rises, then plays once (v102). It used to play on the way up and again on arrival.
