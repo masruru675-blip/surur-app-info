@@ -1,4 +1,4 @@
-{"title": "Surūr: hifdh tracker and Qur’an revision planner for iPhone", "card": "Surūr: keep your hifdh alive", "card_text": "Tell it what you know. It works out what to revise each day.", "description": "A hifdh (hifz) tracker for iPhone. Tell Surūr what you’ve memorised and it works out your Qur’an revision day by day. Share it with a buddy, teacher or class.", "schema": [{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "{{BASE}}#site", "name": "Surūr", "alternateName": ["Surur", "surur.app"], "url": "{{BASE}}", "inLanguage": "en-GB"}, {"@type": "MobileApplication", "@id": "{{BASE}}#app", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationalApplication", "operatingSystem": "iOS", "description": "A hifdh (hifz) tracker for iPhone. It records Qur’an memorisation, revision and recitation, plans revision, and can share progress with a buddy or a class.", "url": "{{BASE}}", "image": "{{BASE}}assets/img/link-preview.jpg", "screenshot": ["{{BASE}}assets/img/app-today.jpg", "{{BASE}}assets/img/app-progress.jpg"], "installUrl": "{{STORE_URL}}", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}]}
+{"title": "Surūr: hifdh tracker and Qur’an revision planner for iPhone", "card": "Surūr: keep your hifdh alive", "card_text": "Tell it what you know. It works out what to revise each day.", "description": "A hifdh (hifz) tracker for iPhone and iPad. Tell Surūr what you’ve memorised and it works out your Qur’an revision day by day. Share it with a buddy, teacher or class.", "schema": [{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "{{BASE}}#site", "name": "Surūr", "alternateName": ["Surur", "surur.app"], "url": "{{BASE}}", "inLanguage": "en-GB"}, {"@type": "MobileApplication", "@id": "{{BASE}}#app", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationalApplication", "operatingSystem": "iOS 16.4, iPadOS 16.4", "description": "A hifdh (hifz) tracker for iPhone and iPad. It records Qur’an memorisation, revision and recitation, plans revision, and can share progress with a buddy or a class.", "url": "{{BASE}}", "image": "{{BASE}}assets/img/link-preview.jpg", "screenshot": ["{{BASE}}assets/img/app-today.jpg", "{{BASE}}assets/img/app-progress.jpg"], "installUrl": "{{STORE_URL}}", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}]}
 ---
   <section class="scene is-hero" data-scene="hero" id="top">
     <div class="words">
@@ -44,6 +44,16 @@
       <button type="button" class="act" data-act="revise">Revise</button>
     </div>
   </section>
+
+  {{next}}
+  <section class="scene is-views" data-scene="views" id="views">
+    <div class="words">
+      <h2>Now step back</h2>
+      <p class="two" aria-live="polite"><span data-way-say="0">These are all the surahs you know. The garden opens here, and the pale ones are the ones you haven’t been to in a while.</span><span data-way-say="1">It’s the same <span data-word="many">trees</span>, now standing where they belong in the whole Qur’an. Tap a part of it to go closer.</span></p>
+      <div class="seg" role="group" aria-label="View of the garden"><button type="button" data-way="0" aria-pressed="true">What you know</button><button type="button" data-way="1" aria-pressed="false">The whole Qur’an</button></div>
+    </div>
+  </section>
+  {{/next}}
 
   <section class="scene is-end" data-scene="end" id="explore">
     <div class="words">

@@ -11,8 +11,8 @@ const light = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v 
 const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 // The panels' patterns, drawn by the app's own code.
-const source = read('src/components/GeometricTexture.tsx'), from = source.indexOf('/** The eight-fold khatam lattice'), rest = source.indexOf('/** An eight-point star path'), end = source.indexOf('/**\n * The current skin');
-const tiles = new Function(ts.transpileModule(source.slice(from, source.indexOf('function drawLayer')) + source.slice(rest, end) + '\nfunction periodOf(k) { const s = 44, r = s * 0.42; return { khatam: [s, s], stars: [354, 320], lattice: [r * Math.sqrt(3), r * 3], rosette: [s * 1.5, s * 3], waves: [s, s * 0.6] }[k]; }',
+const source = read('src/components/texture-tiles.ts').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+const tiles = new Function(ts.transpileModule(source + '\nfunction periodOf(k) { const s = 44, r = s * 0.42; return { khatam: [s, s], stars: [354, 320], lattice: [r * Math.sqrt(3), r * 3], rosette: [s * 1.5, s * 3], waves: [s, s * 0.6] }[k]; }',
   { compilerOptions: { target: 'ES2020' } }).outputText + '\nreturn { khatam, stars: starField, lattice: hexLattice, rosette: rosettes, waves, periodOf };')();
 function texture(skin, palette) {
   const { kind, opacity, tone } = skin.texture, [w, h] = tiles.periodOf(kind), drift = TEXTURE_DRIFTS[kind], o = Math.min(1, opacity * drift.strength), color = tone === 'accent' ? palette.spineLearning : palette.textOnDeep, filled = kind === 'stars' || kind === 'rosette';
@@ -44,7 +44,7 @@ fs.writeFileSync('assets/skins.css', css);
 const { EMBLEM_ART } = await import('data:text/javascript,' + encodeURIComponent(ts.transpileModule(read('src/components/emblem-paths.ts'), { compilerOptions: { target: 'ES2020', module: 'ESNext' } }).outputText));
 const tones = read('src/theme/tokens.ts').match(/emblemTones = Object\.freeze\((\{[\s\S]*?\}) as const\)/)[1];
 const glyphs = JSON.parse(read('node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json'));
-const ICONS = ['notifications-outline', 'leaf-outline', 'checkmark-circle', 'chevron-forward', 'chevron-back', 'close', 'add', 'sunny', 'sunny-outline', 'moon', 'analytics', 'analytics-outline', 'people', 'people-outline', 'person-outline', 'options-outline', 'book-outline', 'ellipsis-horizontal', 'list', 'list-outline', 'grid-outline', 'document-outline', 'cloud-offline-outline', 'chevron-down', 'arrow-forward', 'add-circle-outline', 'sparkles-outline', 'repeat-outline', 'create-outline', 'checkmark-done-outline', 'ellipse-outline', 'person', 'leaf'];
+const ICONS = ['notifications-outline', 'leaf-outline', 'checkmark-circle', 'chevron-forward', 'chevron-back', 'close', 'add', 'sunny', 'sunny-outline', 'moon', 'analytics', 'analytics-outline', 'people', 'people-outline', 'person-outline', 'options-outline', 'book-outline', 'ellipsis-horizontal', 'list', 'list-outline', 'grid-outline', 'document-outline', 'cloud-offline-outline', 'chevron-down', 'arrow-forward', 'add-circle-outline', 'sparkles-outline', 'repeat-outline', 'create-outline', 'checkmark-done-outline', 'ellipse-outline', 'person', 'leaf', 'checkmark', 'checkmark-done', 'scan-outline'];
 fs.writeFileSync('tools/look.json', JSON.stringify({ sky, icons: Object.fromEntries(ICONS.map((n) => { if (!glyphs[n]) throw new Error('No icon ' + n); return [n, glyphs[n].toString(16)]; })), emblems: EMBLEM_ART, tones: new Function('return ' + tones)() }) + '\n');
 execFileSync('python3', ['-c', `
 import sys

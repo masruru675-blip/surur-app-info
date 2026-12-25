@@ -2,14 +2,15 @@
 """Builds the site's HTML pages from pages/*.html, adding the shared head, header and footer.
 
 Run from the repository root:  python3 tools/build.py
+To look at what is held for the app's next build:  python3 tools/build.py --next   (writes to next-preview/, which is never committed)
 Each page file starts with a JSON block of metadata, then a line '---', then its sections.
 """
 import json
-import math, pathlib, re, html
+import math, pathlib, re, html, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 107
+V = 108
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -17,6 +18,26 @@ BASE = "https://surur.app/"
 # On launch day set it to True, raise V and rebuild.
 STORE_URL = "https://apps.apple.com/app/id6842627742"
 RELEASED = False
+
+# What only the app's next build has: the new logo and the garden's view of the whole Qur'an. Held until that build is out.
+# On that day set this to True, raise V, rebuild and commit. The pictures in tools/next/img then take the place of the ones in assets/img.
+# In a page, {{next}}...{{/next}} is kept only when this is on, and {{now}}...{{/now}} only while it is off.
+# The email banner is one of those pictures, so the app's account emails change at the same moment.
+NEXT = False
+PREVIEW = "--next" in sys.argv
+NEXT = NEXT or PREVIEW
+OUT = ROOT / "next-preview" if PREVIEW else ROOT
+
+
+def held(text):
+    keep, drop = ("next", "now") if NEXT else ("now", "next")
+    text = re.sub(r"[ \t]*\{\{" + drop + r"\}\}.*?\{\{/" + drop + r"\}\}\n*", "", text, flags=re.S)
+    text = re.sub(r"(?m)^[ \t]*\{\{/?" + keep + r"\}\}\n", "", text)
+    return re.sub(r"\{\{/?" + keep + r"\}\}", "", text)
+
+
+# The mark beside the name in the header, drawn by tools/logo-from-app.py.
+MARK = (ROOT / "tools/next/mark.svg").read_text(encoding="utf-8").strip() if NEXT else ""
 
 LINKS = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"), ("faq.html", "Questions"),
          ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
@@ -30,11 +51,13 @@ def icons(text):
     def emblem(m):
         art, dark, light = LOOK["emblems"][m[1]], LOOK["tones"]["dark"][m[2]], LOOK["tones"]["light"][m[2]]
         return f'<svg viewBox="0 0 24 24" style="--n:{dark["fill"]};--n-ink:{dark["ink"]};--d:{light["fill"]};--d-ink:{light["ink"]}"><path fill-rule="evenodd" d="{art["fill"]}"/></svg>'
+    # {{days:1,3,0}} is a row of the class week's squares: 0 nothing, 1 revision, 2 memorisation, 3 both.
+    text = re.sub(r"\{\{days:([\d,]+)\}\}", lambda m: '<span class="days">' + "".join(f'<i class="d{d}" style="--k:{k}"></i>' for k, d in enumerate(m[1].split(","))) + "</span>", text)
     text = re.sub(r"\{\{i:([a-z-]+)\}\}", lambda m: f'<i class="i">&#x{LOOK["icons"][m[1]]};</i>', text)
     return re.sub(r"\{\{emblem:(\w+):(\w+)\}\}", emblem, text)
 
 
-SCREENS = icons((ROOT / "tools/screens.html").read_text(encoding="utf-8")).strip()
+SCREENS = icons(held((ROOT / "tools/screens.html").read_text(encoding="utf-8"))).strip()
 
 
 def screen(name):
@@ -90,7 +113,7 @@ def tabs(now):
 TONES = "".join(f'<p data-tone-of="{t}"{do}><span class="mini"><i></i><i></i><i></i></span><small>{n}</small></p>' for t, n, do in
                 (("morning", "Morning", ""), ("day", "Day", ' data-do="tone:day" data-say="Day"'), ("night", "Night", ' data-do="tone:night" data-say="Night"')))
 HEAD = '<div class="head-row"><p class="back" data-do="back">{{i:chevron-back}}<span data-f="back"></span></p><span class="rnd" data-f="close" data-do="leave" data-say="Close recording">{{i:close}}</span></div>'
-TOUR = (ROOT / "tools/tour.html").read_text(encoding="utf-8").replace("{{HEAD}}", HEAD).replace("{{TONES}}", TONES).replace("{{SKINS}}", wears())
+TOUR = held((ROOT / "tools/tour.html").read_text(encoding="utf-8")).replace("{{HEAD}}", HEAD).replace("{{TONES}}", TONES).replace("{{SKINS}}", wears())
 TOUR = icons(re.sub(r"\{\{TABS:(\w+)\}\}", lambda m: tabs(m[1]), TOUR)).strip().replace("{{RING}}", ring())
 TOUR = re.sub(r"\{\{SCREEN:(\w+)\}\}", lambda m: screen(m[1]).replace(f'data-screen="{m[1]}" aria-hidden="true"', f'data-screen="{m[1]}"'), TOUR)
 TOUR = re.sub(r"<(h[34])", r'<\1 role="presentation"', TOUR)  # the page has its own headings
@@ -117,9 +140,9 @@ def store():
         return f'<a class="{cls}" href="{html.escape(STORE_URL)}"{attrs}>{label}</a>'
     if not RELEASED:
         return {"{{STORE_BAR}}": "", "{{STORE_JOIN}}": '<p class="soon">Coming soon to the App Store</p>', "{{STORE_QR}}": "",
-                "{{STORE_WHERE}}": "Surūr is coming soon to the App Store, for iPhone."}
+                "{{STORE_WHERE}}": "Surūr is coming soon to the App Store, for iPhone and iPad."}
     return {"{{STORE_QR}}": '<figure class="qr"><img src="assets/img/app-store-qr.svg" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>',
-            "{{STORE_WHERE}}": f'<a href="{html.escape(STORE_URL)}">On the App Store</a>, for iPhone.', "{{STORE_BAR}}": link("join", ' tabindex="-1"', "Download"), "{{STORE_JOIN}}": link("join", " data-store")}
+            "{{STORE_WHERE}}": f'<a href="{html.escape(STORE_URL)}">On the App Store</a>, for iPhone and iPad.', "{{STORE_BAR}}": link("join", ' tabindex="-1"', "Download"), "{{STORE_JOIN}}": link("join", " data-store")}
 
 
 def contents(body):
@@ -202,7 +225,7 @@ def page(name, meta, body):
 <a class="skip" href="#main">Skip to content</a>
 {re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', STAGE) if home else ''}
 <header class="bar" data-bar>
-  <a class="mark" href="{'#top' if home else 'index.html'}">Surūr</a>
+  <a class="mark" href="{'#top' if home else 'index.html'}">{MARK}Surūr</a>
   <span class="top">{WEARING}{TONE}{bar}{store()["{{STORE_BAR}}"]}</span>
 </header>
 
@@ -218,16 +241,24 @@ def page(name, meta, body):
 
 def main():
     listed = []
+    if PREVIEW:
+        shutil.rmtree(OUT, ignore_errors=True)
+        shutil.copytree(ROOT / "assets", OUT / "assets")
+    if NEXT:
+        for f in (ROOT / "tools/next/img").glob("*"):
+            shutil.copy(f, OUT / "assets/img" / f.name)
     for src in sorted((ROOT / "pages").glob("*.html")):
-        raw = src.read_text(encoding="utf-8")
+        raw = held(src.read_text(encoding="utf-8"))
         head, body = raw.split("\n---\n", 1)
         out = page(src.name, json.loads(head), body)
         if src.name == "404.html":  # shown at any address, so its links start from the root
             out = re.sub(r'(href|src)="(?!https?:|mailto:|#|/)', r'\1="/', out)
-        (ROOT / src.name).write_text(out, encoding="utf-8")
+        (OUT / src.name).write_text(out, encoding="utf-8")
         print("built", src.name)
         if not json.loads(head).get("noindex"):
             listed.append(BASE + ("" if src.name == "index.html" else src.name))
+    if PREVIEW:
+        return
     urls = "".join(f"  <url><loc>{u}</loc></url>\n" for u in sorted(listed))
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")

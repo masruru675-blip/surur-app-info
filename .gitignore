@@ -1,0 +1,4 @@
+next-preview/
+# The unreleased logo. python3 tools/logo-from-app.py draws it again from the app.
+tools/next/img/
+tools/next/mark.svg

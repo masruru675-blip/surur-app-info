@@ -9,6 +9,9 @@ function part(source, from, to) { const a = source.indexOf(from), b = to ? sourc
 const fit = js(read('domain/garden-fit.ts')).replace(/ROW_MOST = 12/, 'ROW_MOST = 12, WIDE_ROW = 24').replace(/j - ROW_MOST/, 'j - (w > h ? WIDE_ROW : ROW_MOST)');
 const grove = js(part(read('domain/garden-grove.ts'), 'const STAND', 'export type GardenView'));
 const random = js(part(read('domain/garden-page.ts'), 'export function seededRandom', '\n}\n') + '\n}');
+// The whole Qur'an in four parts, and how a bed travels between there and what is memorised.
+const whole = read('domain/garden-whole.ts');
+const four = js(part(whole, 'export function quarterCuts', '/** Every surah') + part(whole, 'export const setOff', 'export type Travel') + part(whole, 'export function travel', '/** How far a pinch')).replace(/^\s*'worklet';\n/gm, '');
 const plants = read('features/garden/plants.ts');
 const draw = js(part(plants, 'const oval =', 'type Draw =') + part(plants, 'const DRAW:', '/** One plant to stamp'));
 const skins = js(part(read('theme/skins.ts'), 'export const SKIN_GARDENS', '/** One light over'));
@@ -20,8 +23,8 @@ fs.writeFileSync('assets/garden-plan.js', `// Made by tools/garden-from-app.cjs 
 window.SururPlan = (function () {
 'use strict';
 const TAU = Math.PI * 2, REPEAT = 62;
-${[random, fit, grove, draw, skins, lattice, bird].join('\n')}
-return { fitGarden, grove, seededRandom, DRAW, SKINS: SKIN_GARDENS, lattice, bird, REPEAT };
+${[random, fit, grove, draw, skins, lattice, bird, four].join('\n')}
+return { fitGarden, grove, seededRandom, DRAW, SKINS: SKIN_GARDENS, lattice, bird, quarterCuts, setOff, travel, REPEAT };
 })();
 `);
 console.log('assets/garden-plan.js', fs.statSync('assets/garden-plan.js').size, 'bytes');

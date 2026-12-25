@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var S = window.SururGarden, Q = window.SururQuran, device = document.querySelector('.device, .is-tour .phone'), root = document.documentElement; if (!S || !device) return;
-  var screens = {}, now = '', timers = [], count = 0, small = null, MULK = 67, LIST = [1, 18, 36].concat(Array.from({ length: 57 }, function (_, i) { return 58 + i; })), FIRST = LIST;
+  var screens = {}, now = '', timers = [], count = 0, small = null, MULK = 67, LIST = [1, 18, 36].concat(Array.from({ length: 57 }, function (_, i) { return 58 + i; })), FIRST = LIST, TWO = !!device.querySelector('[data-do="way"]'), ALL = Array.from({ length: 114 }, function (_, i) { return i + 1; });
   [].forEach.call(device.querySelectorAll('[data-screen]'), function (e) { screens[e.dataset.screen] = e; });
   function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
   function part(id, state) { [].forEach.call(screens.today.querySelectorAll('.part'), function (p) { if (p.dataset.part === id) p.className = 'part ' + state; }); clearTimeout(part.next); part.next = setTimeout(today, 0); }
@@ -20,9 +20,10 @@
   // The garden inside the phone is a real one, drawn by the same engine. It is made the first time it is needed.
   function plot(id) {
     var into = id === 'garden' ? screens.garden : screens.buddies.querySelector('.is-theirs'), theirs = id === 'buddies';
-    if (!small) { var cv = document.createElement('canvas'); cv.className = 'plot'; into.insertBefore(cv, into.firstChild); small = new S.Garden(cv, { surahs: LIST, ground: true, size: 256, air: false }); if (!small.ok) { cv.remove(); small = null; return null; } small.cv = cv; }
+    if (!small) { var cv = document.createElement('canvas'); cv.className = 'plot'; into.insertBefore(cv, into.firstChild); small = new S.Garden(cv, { surahs: TWO ? ALL : LIST, four: TWO, ground: true, size: 256, air: false }); if (!small.ok) { cv.remove(); small = null; return null; } small.cv = cv; }
     else if (small.cv.parentNode !== into) into.insertBefore(small.cv, into.firstChild);
     var H = small.cv.offsetHeight, em = small.cv.offsetWidth / 25.125; small.resize(function (W, H) { return { x: em * 0.75, y: em * (theirs ? 7.4 : 4.75), w: W - em * 1.5, h: H - em * (theirs ? 12.4 : 9.75) }; });
+    if (TWO) { small.keep(theirs ? LIST.filter(function (n) { return n !== 18; }) : LIST); small.glide(0, 0); }
     small.ago = {}; LIST.forEach(function (n, k) { var last = small.ago[n] = theirs ? 4 : ago(n); small.set(n, { count: n === 18 ? (theirs ? 0 : 49) : n === 36 ? (theirs ? 83 : 41) : Q.AYAHS[n - 1], grow: theirs ? 0.75 : S.growth(8 + (n % 5) * 9), fresh: S.fresh(last), now: !theirs, wait: theirs ? 300 + k * 14 : 0, ms: 200 }); });
     small.due(theirs ? [] : [MULK]); small.open(0); small.look(small.whole(), 0); return { em: em, H: H };
   }
@@ -51,7 +52,7 @@
   function early() { if (small) return; var e = screens.garden; e.classList.add('is-early'); plot('garden'); e.classList.remove('is-early'); }
   /** Shows a screen and plays it. Nothing given leaves the last one there while the phone goes away. */
   window.SururApp = { early: early, plot: function (id, list) { // a surah new to the list needs its own bed, so the garden is laid out again
-    if (list && list.length !== LIST.length) { LIST = list; if (small) { var gl = small.cv.getContext('webgl2'), end = gl && gl.getExtension('WEBGL_lose_context'); small.cv.remove(); small = null; if (end) end.loseContext(); } } var g = plot(id); if (g) g.garden = small; return g;
+    if (list && list.length !== LIST.length) { LIST = list; if (small && !TWO) { var gl = small.cv.getContext('webgl2'), end = gl && gl.getExtension('WEBGL_lose_context'); small.cv.remove(); small = null; if (end) end.loseContext(); } } var g = plot(id); if (g) g.garden = small; return g;
   }, show: function (id, hero, wait) {
     timers.forEach(clearTimeout); timers = []; device.classList.toggle('is-up', !!id); if (!id) return; for (var k in screens) screens[k].classList.toggle('is-shown', k === id); now = id; if (!PLAY[id]) return;
     if (S.calm() || !wait) PLAY[id](hero); else { var s = screens[id]; s.classList.add('is-snap'); if (id === 'today') { parts('is-open', 'is-later', 'is-later', 'is-later'); s.querySelector('.note-a').classList.remove('is-in'); } else if (id === 'recording') { page(558); step(id, 0, true); } else if (id === 'progress' || id === 'buddies') { screens.buddies.classList.remove('is-approved'); step(id, 0, true); } else if (id === 'classes') play(s, true); else if (id === 'garden') { s.classList.remove('is-carded', 'is-after'); if (small) plot('garden'); } void s.offsetWidth; s.classList.remove('is-snap'); at(wait, function () { PLAY[id](hero); }); }

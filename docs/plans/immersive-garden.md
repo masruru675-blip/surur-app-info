@@ -223,3 +223,10 @@ The owner asked for every main feature, without a long line of screens before th
 
 - On How it works, only what opens keeps an arrow, a filled button or bold text. The rule is at the end of `assets/app.css` and goes by `.has-go`, which `lay()` adds to whatever has a `data-do`, so a new control needs nothing else.
 - The cycle's length and Days / Pages a day choices became one line, "Length 14 days". The filter and list icons are left out.
+
+## Classes, iPad, and the next build held back (v108, 25 Dec 2026)
+
+- Live, matching TestFlight build 58 (0.19.0): the class week as a square for each day, on Home and in the sample phone. On How it works a visitor can approve waiting records and see them arrive in the week. Wording covers agreeing before sharing, checking in one place, report periods, iPad, and iOS or iPadOS 16.4.
+- Held behind `NEXT` until the next build: the logo, and the garden seen near or whole. Home gets a screen, "Now step back": it opens on the surahs picked, then the same trees travel to their places among all 114. A switch turns it round at any moment, and a tap on a part goes closer. The sample phone's garden and the buddy's garden have the app's middle button.
+- `assets/garden.js` draws both views when it is made with `four: true`. The layout and travel rules come from the app through `tools/garden-from-app.cjs`.
+- `tools/look-from-app.mjs` reads the panel patterns from `src/components/texture-tiles.ts`, where the app moved them.

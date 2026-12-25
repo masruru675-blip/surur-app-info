@@ -351,5 +351,24 @@ function bird(p, up) {
     p.quadTo(0.6, 0.08, 0.75, -0.02);
     p.close();
 }
-return { fitGarden, grove, seededRandom, DRAW, SKINS: SKIN_GARDENS, lattice, bird, REPEAT };
+function quarterCuts(ayahCounts) {
+    const n = ayahCounts.length, weights = ayahCounts.map((c) => Math.pow(Math.max(1, c), 0.6) + 4), all = weights.reduce((a, b) => a + b, 0), cuts = [0];
+    let sum = 0;
+    for (let i = 0; i < n && cuts.length < 4; i++) {
+        sum += weights[i];
+        const left = n - i - 1, parts = 4 - cuts.length;
+        if (left === parts || (sum >= (all * cuts.length) / 4 && left > parts))
+            cuts.push(i + 1);
+    }
+    return [...cuts, n];
+}
+const setOff = (to, width, height) => Math.min(1, Math.hypot(to.x + to.width / 2 - width / 2, to.y + to.height / 2 - height / 2) / Math.hypot(width, height));
+function travel(near, far, late, m) {
+    const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2);
+    const l = late * 0.12, size = ease((m - l * 0.5) / 0.62), way = ease((m - 0.1 - l) / (0.9 - l)), dip = 1 - 0.16 * Math.sin(Math.PI * Math.min(1, Math.max(0, m)));
+    const width = (near.width + (far.width - near.width) * size) * dip, height = (near.height + (far.height - near.height) * size) * dip;
+    const nx = near.x + near.width / 2, ny = near.y + near.height / 2;
+    return { x: nx + (far.x + far.width / 2 - nx) * way - width / 2, y: ny + (far.y + far.height / 2 - ny) * way - height / 2, width, height, size, dip };
+}
+return { fitGarden, grove, seededRandom, DRAW, SKINS: SKIN_GARDENS, lattice, bird, quarterCuts, setOff, travel, REPEAT };
 })();

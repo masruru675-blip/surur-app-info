@@ -57,7 +57,7 @@
   }
 
   // ---------- Going from page to page ----------
-  var MAIN = { today: 'Today', progress: 'Progress', people: 'People', you: 'You' }, FLOW = { type: 1, place: 1, ayahs: 1, confirm: 1, saved: 1 }, PANE = { type: 'record', place: 'record', ayahs: 'record', confirm: 'record', saved: 'record', person: 'people', class: 'people', visit: 'people', appearance: 'you', known: 'you', added: 'you' };
+  var MAIN = { today: 'Today', progress: 'Progress', people: 'People', you: 'You' }, FLOW = { type: 1, place: 1, ayahs: 1, confirm: 1, saved: 1 }, PANE = { type: 'record', place: 'record', ayahs: 'record', confirm: 'record', saved: 'record', person: 'people', class: 'class', check: 'class', week: 'class', visit: 'people', appearance: 'you', known: 'you', added: 'you' };
   var trail = ['today'], now = 'today', rec = null, leaving = 0;
   function under() { for (var i = trail.length - 1; i >= 0; i--) if (!FLOW[trail[i]]) return trail[i]; return 'today'; }
   function label(before) { return MAIN[before] || (before === 'garden' ? 'Garden' : 'Back'); }
@@ -140,11 +140,14 @@
   function up(el, to) { if (calm.matches) return; var t0 = performance.now(); (function tick() { var p = Math.min(1, (performance.now() - t0) / 800); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('en-GB'); if (p < 1) requestAnimationFrame(tick); })(); }
 
   // ---------- The garden ----------
-  var MULK = 67, bed = 0, plot = null, MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MULK = 67, bed = 0, plot = null, zone = -1, MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function all(n, set) { for (var i = Q.START[n - 1]; i < Q.START[n]; i++) if (known[i] && !set[i]) return false; return true; }
   function some(n, set) { for (var i = Q.START[n - 1]; i < Q.START[n]; i++) if (set[i]) return true; return false; }
   function mulk() { return !all(MULK, done); }
-  function openGarden() {
+  // One garden, seen near or whole. In the whole of it a tap on a part goes closer, and a tap there opens a surah.
+  function sight(ms) { var w = plot.garden, em = plot.em, W = w.cv.offsetWidth; phone.classList.toggle('is-whole', w.way() > 0.5); [].forEach.call(phone.querySelectorAll('[data-do="way"] button'), function (b) { b.setAttribute('aria-label', w.way() > 0.5 ? 'Memorised surahs' : 'Whole Qur\u2019an'); }); w.look(zone < 0 ? w.whole() : w.part(zone, { x: em * 0.75, y: em * 4.75, w: W - em * 1.5, h: plot.H - em * 9.75 }), ms); }
+  function whole() { return plot && plot.garden.way && plot.garden.way() > 0.5; }
+  function openGarden() { zone = -1;
     var beds = []; for (var n = 1; n <= 114; n++) if (some(n, known)) beds.push(n); var was = plot && plot.garden.shown; plot = A && A.plot('garden', beds); if (!plot) return; var w = plot.garden, late = w.shown || was; w.list = beds; w.shown = {};
     beds.forEach(function (n) { var base = S.fresh(w.ago[n] || 30), at = Q.START[n - 1]; if (some(n, done)) { w.shown[n] = 1; w.set(n, { fresh: function (i) { return done[at + i] ? (late && !late[n] ? base : 1) : base; }, now: true }); if (late && !late[n]) w.set(n, { fresh: function (i) { return done[at + i] ? 1 : base; }, grow: S.growth(45), again: true, wait: 700, ms: 500 }); } if (!w.ago[n]) w.set(n, { grow: function (i) { return S.growth(early[at + i] ? 7 : 1); }, fresh: function (i) { return done[at + i] ? 1 : base; }, now: true }); w.set(n, { on: function (i) { return known[at + i]; }, now: true }); });
     w.due(mulk() ? [MULK] : []); if (bed) openBed(bed, 0); else shut(0);
@@ -154,12 +157,25 @@
     w.look(w.bed(n, { x: em * 0.4, y: em * 5, w: W - em * 0.8, h: plot.H - em * 17 }), ms); w.open(n, 0.55); shots.garden.firstElementChild.classList.add('is-carded');
     put('garden', 'bed', Q.NAMES[n - 1]); put('garden', 'arabic', Q.ARABIC[n - 1]); f('garden', 'known').innerHTML = (k === left ? ayahs(k) : k + ' of ' + left + ' ayahs') + (n === MULK && mulk() ? '  \u00b7  <b>Due</b>' : ''); put('garden', 'ago', some(n, done) ? 'Revised today' : w.ago[n] ? 'Revised ' + day.getDate() + ' ' + MONTHS[day.getMonth()] : 'No revision recorded');
   }
-  function shut(ms) { bed = 0; plot.garden.open(0); plot.garden.look(plot.garden.whole(), ms); shots.garden.firstElementChild.classList.remove('is-carded'); }
+  function shut(ms) { bed = 0; plot.garden.open(0); sight(ms); shots.garden.firstElementChild.classList.remove('is-carded'); }
 
-  var DRAW = { today: drawToday, cycle: drawCycle, progress: drawProgress, place: drawPlace, ayahs: function () { drawAyahs(); }, confirm: drawConfirm, known: drawKnown, you: drawYou };
+  var DRAW = { today: drawToday, cycle: drawCycle, progress: drawProgress, place: drawPlace, ayahs: function () { drawAyahs(); }, confirm: drawConfirm, known: drawKnown, you: drawYou, people: drawWaiting, class: drawWaiting, check: drawWaiting, week: drawWeek };
+  // ---------- The class: what waits to be checked, and the week it goes into ----------
+  var waits = { aisha: [2, 1], ibrahim: [1] }, agreed = {}, DAY = (new Date().getDay() + 6) % 7;
+  function records(n) { return n + (n === 1 ? ' record' : ' records') + ' to check'; }
+  function drawWaiting() {
+    var n = 0, day = new Date(); for (var w in waits) { n += waits[w].length; put('class', w, waits[w].length ? records(waits[w].length) : 'Nothing to check'); shots.check.querySelector('[data-who="' + w + '"]').hidden = !waits[w].length; }
+    ['people', 'class'].forEach(function (p) { f(p, 'needs').hidden = !n; if (n) put(p, 'waiting', records(n)); }); f('check', 'none').hidden = n > 0; f('check', 'all').hidden = waits.aisha.length < 2;
+    [].forEach.call(shots.check.querySelectorAll('[data-rec]'), function (e) { var v = e.dataset.rec.split(':'); e.hidden = waits[v[0]].indexOf(+v[1]) < 0; e.querySelector('[data-date]').textContent = day.getDate() + ' ' + MONTHS[day.getMonth()]; });
+  }
+  function decide(v, yes) { v = v.split(':'); var w = v[0], k = +v[1], l = k ? [k] : waits[w]; if (yes) agreed[w] = l.reduce(function (a, b) { return a | b; }, agreed[w] || 0); waits[w] = waits[w].filter(function (r) { return l.indexOf(r) < 0; }); drawWaiting(); }
+  function drawWeek() {
+    [].forEach.call(shots.week.querySelectorAll('[data-who]'), function (p) { [].forEach.call(p.querySelectorAll('i'), function (c, k) { if (k > DAY) c.className = 'is-later'; else if (k === DAY && p.dataset.who in waits) c.className = 'd' + (agreed[p.dataset.who] || 0); }); });
+    var s = shots.week.firstElementChild; s.classList.remove('play'); void s.offsetWidth; s.classList.add('play');
+  }
   // Short surahs show whole, a different one each day.
   function drawYou() { if (!T) return; var short = []; for (var n = 1; n <= 114; n++) if (Q.AYAHS[n - 1] <= 13 && Q.AYAHS[n - 1] > 4 && some(n, known)) short.push(n); var s = short[Math.floor(Date.now() / 864e5) % short.length]; T.stand(shots.you.querySelector('[data-trees]'), T.across([[Q.START[s - 1], Q.START[s] - 1]], 13).filter(function (i) { return known[i]; }).map(tree)); }
-  var AFTER = { ayahs: function () { centre(f('ayahs', 'strip')); }, place: function () { var s = shots.place.querySelector('.pages-a'); if (s) centre(s); }, garden: openGarden, visit: function () { if (A) A.plot('buddies'); }, person: plants };
+  var AFTER = { ayahs: function () { centre(f('ayahs', 'strip')); }, place: function () { var s = shots.place.querySelector('.pages-a'); if (s) centre(s); }, garden: openGarden, visit: function () { zone = -1; plot = A && A.plot('buddies'); if (plot) sight(0); }, person: plants };
   function plants() { var cv = f('person', 'plant'), g = cv.getContext('2d'); if (!S) return; g.clearRect(0, 0, 132, 132); g.drawImage(S.plant(132, root.dataset.skin, root.dataset.tone !== 'day', true, 1), 0, 0); }
 
   // ---------- Taps ----------
@@ -167,7 +183,7 @@
   function set(k, i) { var z = rec.zone, a = rec.at; i = Math.max(z.a, Math.min(z.b, i)); if (k) { if (rec.fixed) i = Math.max(a[0], i); a = [Math.min(a[0], i), i]; } else a = [i, Math.max(a[1], i)]; rec.at = a; drawAyahs(true); centre(f(host('ayahs'), 'strip')); }
   function look(d) { document.dispatchEvent(new CustomEvent('wear', { detail: d })); }
   var DO = {
-    tab: home, back: function () { if (now === 'known' && by === 'pages' && rec.zone) elsewhere(); else back(); }, elsewhere: elsewhere, leave: leave, new: function () { if (now === 'saved') trail.pop(); push('type'); }, cycle: function () { push('cycle'); }, garden: function () { bed = 0; push('garden'); },
+    tab: home, way: function () { if (!plot) return; var w = plot.garden, to = w.way() > 0.5 ? 0 : 1; if (bed) shut(500); zone = -1; w.glide(to, 1080); sight(700); }, back: function () { if ((now === 'garden' || now === 'visit') && zone >= 0 && plot) { zone = -1; sight(700); return; } if (now === 'known' && by === 'pages' && rec.zone) elsewhere(); else back(); }, elsewhere: elsewhere, leave: leave, new: function () { if (now === 'saved') trail.pop(); push('type'); }, cycle: function () { push('cycle'); }, garden: function () { bed = 0; push('garden'); },
     part: function (id) { var l = id === 'recent' ? left(RECENT) : older(); if (!l.length) return; record('revision', l); push('confirm'); }, cycled: function () { record('revision', older()); push('confirm'); },
     recite: function () { record('recitation'); goOn(); }, kind: function (k) { record(k); push('place'); }, change: function () { var at = trail.lastIndexOf('type'); if (at >= 0) { trail = trail.slice(0, at + 1); show(true); } else { trail = trail.slice(0, -1); push('type'); } },
     'go-on': goOn, last: function (k) { passage(last[k]); }, find: function (k) { rec.find = rec.find === k ? '' : k; rec.letter = ''; drawFound(); var s = shots[host('place')].querySelector('.rolls'); if (rec.find) s.scrollTo({ top: f(host('place'), 'kinds').offsetTop - s.clientWidth * 0.25, behavior: calm.matches ? 'auto' : 'smooth' }); },
@@ -176,7 +192,7 @@
     whole: function () { var z = rec.zone; rec.at = rec.at[0] === z.a && rec.at[1] === z.b ? [z.a, z.a] : [z.a, z.b]; drawAyahs(true); }, use: function () { if (rec.host) { listed.push(rec.at.slice()); adding = false; rec.zone = null; relist(); top(); } else passage([rec.at]); }, unlist: function (i) { listed.splice(+i, 1); if (!listed.length) adding = true; relist(); }, another: function () { adding = true; browse(); drawPages(); }, never: function () { adding = false; browse(); drawPages(); },
     narrow: function () { pick(around(rec.list[0]), rec.list[0].slice()); }, swap: function () { push('place'); }, was: function (v) { rec.was = rec.was === v ? '' : v; drawConfirm(); }, mark: function () { fill(known, rec.list); drawConfirm(); }, save: save,
     spread: function () { extra = C.split(left(DAY1), 13)[0]; moved = 'spread'; drawCycle(); }, add: function () { extra = left(DAY1); moved = 'added'; drawCycle(); },
-    half: half, person: function () { push('person'); }, class: function () { push('class'); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, known: function () { by = 'juz'; chosen = new Uint8Array(N); strength = 'unknown'; f('known', 'query').value = ''; push('known'); }, 'by-what': function (v) { if (by === v) return; by = v; if (v === 'pages') { listed = ranges(function (i) { return chosen[i]; }); adding = !listed.length; browse(); } f('known', 'query').value = ''; drawKnown(); }, plant: plantUnit, strength: function (v) { strength = v; drawKeep(); }, keep: keep, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
+    half: half, person: function () { push('person'); }, class: function () { push('class'); }, check: function () { push('check'); }, week: function () { push('week'); }, approve: function (v) { decide(v, true); }, refuse: function (v) { decide(v, false); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, known: function () { by = 'juz'; chosen = new Uint8Array(N); strength = 'unknown'; f('known', 'query').value = ''; push('known'); }, 'by-what': function (v) { if (by === v) return; by = v; if (v === 'pages') { listed = ranges(function (i) { return chosen[i]; }); adding = !listed.length; browse(); } f('known', 'query').value = ''; drawKnown(); }, plant: plantUnit, strength: function (v) { strength = v; drawKeep(); }, keep: keep, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
     bed: function (by) { if (!bed) return; var l = plot.garden.list; openBed(l[(l.indexOf(bed) + +by + l.length) % l.length], 700); }, revise: function () { if (!bed) return; record('revision', within([[Q.START[bed - 1], Q.START[bed] - 1]], function (i) { return known[i]; })); push('confirm'); }
   };
   // ---------- What was known before joining: the app's own picker, where a tap plants a bed ----------
@@ -231,7 +247,7 @@
   function goOn() { var i = stopped[rec.kind], p = place(i); pick({ kind: 'surah', number: p[0], a: i, b: Q.START[Math.min(114, p[0] + 1)] - 1 }, [i, i], true); }
   // Today is longer than the phone, so it scrolls under its tabs, as in the app.
   shots.today.firstElementChild.classList.add('rolls', 'has-tabs'); shots.today.appendChild(shots.today.querySelector('.tabs'));
-  // Existing memorisation's Pages view has copies of recording's two pickers.
+  // Existing memorisation's Exact ayahs has copies of recording's two pickers.
   var CROSS = shots.type.querySelector('[data-f="close"]').innerHTML;
   ['kinds', 'found'].forEach(function (n) { f('known', 'browse').appendChild(f('place', n).cloneNode(true)); });
   [].forEach.call(shots.ayahs.querySelector('.rolls').children, function (e) { if (!e.matches('.head-row, h3, [data-f="going"]')) f('known', 'exact').appendChild(e.cloneNode(true)); });
@@ -246,6 +262,7 @@
   phone.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-do]'); if (b) { phone.classList.add('is-used'); var v = b.dataset.do, at = v.indexOf(':'); DO[at < 0 ? v : v.slice(0, at)](at < 0 ? undefined : v.slice(at + 1)); if (!e.detail) follow(v); return; }
     if (e.target.closest('.find-a')) return;
+    if ((now === 'garden' || now === 'visit') && whole() && !bed && !e.target.closest('.sheet, .pill')) { var r = plot.garden.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, on = zone >= 0 && now === 'garden' && plot.garden.at(x, y); phone.classList.add('is-used'); if (on && plot.garden.list.indexOf(on.surah) >= 0) openBed(on.surah, 700); else { zone = zone < 0 ? plot.garden.partAt(x, y) : -1; sight(700); } return; }
     if (now === 'garden' && plot && !e.target.closest('.sheet, .pill')) { var c = plot.garden.cv.getBoundingClientRect(), hit = plot.garden.at(e.clientX - c.left, e.clientY - c.top); phone.classList.add('is-used'); if (hit && hit.surah !== bed) openBed(hit.surah, 800); else if (bed) shut(700); return; }
     flash();
   });

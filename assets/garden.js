@@ -42,6 +42,8 @@
   function latticeTile(kind) { var c = document.createElement('canvas'), g = c.getContext('2d'), p = pen(g); c.width = c.height = 256; g.scale(256 / P.REPEAT, 256 / P.REPEAT); P.lattice(p, kind); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(p.path); return c; }
   function birdFrame(i) { var c = document.createElement('canvas'), g = c.getContext('2d'), p = pen(g); c.width = c.height = 128; g.translate(64, 64); g.scale(38, 38); P.bird(p, -(0.18 + (i / 7 * 2 - 1) * 0.75)); g.fillStyle = '#fff'; g.fill(p.path); return c; }
 
+  function star() { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128; g.translate(64, 64); g.lineWidth = 3.7; g.strokeStyle = '#fff'; [[1, 0.765], [0.5, 0.3]].forEach(function (r) { g.beginPath(); for (var i = 0; i < 16; i++) { var q = -Math.PI / 2 + i / 16 * Math.PI * 2, d = (i % 2 ? r[1] : r[0]) * 58; g.lineTo(Math.cos(q) * d, Math.sin(q) * d); } g.closePath(); g.stroke(); }); return c; }
+
   // ---------- On the graphics chip ----------
   var HEAD = '#version 300 es\nprecision highp float; precision highp sampler2DArray;\n';
   var AIR = 'uniform vec2 res; uniform float t, q, roof, wall, still, web; uniform vec3 fresh1, shade, sun, white; uniform sampler2D lines, fog;\n' +
@@ -61,15 +63,15 @@
     '  return smoothstep(0.25, 0.9, n) * mix(0.2, 0.6, q) * mix(0.55, 1.0, smoothstep(0.0, res.y * 0.3, p.y)) + ray * ray * mix(0.1, 0.45, q) * max(0.0, 1.0 - p.y / (res.y * 0.8)); }\n' + 'void main() { o = vec4(clamp(mist(p), 0.0, 1.0), 0, 0, 1); }'];
   var GROUND = [HEAD + 'uniform vec2 res; out vec2 p;\n' + QUAD + 'void main() { p = Z[gl_VertexID] * res; gl_Position = at(p, res); }',
     HEAD + AIR + 'uniform vec3 path; in vec2 p; out vec4 o; void main() { o = vec4(mix(path, lit(path, p), smoothstep(0.0, 90.0, p.y)), 1); }'];
-  var BEDS = [HEAD + 'layout(location=0) in vec4 B; layout(location=1) in vec2 I; uniform vec2 res; uniform vec3 cam; uniform float opened, dim; out vec2 p, l, size; out float due, seen;\n' + QUAD +
-    'void main() { size = B.zw * cam.x; vec2 a = B.xy * cam.x + cam.yz; l = mix(vec2(-14), size + 14.0, Z[gl_VertexID]); p = a + l; due = I.x; seen = float(gl_InstanceID) == opened ? 1.0 : 1.0 - dim; gl_Position = at(p, res); }',
-    HEAD + AIR + 'uniform vec3 soil, path, dueLine; uniform float corner; in vec2 p, l, size; in float due, seen; out vec4 o;\n' +
+  var BEDS = [HEAD + 'layout(location=0) in vec4 B; layout(location=1) in vec4 I; uniform vec2 res; uniform vec3 cam; uniform float opened, dim; out vec2 p, l, size; out float due, seen, bare;\n' + QUAD +
+    'void main() { bare = I.y; size = B.zw * cam.x; vec2 a = B.xy * cam.x + cam.yz; l = mix(vec2(-14), size + 14.0, Z[gl_VertexID]); p = a + l; due = I.x; seen = (float(gl_InstanceID) == opened ? 1.0 : 1.0 - dim) * I.z; gl_Position = at(p, res); }',
+    HEAD + AIR + 'uniform vec3 soil, path, dueLine; uniform float corner; in vec2 p, l, size; in float due, seen, bare; out vec4 o;\n' +
     'float box(vec2 a, float r) { vec2 h = size * 0.5, d = abs(a - h) - h + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }\n' +
     'void main() { float r = min(corner, 0.24 * min(size.x, size.y)), d = box(l, r), inside = clamp(0.5 - d, 0.0, 1.0);\n' +
-    '  vec2 v = vec2(size.x * 0.35, size.y); float g = clamp(dot(l, v) / dot(v, v), 0.0, 1.0); vec3 c = lit(mix(soil, mix(soil, fresh1, 0.125), g < 0.45 ? g * 0.78 : 0.35 + (g - 0.45) * 1.18), p);\n' +
+    '  vec2 v = vec2(size.x * 0.35, size.y); float g = clamp(dot(l, v) / dot(v, v), 0.0, 1.0); vec3 c = lit(mix(soil, mix(soil, fresh1, 0.125), g < 0.45 ? g * 0.78 : 0.35 + (g - 0.45) * 1.18), p); c = mix(c, lit(mix(path, soil, mix(0.55, 0.22, q)), p), bare);\n' +
     '  float edge = clamp(1.0 - abs(d - 0.3) / 0.8, 0.0, 1.0), lip = clamp(1.0 - abs(d + 0.9) / 0.8, 0.0, 1.0); vec2 w = vec2(size.x * 0.6, size.y); float k = clamp(dot(l, w) / dot(w, w), 0.0, 1.0);\n' +
-    '  c = mix(c, vec3(1), lip * mix(mix(0.3, 0.04, k), mix(0.95, 0.2, k), q)); vec4 a = vec4(c * inside, inside); vec3 e = mix(path, fresh1, 0.46); a = mix(a, vec4(e, 1), edge * mix(0.55, 0.8, q)); a = mix(a, vec4(dueLine, 1), due * clamp(1.6 - abs(d), 0.0, 1.0));\n' +
-    '  float dark = (1.0 - smoothstep(-3.0, 7.0, box(l - vec2(1.5, 3.0), r))) * mix(0.5, 0.2, q); a += vec4(shade * dark, dark) * (1.0 - a.a); o = a * fade(p) * seen; }'];
+    '  c = mix(c, vec3(1), (1.0 - bare) * lip * mix(mix(0.3, 0.04, k), mix(0.95, 0.2, k), q)); vec4 a = vec4(c * inside, inside); vec3 e = mix(path, fresh1, 0.46); a = mix(a, vec4(e, 1), edge * mix(0.55, 0.8, q) * (1.0 - 0.45 * bare)); a = mix(a, vec4(dueLine, 1), due * clamp(1.6 - abs(d), 0.0, 1.0));\n' +
+    '  float dark = (1.0 - smoothstep(-3.0, 7.0, box(l - vec2(1.5, 3.0), r))) * mix(0.5, 0.2, q) * (1.0 - bare); a += vec4(shade * dark, dark) * (1.0 - a.a); o = a * fade(p) * seen; }'];
   var TREES = [HEAD + 'layout(location=0) in vec4 T; layout(location=1) in vec3 D; layout(location=2) in float bed; uniform vec2 res; uniform vec3 cam, touch, hand; uniform float t, still, opened, dim, halo, q, crown, marks, swell; out vec2 u, p; flat out float leaf; out float strong, seen, glint;\n' + QUAD +
     'void main() { vec2 c = Z[gl_VertexID]; float x = clamp(D.x, 0.0, 1.0), pop = 1.0 + 2.2 * pow(x - 1.0, 3.0) + 1.2 * pow(x - 1.0, 2.0), R = T.z * cam.x; bool bare = D.x < 0.002; vec2 foot = T.xy * cam.x + cam.yz; float s = (0.45 + 0.55 * D.y) * pop * swell;\n' +
     '  float g = sin(foot.x * 0.017 + foot.y * 0.011 - t * 1.05) * 0.62 + sin(foot.x * 0.052 - foot.y * 0.031 - t * 1.9) * 0.38; g *= 0.6 + 0.4 * sin(t * 0.21 + foot.y * 0.006); vec2 f = foot - touch.xy; float far = length(f), ring = (far - touch.z * 260.0) / 46.0, push = touch.z < 0.0 ? 0.0 : exp(-ring * ring) * exp(-touch.z * 1.3); g = still > 0.5 ? 0.0 : g; vec2 away = foot - hand.xy; float lean = still > 0.5 ? 0.0 : hand.z * exp(-dot(away, away) / 7000.0);\n' +
@@ -111,11 +113,11 @@
     function tile() { gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, latticeTile(SKINS[skin].plant)); gl.generateMipmap(gl.TEXTURE_2D); }
     function setup() {
       made = {}; kept = { mist: program(MIST), ground: program(GROUND), beds: program(BEDS), trees: program(TREES), bits: program(BITS) };
-      tex = layers(0, 18, SIZE); layers(2, 8, 128); for (var i = 0; i < 8; i++) put(2, i, birdFrame(i)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+      tex = layers(0, 18, SIZE); layers(2, 9, 128); for (var i = 0; i < 8; i++) put(2, i, birdFrame(i)); put(2, 8, star()); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, fog = gl.createTexture()); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); }); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE); }); veil = gl.createFramebuffer(); fogW = 0;
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); tile();
       function lay(name, parts) { vao[name] = gl.createVertexArray(); gl.bindVertexArray(vao[name]); parts.forEach(function (p) { if (!buffers[p[0]]) buffers[p[0]] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[p[0]]); gl.enableVertexAttribArray(p[1]); gl.vertexAttribPointer(p[1], p[2], gl.FLOAT, false, p[3] || 0, p[4] || 0); gl.vertexAttribDivisor(p[1], 1); }); }
-      buffers = {}; vao.none = gl.createVertexArray(); lay('beds', [['bed', 0, 4, 24, 0], ['bed', 1, 2, 24, 16]]); lay('trees', [['tree', 0, 4], ['live', 1, 3], ['whose', 2, 1]]); lay('bits', [['bits', 0, 4, 44, 0], ['bits', 1, 4, 44, 16], ['bits', 2, 3, 44, 32]]);
+      buffers = {}; vao.none = gl.createVertexArray(); lay('beds', [['bed', 0, 4, 32, 0], ['bed', 1, 4, 32, 16]]); lay('trees', [['tree', 0, 4], ['live', 1, 3], ['whose', 2, 1]]); lay('bits', [['bits', 0, 4, 44, 0], ['bits', 1, 4, 44, 16], ['bits', 2, 3, 44, 32]]);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers.whose); gl.bufferData(gl.ARRAY_BUFFER, whose, gl.STATIC_DRAW);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0); stale = pending = true;
     }
@@ -123,19 +125,55 @@
     // ---------- Where everything stands ----------
     function layout() {
       if (!W || !area) return; seq = null; zoomed = surahs.length > 60 ? (W < 700 ? 1.7 : 1.25) : surahs.length > 4 ? 1.15 : 1; // laid out a little larger than shown, so small beds keep room for their trees
-      var inner = { x: 0, y: 0, width: area.w * zoomed, height: area.h * zoomed }; beds = P.fitGarden(surahs.slice(0, main).map(function (n) { return AY[n - 1]; }), inner, surahs.length > 60 ? 3 : 5);
-      if (area.plots) { var o = area.plots, down = Math.ceil((surahs.length - main) / o.across), gap = o.gap * zoomed, w = (o.w * zoomed - gap * (o.across - 1)) / o.across, h = (o.h * zoomed - gap * (down - 1)) / down; for (var n = 0; n < surahs.length - main; n++) beds.push({ x: (area.w - o.w) / 2 * zoomed + (n % o.across) * (w + gap), y: (area.h + H * 1.2) * zoomed + Math.floor(n / o.across) * (h + gap), width: w, height: h }); }
-      beds.forEach(function (b, k) { P.grove(surahs[k], AY[surahs[k] - 1], b, SKINS[skin].plant).forEach(function (p) { var i = (from[k] + p.index) * 4; trees[i] = p.x; trees[i + 1] = p.y; trees[i + 2] = p.r; trees[i + 3] = p.variant; }); });
+      if (opts.four) { layFar(); stale4 = true; } else beds = P.fitGarden(surahs.slice(0, main).map(function (n) { return AY[n - 1]; }), { x: 0, y: 0, width: area.w * zoomed, height: area.h * zoomed }, surahs.length > 60 ? 3 : 5);
+      if (area.plots) { var o = area.plots, down = Math.ceil((surahs.length - main) / o.across), gap = o.gap * zoomed, w = (o.w * zoomed - gap * (o.across - 1)) / o.across, h = (o.h * zoomed - gap * (down - 1)) / down; for (var n = 0; n < surahs.length - main; n++) beds[main + n] = { x: (area.w - o.w) / 2 * zoomed + (n % o.across) * (w + gap), y: (opts.four ? H * 2.2 : area.h + H * 1.2) * zoomed + Math.floor(n / o.across) * (h + gap), width: w, height: h }; }
+      beds.forEach(function (b, k) { if (!opts.four || k >= main) P.grove(surahs[k], AY[surahs[k] - 1], b, SKINS[skin].plant).forEach(function (p) { var i = (from[k] + p.index) * 4; trees[i] = p.x; trees[i + 1] = p.y; trees[i + 2] = p.r; trees[i + 3] = p.variant; }); });
+      if (opts.four) arrange();
       place();
     }
+    // One garden with two views, by the app's own rules (domain/garden-whole.ts): what is known filling the screen, and all 114 surahs in four parts.
+    // `way.at` is 0 at the first and 1 at the second. In between every bed is on its way, and its trees with it.
+    var mine = [], every = [], mineT = opts.four && new Float32Array(total * 3), everyT = opts.four && new Float32Array(total * 3), known = {}, bare = new Float32Array(surahs.length), clear = new Float32Array(surahs.length).fill(1), lates = [], parts = [], centre = null, stale4 = true, nearIn = null, farIn = null, way = { at: 1, from: 1, to: 1, start: 0, ms: 0 };
+    // Where each tree stands in its bed, from 0 to 1, and its size.
+    function stand(into, list) { list.forEach(function (b, k) { if (b) P.grove(surahs[k], AY[surahs[k] - 1], b, SKINS[skin].plant).forEach(function (p) { var i = from[k] + p.index; into[i * 3] = (p.x - b.x) / b.width; into[i * 3 + 1] = (p.y - b.y) / b.height; into[i * 3 + 2] = p.r; trees[i * 4 + 3] = p.variant; }); }); }
+    function layFar() {
+      var b = farIn || area, w = b.w * zoomed, h = b.h * zoomed, gap = Math.max(12, Math.min(26, Math.min(b.w, b.h) * 0.055)) * zoomed, cw = (w - gap) / 2, ch = (h - gap) / 2, counts = surahs.slice(0, main).map(function (n) { return AY[n - 1]; }), cuts = P.quarterCuts(counts); every = [];
+      parts = [0, 1, 2, 3].map(function (i) { var box = { x: (i % 2) * (cw + gap), y: i > 1 ? ch + gap : 0, width: cw, height: ch }; every = every.concat(P.fitGarden(counts.slice(cuts[i], cuts[i + 1]), box, 3)); return box; });
+      centre = { x: w / 2, y: h / 2 }; lates = every.map(function (b) { return P.setOff(b, w, h); }); stand(everyT, every);
+    }
+    function layNear() {
+      stale4 = false; var b = nearIn || area, list = surahs.slice(0, main).filter(function (n) { return known[n]; }), fit = P.fitGarden(list.map(function (n) { return AY[n - 1]; }), { x: 0, y: 0, width: b.w * zoomed, height: b.h * zoomed }, list.length > 30 ? 3 : 5);
+      mine = surahs.slice(0, main).map(function (n) { var i = list.indexOf(n); return i < 0 ? null : fit[i]; }); stand(mineT, mine);
+    }
+    /** Where a bed is, or will be once the way there is over. */
+    function goal(k) { if (!opts.four || k >= main) return beds[k]; if (way.to > 0.5) return every[k]; if (stale4) layNear(); return mine[k]; }
+    function arrange() {
+      if (way.at < 1 && stale4) layNear();
+      for (var k = 0; k < main; k++) {
+        var a = way.at < 1 && mine[k], b = every[k], t = !a || way.at >= 1 ? b : way.at <= 0 ? a : P.travel(a, b, lates[k], way.at), size = t === b ? 1 : t === a ? 0 : t.size, dip = t.dip || 1; beds[k] = { x: t.x, y: t.y, width: t.width, height: t.height }; clear[k] = a ? 1 : ease((way.at - 0.35) / 0.65);
+        for (var i = from[k], end = i + AY[surahs[k] - 1]; i < end; i++) { var j = i * 3, v = i * 4, fx = everyT[j], fy = everyT[j + 1], r = everyT[j + 2]; if (size < 1) { fx = mineT[j] + (fx - mineT[j]) * size; fy = mineT[j + 1] + (fy - mineT[j + 1]) * size; r = mineT[j + 2] + (r - mineT[j + 2]) * size; } trees[v] = t.x + fx * t.width; trees[v + 1] = t.y + fy * t.height; trees[v + 2] = r * dip; }
+      }
+    }
+    /** The surahs that are known. The rest is bare ground, seen only in the whole Qur'an. */
+    me.keep = function (list) { known = {}; list.forEach(function (n) { known[n] = true; }); stale4 = true; if (area && way.at < 1) arrange(); if (area) place(); pending = true; kick(); };
+    /** The room each view is laid out for, where it is not the garden's own. */
+    me.rooms = function (a, b) { function same(x, y) { return x === y || (x && y && Math.abs(x.w - y.w) < 1 && Math.abs(x.h - y.h) < 1); } if (same(a, nearIn) && same(b, farIn)) return; nearIn = a; farIn = b; if (area) { layout(); kick(); } };
+    /** Goes to one view or the other: 0 for what is known, 1 for the whole Qur'an. It can be turned back at any moment. */
+    me.glide = function (to, ms) { if (!opts.four) return; if (!ms || calm()) { var same = way.at === to; way = { at: to, from: to, to: to, start: 0, ms: 0 }; if (area && !same) { arrange(); place(); } } else if (way.to !== to) { var part = Math.abs(to - way.at); way = { at: way.at, from: way.at, to: to, start: clock(), ms: ms * Math.sqrt(part), whole: part > 0.99 }; } kick(); };
+    me.way = function () { return way.to; };
+    /** Either view, filling a room it was laid out for. */
+    me.full = function (box) { return { scale: 1 / zoomed, x: box.x, y: box.y }; };
+    /** One of the four parts, and the one under a point. */
+    me.part = function (i, box) { var b = parts[i], s = Math.min(box.w / b.width, box.h / b.height); return { scale: s, x: box.x + box.w / 2 - (b.x + b.width / 2) * s, y: box.y + box.h / 2 - (b.y + b.height / 2) * s }; };
+    me.partAt = function (x, y) { return ((y - cam.y) / cam.scale > centre.y ? 2 : 0) + ((x - cam.x) / cam.scale > centre.x ? 1 : 0); };
     // Trees in the order they bloom, spreading out from one bed.
     function order() {
       var c = beds[bed0], cx = c.x + c.width / 2, cy = c.y + c.height / 2, list = []; for (var i = 0; i < total; i++) list.push([whose[i] === bed0 ? -1 : (whose[i] >= main ? 2e6 : surahs[whose[i]] < near0 ? 1e6 : 0) + Math.hypot(trees[i * 4] - cx, trees[i * 4 + 1] - cy), i]);
       list.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); return list.map(function (o) { return o[1]; });
     }
     function place() {
-      if (!beds.length || !buffers.tree) return; var b = new Float32Array(beds.length * 6); beds.forEach(function (d, i) { b.set([d.x, d.y, d.width, d.height, due[surahs[i]] ? 1 : 0, 0], i * 6); });
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bed); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, buffers.tree); gl.bufferData(gl.ARRAY_BUFFER, trees, gl.STATIC_DRAW);
+      if (!beds.length || !buffers.tree) return; var b = new Float32Array(beds.length * 8); beds.forEach(function (d, i) { b.set([d.x, d.y, d.width, d.height, due[surahs[i]] ? 1 : 0, bare[i], clear[i], 0], i * 8); });
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bed); gl.bufferData(gl.ARRAY_BUFFER, b, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, buffers.tree); gl.bufferData(gl.ARRAY_BUFFER, trees, gl.DYNAMIC_DRAW);
     }
     function size(again) {
       var w = Math.max(1, cv.offsetWidth), h = Math.max(1, cv.offsetHeight); if (w === W && h === H && !again) return false; W = w; H = h;
@@ -144,11 +182,11 @@
     /** All of it, in its area. */
     me.whole = function () { return { scale: 1 / zoomed, x: area.x, y: area.y }; };
     /** One bed, as large as fits. */
-    me.bed = function (n, box) { var b = beds[surahs.indexOf(n)], s = Math.min(box.w * 0.96 / b.width, box.h / b.height); return { scale: s, x: box.x + box.w / 2 - (b.x + b.width / 2) * s, y: box.y + box.h / 2 - (b.y + b.height / 2) * s }; };
+    me.bed = function (n, box) { var b = goal(surahs.indexOf(n)), s = Math.min(box.w * 0.96 / b.width, box.h / b.height); return { scale: s, x: box.x + box.w / 2 - (b.x + b.width / 2) * s, y: box.y + box.h / 2 - (b.y + b.height / 2) * s }; };
     /** Several beds, from one surah to another. `cover` fills the box instead of fitting inside it. */
-    me.beds = function (a, b, box, cover) { var x = 1e9, y = 1e9, X = 0, Y = 0; for (var k = surahs.indexOf(a); k <= surahs.indexOf(b); k++) { var d = beds[k]; x = Math.min(x, d.x); y = Math.min(y, d.y); X = Math.max(X, d.x + d.width); Y = Math.max(Y, d.y + d.height); } var s = Math[cover ? 'max' : 'min'](box.w / (X - x), box.h / (Y - y)); return { scale: s, x: box.x + box.w / 2 - (x + X) / 2 * s, y: box.y + box.h / 2 - (y + Y) / 2 * s }; };
+    me.beds = function (a, b, box, cover) { var x = 1e9, y = 1e9, X = 0, Y = 0; for (var k = surahs.indexOf(a); k <= surahs.indexOf(b); k++) { var d = goal(k); if (!d) continue; x = Math.min(x, d.x); y = Math.min(y, d.y); X = Math.max(X, d.x + d.width); Y = Math.max(Y, d.y + d.height); } var s = Math[cover ? 'max' : 'min'](box.w / (X - x), box.h / (Y - y)); return { scale: s, x: box.x + box.w / 2 - (x + X) / 2 * s, y: box.y + box.h / 2 - (y + Y) / 2 * s }; };
     /** One ayah's tree, this tall as it stands now. */
-    me.tree = function (n, i, box) { var k = (from[surahs.indexOf(n)] + i), r = trees[k * 4 + 2], s = box.h / (3.1 * r * (0.45 + 0.55 * growTo[k])); return { scale: s, x: box.x + box.w / 2 - trees[k * 4] * s, y: box.y + box.h - trees[k * 4 + 1] * s }; };
+    me.tree = function (n, i, box) { var b = surahs.indexOf(n), k = from[b] + i, x = trees[k * 4], y = trees[k * 4 + 1], r = trees[k * 4 + 2], g = opts.four && b < main && goal(b); if (g) { var T = way.to > 0.5 ? everyT : mineT; x = g.x + T[k * 3] * g.width; y = g.y + T[k * 3 + 1] * g.height; r = T[k * 3 + 2]; } var s = box.h / (3.1 * r * (0.45 + 0.55 * growTo[k])); return { scale: s, x: box.x + box.w / 2 - x * s, y: box.y + box.h - y * s }; };
     // Between two views, zooming about the place both share.
     me.between = function (a, b, k) {
       if (k <= 0) return a; if (k >= 1) return b; var s = Math.exp(Math.log(a.scale) + (Math.log(b.scale) - Math.log(a.scale)) * k), share = Math.abs(Math.log(a.scale / b.scale)) < 0.05 ? k : (1 / a.scale - 1 / s) / (1 / a.scale - 1 / b.scale), px = W / 2, py = H / 2;
@@ -179,7 +217,7 @@
     me.first = function (n, from) { bed0 = surahs.indexOf(n); near0 = from || 1; };
     me.due = function (list) { due = {}; list.forEach(function (n) { due[n] = true; }); place(); };
     /** Where a bed is on screen, seen from a view. */
-    me.box = function (n, v) { var b = beds[surahs.indexOf(n)]; return { x: b.x * v.scale + v.x, y: b.y * v.scale + v.y, w: b.width * v.scale, h: b.height * v.scale }; };
+    me.box = function (n, v) { var b = goal(surahs.indexOf(n)); return { x: b.x * v.scale + v.x, y: b.y * v.scale + v.y, w: b.width * v.scale, h: b.height * v.scale }; };
     me.open = function (n, amount) { opened = n ? surahs.indexOf(n) : -1; dimTo = n ? amount : 0; kick(); };
     me.light = function (tone) { nightTo = tone === 'night' ? 0 : 1; kick(); };
     // A new skin: the trees sink, the ground takes its colour, and the new ones come up outwards from the middle of the view. Its plants are drawn meanwhile, one a frame.
@@ -199,7 +237,7 @@
     /** Where the mouse is. Trees lean away from it. */
     me.hand = function (x, y, on) { if (on) { handTo = [x, y, 1]; } else handTo = [handTo[0], handTo[1], 0]; kick(); };
     /** The surah whose bed is here, and where that bed is on screen. */
-    me.at = function (x, y) { if (y < roof || x < wall - 20) return null; var u = (x - cam.x) / cam.scale, v = (y - cam.y) / cam.scale; for (var i = 0; i < beds.length; i++) { var b = beds[i]; if (u >= b.x && u <= b.x + b.width && v >= b.y && v <= b.y + b.height) return { surah: surahs[i], x: b.x * cam.scale + cam.x, y: b.y * cam.scale + cam.y, w: b.width * cam.scale, h: b.height * cam.scale }; } return null; };
+    me.at = function (x, y) { if (y < roof || x < wall - 20) return null; var u = (x - cam.x) / cam.scale, v = (y - cam.y) / cam.scale; for (var i = 0; i < beds.length; i++) { var b = beds[i]; if (clear[i] < 0.5) continue; if (u >= b.x && u <= b.x + b.width && v >= b.y && v <= b.y + b.height) return { surah: surahs[i], x: b.x * cam.scale + cam.x, y: b.y * cam.scale + cam.y, w: b.width * cam.scale, h: b.height * cam.scale }; } return null; };
     me.resize = function (box) { var changed = size(), b = box(W, H), same = area && ['x', 'y', 'w', 'h'].every(function (k) { return Math.abs(area[k] - b[k]) < 1 && (!b.plots || k === 'x' || k === 'y' || Math.abs(area.plots[k] - b.plots[k]) < 1); }); if (!changed && same) return false; area = b; layout(); kick(); return true; };
 
     // ---------- Each frame ----------
@@ -226,6 +264,9 @@
       function lay(halo) { if (a0 < 0) return; f1('halo', halo); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, a1 - a0); }
       if (q > 0.5) lay(1); lay(0); if (q < 0.5) lay(1);
       if (!calm() && opts.air !== false) air(t, q, S, use);
+      // One star where the four parts meet.
+      var lit4 = opts.four && centre ? ease((way.at - 0.6) / 0.4) : 0, sx = lit4 && centre.x * cam.scale + cam.x, sy = lit4 && centre.y * cam.scale + cam.y, sr = lit4 && Math.min(17, 17 * cam.scale * zoomed) * (W < 700 ? 0.8 : 1);
+      if (lit4 && sy > roof && sx > wall && sx < W + 40 && sy < H + 40) { var c4 = blend('fresh'); bits.set([sx, sy, sr * 1.7, sr * 1.7, -1, 0.16 * lit4, 0, q < 0.5 ? 1 : 0, c4[0], c4[1], c4[2]], 0); bits.set([sx, sy, sr * 64 / 58, sr * 64 / 58, 8, (0.75 - 0.15 * q) * lit4, 0, 0, c4[0], c4[1], c4[2]], 11); use('bits'); gl.bindVertexArray(vao.bits); gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bits); gl.bufferData(gl.ARRAY_BUFFER, bits.subarray(0, 22), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 2); }
     }
     // Fireflies at night, motes and petals by day, and a few birds now and then.
     function air(t, q, S, use) {
@@ -253,6 +294,8 @@
       if (skinTo !== skin) turn(dt, still); else if (swell < 1) swell = Math.min(1, swell + dt / 260); else if (made[nightTo] === true || still) night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 420)); else { var i = made[nightTo] || 0; part(nightTo, i); made[nightTo] = i === 8 ? true : i + 1; }
       web = near(web, skinTo === skin ? 1 : 0, still ? 1 : 1 - Math.exp(-dt / 160)); corner = near(corner, SKINS[skinTo].corner, still ? 1 : 1 - Math.exp(-dt / 200)); roof = near(roof, roofTo, quick); wall = near(wall, wallTo, slow); hand = [0, 1, 2].map(function (i) { return near(hand[i], handTo[i], i < 2 && hand[2] < 0.02 ? 1 : 1 - Math.exp(-dt / 110)); }); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
       if (aim) { var k = aimFor ? ease((now - aimAt) / aimFor) : 1; cam = me.between(was, aim, k); }
+      if (way.at !== way.to) { var u = clamp((now - way.start) / way.ms); way.at = u >= 1 ? way.to : way.from + (way.to - way.from) * (way.whole ? u : 1 - Math.pow(1 - u, 3)); arrange(); place(); }
+      if (opts.four) { var soils = false; for (var b = 0; b < main; b++) { var is = known[surahs[b]] ? 0 : 1; if (bare[b] !== is) { bare[b] = near(bare[b], is, quick); soils = true; } } if (soils) place(); }
       if (pending) { pending = false; planted = total; for (var i = 0; i < total; i++) {
         var j = i * 3, on = live[j], g = grow[i], f = deep[i];
         if (on !== onTo[i] && (still || now >= onAt[i])) { live[j] = still ? onTo[i] : clamp(on + (onTo[i] ? dt / 620 : -dt / 380)); busy = true; }
