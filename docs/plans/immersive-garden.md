@@ -239,3 +239,7 @@ The owner asked for copy that shows and doesn't explain. The rule is at the top 
 - Headings are plain names, and lines that explained, reassured, joked or described the screen are gone from every page except privacy and account deletion, whose wording is unchanged.
 - Skin descriptions are gone: the garden changes as you tap.
 - Hidden text for screen readers, page titles and search descriptions still say what Surūr is.
+
+## v110: the petal logo (25 December 2026)
+
+The owner chose to put the new logo on the site before the app's next build. The header, the icons and the link preview have it now. The email banner and the garden's two views are still held by `NEXT`.

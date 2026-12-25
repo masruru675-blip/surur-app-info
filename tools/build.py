@@ -10,7 +10,7 @@ import math, pathlib, re, html, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 109
+V = 110
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -19,10 +19,10 @@ BASE = "https://surur.app/"
 STORE_URL = "https://apps.apple.com/app/id6842627742"
 RELEASED = False
 
-# What only the app's next build has: the new logo and the garden's view of the whole Qur'an. Held until that build is out.
-# On that day set this to True, raise V, rebuild and commit. The pictures in tools/next/img then take the place of the ones in assets/img.
+# What only the app's next build has: the email banner with the new logo, and the garden's view of the whole Qur'an. Held until that build is out.
+# On that day set this to True, raise V, rebuild and commit. The email banner in tools/next/img then takes the place of the one in assets/img.
 # In a page, {{next}}...{{/next}} is kept only when this is on, and {{now}}...{{/now}} only while it is off.
-# The email banner is one of those pictures, so the app's account emails change at the same moment.
+# The app's account emails load that banner from this site, so they change at the same moment.
 NEXT = False
 PREVIEW = "--next" in sys.argv
 NEXT = NEXT or PREVIEW
@@ -37,7 +37,7 @@ def held(text):
 
 
 # The mark beside the name in the header, drawn by tools/logo-from-app.py.
-MARK = (ROOT / "tools/next/mark.svg").read_text(encoding="utf-8").strip() if NEXT else ""
+MARK = (ROOT / "tools/mark.svg").read_text(encoding="utf-8").strip()
 
 LINKS = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"), ("faq.html", "Questions"),
          ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
@@ -210,8 +210,8 @@ def page(name, meta, body):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Surūr. Keep your hifdh alive. The app’s Today screen in a garden at night.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="icon" href="assets/img/favicon-32.png?v={V}" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v={V}">
 <link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/skins.css?v={V}">
