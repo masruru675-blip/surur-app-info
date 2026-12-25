@@ -10,7 +10,7 @@ import math, pathlib, re, html, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 110
+V = 111
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -19,11 +19,9 @@ BASE = "https://surur.app/"
 STORE_URL = "https://apps.apple.com/app/id6842627742"
 RELEASED = False
 
-# What only the app's next build has: the email banner with the new logo, and the garden's view of the whole Qur'an. Held until that build is out.
-# On that day set this to True, raise V, rebuild and commit. The email banner in tools/next/img then takes the place of the one in assets/img.
-# In a page, {{next}}...{{/next}} is kept only when this is on, and {{now}}...{{/now}} only while it is off.
-# The app's account emails load that banner from this site, so they change at the same moment.
-NEXT = False
+# For what only the app's next build has: mark it in a page with {{next}}...{{/next}} (and what it replaces with {{now}}...{{/now}}),
+# set this to False, and it is held; `--next` writes a preview with it. Turn it on when that build is out. Nothing is held since build 59.
+NEXT = True
 PREVIEW = "--next" in sys.argv
 NEXT = NEXT or PREVIEW
 OUT = ROOT / "next-preview" if PREVIEW else ROOT
@@ -244,9 +242,6 @@ def main():
     if PREVIEW:
         shutil.rmtree(OUT, ignore_errors=True)
         shutil.copytree(ROOT / "assets", OUT / "assets")
-    if NEXT:
-        for f in (ROOT / "tools/next/img").glob("*"):
-            shutil.copy(f, OUT / "assets/img" / f.name)
     for src in sorted((ROOT / "pages").glob("*.html")):
         raw = held(src.read_text(encoding="utf-8"))
         head, body = raw.split("\n---\n", 1)

@@ -243,3 +243,7 @@ The owner asked for copy that shows and doesn't explain. The rule is at the top 
 ## v110: the petal logo (25 December 2026)
 
 The owner chose to put the new logo on the site before the app's next build. The header, the icons and the link preview have it now. The email banner and the garden's two views are still held by `NEXT`.
+
+## v111: the garden's two views and the email banner (25 December 2026)
+
+The app's build 59 (0.20.0) is on TestFlight, so everything held is live: the "Your garden" screen, the same view in the phone on How it works, and the petals on the account emails' banner. Layout, skins and cycle data were rebuilt from that build and came out unchanged. In Safari on the iPhone 17 simulator the glide between the views ran at 60 frames a second (longest frame 20 ms).

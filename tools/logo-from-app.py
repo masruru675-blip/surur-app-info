@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the site's logo pictures from the app's own icon, into assets/img. The email banner goes to tools/next/img, held until the app's next build is out.
+"""Draws the site's logo pictures from the app's own icon, into assets/img.
 
 Run from the repository root when the app's icon changes:  python3 tools/logo-from-app.py [path to the app]
 It reads the app's assets/icon.png and scripts/render-icon.py. The mark beside the name in the header is written as tools/mark.svg.
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / "surur").resolve()
-OUT, HELD = ROOT / "assets/img", ROOT / "tools/next/img"
+OUT = ROOT / "assets/img"
 FONT = APP / "node_modules/@expo-google-fonts/literata/600SemiBold/Literata_600SemiBold.ttf"
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("render_icon", APP / "scripts/render-icon.py")
@@ -73,10 +73,9 @@ def lockup(name, clean, middle, size, colour, quality):
     petals = mark(side)
     image.paste(petals, (start, round(middle - side / 2)), petals)
     pen.text((start + side + gap - left, middle + cap / 2), "Surūr", font=font, anchor="ls", fill=colour)
-    image.save((HELD if name.startswith("email") else OUT) / name, quality=quality, optimize=True, progressive=name.startswith("email"))
+    image.save(OUT / name, quality=quality, optimize=True, progressive=name.startswith("email"))
 
 
-HELD.mkdir(parents=True, exist_ok=True)
 icon = Image.open(APP / "assets/icon.png").convert("RGB")
 for name, size in (("apple-touch-icon.png", 180), ("icon-128.png", 128), ("favicon-32.png", 32)):
     # Small sizes come in closer, so the petals still read in a browser tab.
@@ -97,4 +96,4 @@ def path(k):
 # Beside the name the petals take the skin's own colour, from faded to full, so the mark reads on every ground by day and by night.
 petals = "".join(f'<path d="{path(k)}" opacity="{0.35 + 0.65 * k / (app.PETALS - 1):.2f}"/>' for k in range(app.PETALS))
 (ROOT / "tools/mark.svg").write_text(f'<svg class="petals" viewBox="{EDGE} {EDGE} {100 - 2 * EDGE} {100 - 2 * EDGE}" aria-hidden="true">{petals}</svg>\n')
-print("wrote the icons and link-preview.jpg to assets/img, tools/mark.svg, and the held email banner to tools/next/img")
+print("wrote the icons, link-preview.jpg and email-banner.jpg to assets/img, and tools/mark.svg")
