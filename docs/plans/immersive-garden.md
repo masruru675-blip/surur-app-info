@@ -247,3 +247,10 @@ The owner chose to put the new logo on the site before the app's next build. The
 ## v111: the garden's two views and the email banner (25 December 2026)
 
 The app's build 59 (0.20.0) is on TestFlight, so everything held is live: the "Your garden" screen, the same view in the phone on How it works, and the petals on the account emails' banner. Layout, skins and cycle data were rebuilt from that build and came out unchanged. In Safari on the iPhone 17 simulator the glide between the views ran at 60 frames a second (longest frame 20 ms).
+
+## v112: swiping on phones works again (25 December 2026)
+
+- What was done: v109 added a counter named `turn` for the opening's returning colour.
+- Expected: a swipe moves one screen.
+- What happened: `turn` was already the function that handles swipes, so on phones every swipe failed from v109 to v111. Desktop used other code and kept working.
+- Fix: the counter is `revival`, and `tools/build.py` now stops if a script declares a name twice. Before publishing a change to `assets/home.js`, swipe through the page by touch; jumping with `__home.at()` skips the swipe code.

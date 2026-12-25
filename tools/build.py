@@ -10,7 +10,7 @@ import math, pathlib, re, html, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 111
+V = 112
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -237,7 +237,31 @@ def page(name, meta, body):
 """
 
 
+def names_once():
+    """Stops the build if a script declares the same name twice at its top level: the later one silently replaces the other (it stopped swiping on phones in v109 to v111)."""
+    for f in sorted((ROOT / "assets").glob("*.js")):
+        names = []
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if m := re.match(r"  (?:async )?function (\w+)", line):
+                names.append(m[1])
+            elif m := re.match(r"  (?:var|let|const) (.*)", line):
+                text = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"", "0", m[1])
+                depth, top = 0, ""
+                for c in text:  # what stands outside any bracket
+                    depth += c in "([{"
+                    if depth == 0:
+                        top += c
+                    depth -= c in ")]}"
+                    if c == ";" and depth == 0:
+                        break
+                names += re.findall(r"(?:^|,)\s*(\w+)\s*(?==|,|;|$)", top)
+        twice = sorted({n for n in names if names.count(n) > 1})
+        if twice:
+            sys.exit(f"{f.name} declares a name twice: {', '.join(twice)}")
+
+
 def main():
+    names_once()
     listed = []
     if PREVIEW:
         shutil.rmtree(OUT, ignore_errors=True)
