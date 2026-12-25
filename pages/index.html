@@ -1,19 +1,17 @@
-{"title": "Surūr: hifdh tracker and Qur’an revision planner for iPhone", "card": "Surūr: keep your hifdh alive", "card_text": "Tell it what you know. It works out what to revise each day.", "description": "A hifdh (hifz) tracker for iPhone and iPad. Tell Surūr what you’ve memorised and it works out your Qur’an revision day by day. Share it with a buddy, teacher or class.", "schema": [{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "{{BASE}}#site", "name": "Surūr", "alternateName": ["Surur", "surur.app"], "url": "{{BASE}}", "inLanguage": "en-GB"}, {"@type": "MobileApplication", "@id": "{{BASE}}#app", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationalApplication", "operatingSystem": "iOS 16.4, iPadOS 16.4", "description": "A hifdh (hifz) tracker for iPhone and iPad. It records Qur’an memorisation, revision and recitation, plans revision, and can share progress with a buddy or a class.", "url": "{{BASE}}", "image": "{{BASE}}assets/img/link-preview.jpg", "screenshot": ["{{BASE}}assets/img/app-today.jpg", "{{BASE}}assets/img/app-progress.jpg"], "installUrl": "{{STORE_URL}}", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}]}
+{"title": "Surūr: hifdh tracker and Qur’an revision planner for iPhone", "card": "Surūr: keep your hifdh alive", "card_text": "Hifdh tracker for iPhone and iPad.", "description": "A hifdh (hifz) tracker for iPhone and iPad. Tell Surūr what you’ve memorised and it works out your Qur’an revision day by day. Share it with a buddy, teacher or class.", "schema": [{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "{{BASE}}#site", "name": "Surūr", "alternateName": ["Surur", "surur.app"], "url": "{{BASE}}", "inLanguage": "en-GB"}, {"@type": "MobileApplication", "@id": "{{BASE}}#app", "name": "Surūr", "alternateName": ["Surur", "Suroor"], "applicationCategory": "EducationalApplication", "operatingSystem": "iOS 16.4, iPadOS 16.4", "description": "A hifdh (hifz) tracker for iPhone and iPad. It records Qur’an memorisation, revision and recitation, plans revision, and can share progress with a buddy or a class.", "url": "{{BASE}}", "image": "{{BASE}}assets/img/link-preview.jpg", "screenshot": ["{{BASE}}assets/img/app-today.jpg", "{{BASE}}assets/img/app-progress.jpg"], "installUrl": "{{STORE_URL}}", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}]}
 ---
   <section class="scene is-hero" data-scene="hero" id="top">
     <div class="words">
       <h1>Keep your<br>hifdh alive</h1>
-      <p>Surūr keeps track of what you know and tells you what to go over today.</p>
       <div class="hero-links">{{STORE_JOIN}}</div>
-      <p class="sr-only">The Today screen in Surūr: New is done, Recent is next with a Record button, and Older follows.</p>
+      <p class="sr-only">Surūr is a hifdh tracker for iPhone and iPad. It keeps a record of what you know and plans your revision. The Today screen: New is done, Recent is next with a Record button, and Older follows.</p>
     </div>
   </section>
 
   <section class="scene is-skin" data-scene="skin" id="skin">
     <div class="words">
-      <h2 class="is-long">Pick a skin for the app</h2>
-      <p data-skin-about aria-live="polite">Midnight blue and lamp gold for the night hours, with orange trees in the garden.</p>
-      <div class="skins" role="radiogroup" aria-label="Skin"><button type="button" role="radio" data-look="qiyam" data-about="Midnight blue and lamp gold for the night hours, with orange trees in the garden." aria-checked="true" aria-label="Qiyam, orange trees"><canvas></canvas><span>Qiyam</span></button><button type="button" role="radio" data-look="ward" data-about="Dusty rose and plum, soft as a pressed flower, with roses in the garden." aria-checked="false" aria-label="Ward, roses"><canvas></canvas><span>Ward</span></button><button type="button" role="radio" data-look="riwaya" data-about="Sand, ink and terracotta like a well-kept notebook, with olive trees in the garden." aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas><span>Riwaya</span></button><button type="button" role="radio" data-look="hajar" data-about="Graphite and brass cut clean like stone, with cypresses in the garden." aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas><span>Hajar</span></button><button type="button" role="radio" data-look="bahr" data-about="Sea glass and deep teal, calm as still water, with palms in the garden." aria-checked="false" aria-label="Bahr, palms"><canvas></canvas><span>Bahr</span></button></div>
+      <h2 class="is-long">Pick a skin</h2>
+      <div class="skins" role="radiogroup" aria-label="Skin"><button type="button" role="radio" data-look="qiyam" aria-checked="true" aria-label="Qiyam, orange trees"><canvas></canvas><span>Qiyam</span></button><button type="button" role="radio" data-look="ward" aria-checked="false" aria-label="Ward, roses"><canvas></canvas><span>Ward</span></button><button type="button" role="radio" data-look="riwaya" aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas><span>Riwaya</span></button><button type="button" role="radio" data-look="hajar" aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas><span>Hajar</span></button><button type="button" role="radio" data-look="bahr" aria-checked="false" aria-label="Bahr, palms"><canvas></canvas><span>Bahr</span></button></div>
       <div class="seg is-tone" role="group" aria-label="Time of day"><button type="button" data-tone-set="day" aria-pressed="false">Day</button><button type="button" data-tone-set="night" aria-pressed="true">Night</button></div>
     </div>
   </section>
@@ -21,7 +19,6 @@
   <section class="scene is-know" data-scene="know" id="start">
     <div class="words">
       <h2>Which juz do you know?</h2>
-      <p>Tap them all, even the rusty ones.</p>
       <div class="juz" role="group" aria-label="The juz you have memorised"><button type="button" data-juz="1" aria-pressed="false" aria-label="Juz 1">1</button><button type="button" data-juz="2" aria-pressed="false" aria-label="Juz 2">2</button><button type="button" data-juz="3" aria-pressed="false" aria-label="Juz 3">3</button><button type="button" data-juz="4" aria-pressed="false" aria-label="Juz 4">4</button><button type="button" data-juz="5" aria-pressed="false" aria-label="Juz 5">5</button><button type="button" data-juz="6" aria-pressed="false" aria-label="Juz 6">6</button><button type="button" data-juz="7" aria-pressed="false" aria-label="Juz 7">7</button><button type="button" data-juz="8" aria-pressed="false" aria-label="Juz 8">8</button><button type="button" data-juz="9" aria-pressed="false" aria-label="Juz 9">9</button><button type="button" data-juz="10" aria-pressed="false" aria-label="Juz 10">10</button><button type="button" data-juz="11" aria-pressed="false" aria-label="Juz 11">11</button><button type="button" data-juz="12" aria-pressed="false" aria-label="Juz 12">12</button><button type="button" data-juz="13" aria-pressed="false" aria-label="Juz 13">13</button><button type="button" data-juz="14" aria-pressed="false" aria-label="Juz 14">14</button><button type="button" data-juz="15" aria-pressed="false" aria-label="Juz 15">15</button><button type="button" data-juz="16" aria-pressed="false" aria-label="Juz 16">16</button><button type="button" data-juz="17" aria-pressed="false" aria-label="Juz 17">17</button><button type="button" data-juz="18" aria-pressed="false" aria-label="Juz 18">18</button><button type="button" data-juz="19" aria-pressed="false" aria-label="Juz 19">19</button><button type="button" data-juz="20" aria-pressed="false" aria-label="Juz 20">20</button><button type="button" data-juz="21" aria-pressed="false" aria-label="Juz 21">21</button><button type="button" data-juz="22" aria-pressed="false" aria-label="Juz 22">22</button><button type="button" data-juz="23" aria-pressed="false" aria-label="Juz 23">23</button><button type="button" data-juz="24" aria-pressed="false" aria-label="Juz 24">24</button><button type="button" data-juz="25" aria-pressed="false" aria-label="Juz 25">25</button><button type="button" data-juz="26" aria-pressed="false" aria-label="Juz 26">26</button><button type="button" data-juz="27" aria-pressed="false" aria-label="Juz 27">27</button><button type="button" data-juz="28" aria-pressed="true" aria-label="Juz 28">28</button><button type="button" data-juz="29" aria-pressed="true" aria-label="Juz 29">29</button><button type="button" data-juz="30" aria-pressed="true" aria-label="Juz 30">30</button></div>
       <p class="out" data-out="know">3 juz</p>
     </div>
@@ -29,8 +26,7 @@
 
   <section class="scene is-today" data-scene="today">
     <div class="words">
-      <h2>Here’s your revision for today</h2>
-      <p data-from>It’s from the juz you picked, and the rest is spread over the days after.</p>
+      <h2>Today’s revision</h2>
       <p class="out" data-out="today">3 juz in 7 days</p>
       <p class="plain" data-out="passage"></p>
     </div>
@@ -39,7 +35,7 @@
   <section class="scene is-garden" data-scene="garden" id="grow">
     <div class="words">
       <h2>Every ayah gets a <span data-word="one">tree</span></h2>
-      <p>Leave it a month and it fades. We’ve all got a surah like that, and the colour comes back when you revise it.</p>
+      <p class="sr-only">Its colour fades over about a month and comes back when you revise it.</p>
       <p class="out" data-out="garden">Al‑Mulk: 30 of 30 ayahs</p>
       <button type="button" class="act" data-act="revise">Revise</button>
     </div>
@@ -49,7 +45,7 @@
   <section class="scene is-views" data-scene="views" id="views">
     <div class="words">
       <h2>Now step back</h2>
-      <p class="two" aria-live="polite"><span data-way-say="0">These are all the surahs you know. The garden opens here, and the pale ones are the ones you haven’t been to in a while.</span><span data-way-say="1">It’s the same <span data-word="many">trees</span>, now standing where they belong in the whole Qur’an. Tap a part of it to go closer.</span></p>
+      <p class="sr-only" aria-live="polite"><span data-way-say="0">The surahs you know.</span><span data-way-say="1">The same <span data-word="many">trees</span>, in their places in the whole Qur’an.</span></p>
       <div class="seg" role="group" aria-label="View of the garden"><button type="button" data-way="0" aria-pressed="true">What you know</button><button type="button" data-way="1" aria-pressed="false">The whole Qur’an</button></div>
     </div>
   </section>
@@ -57,17 +53,16 @@
 
   <section class="scene is-end" data-scene="end" id="explore">
     <div class="words">
-      <h2>Have a look round</h2>
-      <p>Each bed is a different part of the app, so tap whichever one you fancy.</p>
+      <h2>Look round</h2>
       <div class="hero-links">{{STORE_JOIN}}</div>
       {{STORE_QR}}
     </div>
     <div class="spots">
-      <article class="spot" data-spot="today"><h2 tabindex="-1">Today</h2><p>You’ll get your new passage, what you learned lately and something older. If one was weak or you missed a day, that’s waiting here too.</p></article>
-      <article class="spot" data-spot="recording"><h2 tabindex="-1">Recording</h2><p>Find the page in your own muṣḥaf and save it. It works offline as well, for when the masjid has no signal.</p></article>
-      <article class="spot" data-spot="progress"><h2 tabindex="-1">Progress</h2><p>See how much you know and which juz you’ve been quietly avoiding, then print a report for your teacher.</p></article>
-      <article class="spot" data-spot="garden"><h2 tabindex="-1">Garden</h2><p>Open any surah to see when you last went over it, and revise it from there.</p></article>
-      <article class="spot" data-spot="buddies"><h2 tabindex="-1">Buddies</h2><p>A friend can approve what you’ve read to them, and you can go and look round each other’s gardens.</p></article>
-      <article class="spot" data-spot="classes"><h2 tabindex="-1">Classes</h2><p>If you teach, you can see what all your students did this week in one place. They agree to what you’ll see before they join.</p></article>
+      <article class="spot" data-spot="today"><h2 tabindex="-1">Today</h2><p class="sr-only">Your new passage, recent pages, weak revisions and a share of everything older.</p></article>
+      <article class="spot" data-spot="recording"><h2 tabindex="-1">Recording</h2><p>Works offline.</p></article>
+      <article class="spot" data-spot="progress"><h2 tabindex="-1">Progress</h2><p>With a printable report.</p></article>
+      <article class="spot" data-spot="garden"><h2 tabindex="-1">Garden</h2><p class="sr-only">Open any surah to see when you last revised it, and record it from there.</p></article>
+      <article class="spot" data-spot="buddies"><h2 tabindex="-1">Buddies</h2><p>You each choose what the other sees.</p></article>
+      <article class="spot" data-spot="classes"><h2 tabindex="-1">Classes</h2><p>Students agree before anything is shared.</p></article>
     </div>
   </section>

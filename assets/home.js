@@ -27,7 +27,7 @@
     var l = list(); held.fill(0); (l.length ? l : EXAMPLE).forEach(function (j) { var r = Q.juzRange(j); held.fill(1, r[0], r[1] + 1); });
     plan = C.plan(l.length ? l : EXAMPLE); done = 0; closer = false; poses = {}; if (!l.length) held.fill(0);
     cells.forEach(function (c) { c.setAttribute('aria-pressed', known[+c.dataset.juz] ? 'true' : 'false'); });
-    var many = l.length || EXAMPLE.length; out('know', l.length ? many + ' juz, ' + plan.pages + ' of 604 pages' : 'None yet'); el('[data-from]').textContent = l.length ? 'It’s from the juz you picked, and the rest is spread over the days after.' : 'An example with the last 3 juz.'; keep(); fill();
+    var many = l.length || EXAMPLE.length; out('know', l.length ? many + ' juz, ' + plan.pages + ' of 604 pages' : 'None yet'); keep(); fill();
   }
   // Which surahs have a bed of their own in `what you know`. The rest is bare ground, seen in the whole Qur'an.
   function keep() {
@@ -63,7 +63,7 @@
     el('[data-ring]').innerHTML = h; el('[data-of]').textContent = 'of ' + N; all('[data-size]', plan.today.pages + ' pages'); all('[data-passage]', plan.today.name); all('[data-held]', plan.name); all('[data-held-size]', plan.pages + ' pages');
     plan.next.forEach(function (d, i) { el('[data-size' + (i + 2) + ']').textContent = d.pages + ' pages'; el('[data-passage' + (i + 2) + ']').textContent = d.name; }); out('passage', 'Today: ' + plan.today.name + ', ' + plan.today.pages + ' pages.'); mark();
   }
-  function mark() { cycle.classList.toggle('is-done', !!done); el('[data-share]').textContent = (done ? Math.round(100 / plan.days) : 0) + '%'; var l = list().length || EXAMPLE.length; out('today', done ? 'Day 1 of ' + plan.days + ' done' : l + ' juz in ' + plan.days + ' days'); }
+  function mark() { cycle.classList.toggle('is-done', !!done); el('[data-share]').textContent = (done ? Math.round(100 / plan.days) : 0) + '%'; var l = list().length; out('today', done ? 'Day 1 of ' + plan.days + ' done' : (l ? l : 'Example: ' + EXAMPLE.length) + ' juz in ' + plan.days + ' days'); }
   el('[data-act="record"]').addEventListener('click', function () {
     if (done) return; done = S.clock(); mark(); say('Recorded. ' + plan.today.name + ' revised today.');
     var first = plan.today.ranges[0][0], wait = S.calm() ? 0 : wide ? 250 : 900, many = plan.today.ranges.reduce(function (s, r) { return s + r[1] - r[0] + 1; }, 0), at = 0;
@@ -91,8 +91,23 @@
   function plots() { return w.beds(PLOT, PLOT + 5, room('end')); }
   var visited = [];
   function tend() { for (var i = 0; i < 6; i++) w.set(PLOT + i, { count: 12, grow: wide ? 0.55 : 0.9, fresh: visited[i] ? 1 : 0.42 }); }
+  // On the opening, up to four pale surahs in plain sight are revised one after another, as on the app's welcome page. It plays once, and stands still with less motion.
+  var turn = 0;
+  function revive() {
+    var mine = ++turn; if (S.calm() || came) return; var v = view.hero(), all4 = [], L = device.offsetLeft, D = device.offsetWidth, top = wide ? 116 : room('hero').y; /* on a wide screen, room for the name under the bar */
+    for (var n = 1; n <= 114; n++) if (held[Q.START[n - 1]]) {
+      var r = w.box(n, v), x = Math.max(0, r.x), X = Math.min(VW, r.x + r.w), free = r.y < top || r.y + r.h > VH - (wide ? 10 : 60) ? 0 : wide ? Math.max(0, X - Math.max(x, L + D)) : Math.max(0, Math.min(X, L) - x) + Math.max(0, X - Math.max(x, L + D));
+      if (free > r.w * (wide ? 0.95 : 0.45) && Q.AYAHS[n - 1] > 7) all4.push({ n: n, x: r.x + r.w / 2, y: Math.round(r.y), r: r });
+    }
+    var rows = all4.map(function (b) { return b.y; }).filter(function (y, i, l) { return l.indexOf(y) === i; }).sort(function (a, b) { return a - b; }), four = [], from = wide ? L + D : 0;
+    for (var i = 0; rows.length && i < 4; i++) { var aim = from + (VW - from) * (i % 2 ? 0.75 : 0.25), row = rows[Math.min(rows.length - 1, Math.floor((i + 0.5) * rows.length / 4))], best = all4.filter(function (b) { return b.y === row && four.indexOf(b) < 0; }).sort(function (a, b) { return Math.abs(a.x - aim) - Math.abs(b.x - aim); })[0]; if (best) four.push(best); }
+    four.forEach(function (b, i) {
+      w.set(b.n, { fresh: 0.04 });
+      setTimeout(function () { if (mine !== turn || name !== 'hero') return; w.set(b.n, { fresh: 1, ms: 1500 }); if (wide) { tag(b.n, b.r); setTimeout(function () { if (mine === turn && shown === b.n) hush(); }, 2000); } }, 2000 + i * 2400);
+    });
+  }
   var enter = {
-    hero: function () { plant(); }, skin: function () { plant(); w.set(0, { on: function (i) { return held[i] || i >= Q.juzRange(28)[0]; }, grow: S.growth(60), fresh: 1 }); }, know: function () { plant(); }, today: function () { plant(); },
+    hero: function () { plant(); revive(); }, skin: function () { plant(); w.set(0, { on: function (i) { return held[i] || i >= Q.juzRange(28)[0]; }, grow: S.growth(60), fresh: 1 }); }, know: function () { plant(); }, today: function () { plant(); },
     garden: function () { plant(); times = 0; if (came || S.calm()) began -= GROW; revised = began + GROW; w.set(MULK, { count: came || S.calm() ? 30 : 1, grow: grown(), fresh: 1, marks: true, now: scrub && !came }); w.open(MULK, 0.62); },
     views: function () { enter.end(); w.set(0, { on: stands }); w.set(MULK, { marks: false }); }, end: function () { plant(); w.set(MULK, { count: 30, grow: Math.max(0.6, grown()), fresh: 1 }); tend(); }
   };
@@ -180,7 +195,10 @@
   // ---------- Names: point at a bed, or hold a finger on it ----------
   var label = el('.bed-name'), shown = 0, hold = 0, press = null;
   function tell(x, y) {
-    var b = staged && w.at(x, y); if (!b || b.surah > 114 || (wide && PHONE[name] && x < device.offsetLeft + device.offsetWidth)) return hush(); if (b.surah !== shown) { shown = b.surah; label.firstChild.textContent = Q.NAMES[b.surah - 1]; label.lastChild.textContent = Q.ARABIC[b.surah - 1]; }
+    var b = staged && w.at(x, y); if (!b || b.surah > 114 || (wide && PHONE[name] && x < device.offsetLeft + device.offsetWidth)) return hush(); tag(b.surah, b);
+  }
+  function tag(n, b) {
+    if (n !== shown) { shown = n; label.firstChild.textContent = Q.NAMES[n - 1]; label.lastChild.textContent = Q.ARABIC[n - 1]; }
     label.classList.add('is-on'); var half = label.offsetWidth / 2 + 8, top = Math.max(b.y, wide ? 70 : headroom()) - 8; label.style.transform = 'translate(' + Math.round(Math.max(half, Math.min(VW - half, b.x + b.w / 2))) + 'px,' + Math.round(top) + 'px) translate(-50%, -100%)';
   }
   function hush() { shown = 0; label.classList.remove('is-on'); }

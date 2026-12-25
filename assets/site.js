@@ -9,7 +9,7 @@
     [].forEach.call(document.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); if (/^(\w+:|#)/.test(h)) return; h = bare(h); a.setAttribute('href', h + (mark() && h.indexOf('#') < 0 ? '#' : '') + mark()); });
     if (moon) moon.setAttribute('aria-pressed', d.tone === 'day'); var m = document.querySelector('meta[name="theme-color"]'); if (m && sky[d.skin]) m.content = sky[d.skin][d.tone];
     [].forEach.call(document.querySelectorAll('[data-tone-set]'), function (b) { b.setAttribute('aria-pressed', b.dataset.toneSet === d.tone); });
-    [].forEach.call(document.querySelectorAll('[data-look]'), function (b) { b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', b.dataset.look === d.skin); if (b.dataset.about && b.dataset.look === d.skin) document.querySelector('[data-skin-about]').textContent = b.dataset.about; });
+    [].forEach.call(document.querySelectorAll('[data-look]'), function (b) { b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', b.dataset.look === d.skin); });
   }
   // Every plant is a tree but the roses, so the words follow the garden.
   function words() { var w = d.skin === 'ward' ? 'rose' : 'tree'; [].forEach.call(document.querySelectorAll('[data-word]'), function (e) { e.textContent = e.dataset.word === 'one' ? w : w + 's'; }); }

@@ -4,54 +4,46 @@
     <canvas data-garden="mine" data-fill aria-hidden="true"></canvas>
     <div>
       <h1>How Surūr works</h1>
-      <p>You carry on reading from your own muṣḥaf, or to your teacher, and Surūr keeps track of where you’ve got to.</p>
     </div>
   </section>
 
   <section class="row is-tour" id="tour">
     <div>
-      <h2>Have a go</h2>
-      <p>Tap around the phone. Try recording something, then go back to Today and see what’s changed.</p>
+      <h2>Try it</h2>
       <div class="seg" role="group" aria-label="Screen" data-seg="tour"><button type="button" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="record" aria-pressed="false">Record</button><button type="button" data-v="cycle" aria-pressed="false">Cycle</button><button type="button" data-v="progress" aria-pressed="false">Progress</button></div>
       <div class="panes" data-show="today" aria-live="polite">
         <div class="pane" data-pane="today" id="today">
-          <h3>So what am I doing today?</h3>
-          <p>You’ll see your next new passage, then the pages you learned lately, then a bit of everything older. The app calls them New, Recent and Older.</p>
-          <details class="more"><summary>Setting it up</summary><ul class="facts"><li>Tap the juz or surahs you already know, and it’ll suggest a plan for going over them. It only starts when you say so.</li><li>Pick your days, how much new you want, and whether you’re heading towards An‑Naas or back from it.</li><li>Keep your last 5, 10 or 20 pages in Recent.</li><li>Reminders are off until you turn them on. Record something and they stop for the day.</li></ul></details>
+          <h3>Today</h3>
+          <details class="more"><summary>Your plan</summary><ul class="facts"><li>Choose your days, how much new, and which way you’re heading through the Qur’an.</li><li>Recent holds your last 5, 10 or 20 pages.</li><li>Reminders are off until you turn them on, and stop for the day once you record.</li></ul></details>
         </div>
         <div class="pane" data-pane="record" id="record">
-          <h3>Just read to your teacher?</h3>
-          <p>Put it in while it’s still fresh. Surūr will offer to carry on from where you stopped, or you can find the place yourself by surah, juz or page.</p>
-          <details class="more"><summary>Shaky, late or wrong</summary><ul class="facts"><li>Mark a revision Strong or Weak. A weak one comes back on Today three of your days later, and only you see it.</li><li>Forgot to record on Tuesday? Pick the day and time.</li><li>Undo a mistake and everything it changed is worked out again.</li></ul></details>
+          <h3>Record</h3>
+          <details class="more"><summary>Weak, late or wrong</summary><ul class="facts"><li>A revision marked Weak comes back three of your days later. Only you see it.</li><li>Forgot to record? Choose the day and time.</li><li>Undo a record and everything it changed is worked out again.</li></ul></details>
         </div>
         <div class="pane" data-pane="cycle" id="cycle">
-          <h3>The surahs you haven’t touched in a while</h3>
-          <p>Everything older gets shared out over however many days you choose, so even the one you’ve been avoiding gets its turn. You can go by pages a day instead if that’s easier.</p>
-          <details class="more"><summary>Order and missed days</summary><ul class="facts"><li>Go in muṣḥaf order, or start with whatever has waited longest.</li><li>Missed a day? It stays open. Revise it late, spread it over the days left, or add it to today.</li></ul></details>
+          <h3>Cycle</h3>
+          <details class="more"><summary>Order and missed days</summary><ul class="facts"><li>Muṣḥaf order, or longest waiting first.</li><li>A set number of days, or pages a day.</li><li>A missed day stays open. Revise it late, spread it over the days left, or add it to today.</li></ul></details>
         </div>
         <div class="pane" data-pane="garden">
-          <h3>Go on, tap a bed</h3>
-          <p>Each one is a surah you know. Al‑Mulk has an outline because it’s due, so open it and record it from there, and you’ll see its colour come back.</p>
-          {{next}}
-          <p>The middle button at the bottom takes you out to the whole Qur’an, and back again.</p>
-          {{/next}}
+          <h3>Garden</h3>
+          <p>Al‑Mulk is due.</p>
         </div>
         <div class="pane" data-pane="people">
-          <h3>See who else is at it</h3>
-          <p>Add a friend and you can each see what the other has been revising, as long as you’ve both turned it on. If you teach a class, that’s in here too.</p>
+          <h3>Buddies</h3>
+          <p>You each choose what the other sees.</p>
         </div>
         <div class="pane" data-pane="class">
-          <h3>Three records are waiting for you</h3>
-          <p>You’re the teacher now. Approve one, then open This week and you’ll see it turn up in that student’s row.</p>
+          <h3>Classes</h3>
+          <p>Three records to check.</p>
         </div>
         <div class="pane" data-pane="you">
-          <h3>Make it yours</h3>
-          <p>Your plan, your muṣḥaf layout and how the app looks are all kept here. Open Appearance and pick a skin, and this page will change along with it. Or open Existing memorisation, tap a juz and see what comes up.</p>
+          <h3>You</h3>
+          <p>Your plan, your muṣḥaf layout and your skin.</p>
         </div>
         <div class="pane" data-pane="progress" id="progress">
-          <h3>How much do you actually know?</h3>
-          <p>You can count it in ayahs, lines or pages of your own muṣḥaf, and see how long it’s been since you last went over each juz.</p>
-          <details class="more"><summary>Looking back</summary><ul class="facts"><li>See what you’ve memorised or revised this week, this month or since you started.</li><li>The Journal keeps every record, and each passage has its own history.</li></ul></details>
+          <h3>Progress</h3>
+          <p>In ayahs, lines or pages of your own muṣḥaf.</p>
+          <details class="more"><summary>Looking back</summary><ul class="facts"><li>This week, this month or since you started.</li><li>The Journal keeps every record, and each passage has its own history.</li></ul></details>
         </div>
       </div>
     </div>
@@ -60,49 +52,45 @@
 
   <section class="row is-wide" id="kinds">
     <div>
-      <h2>Reading Al‑Kahf on Friday isn’t revision</h2>
-      <p>Well, it can be if you want it to. Surūr keeps the three apart so you can tell what you’ve really gone over.</p>
+      <h2>Three kinds of record</h2>
       <dl class="kinds">
-        <div><canvas class="kind" data-tree="new" aria-hidden="true"></canvas><dt>Memorisation</dt><dd>Ayahs you’ve just learned, which then join your revision.</dd></div>
-        <div><canvas class="kind" data-tree="fresh" aria-hidden="true"></canvas><dt>Revision</dt><dd>Ayahs you already knew and went over again.</dd></div>
-        <div><svg class="kind" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 32C38 25 26 23 14 24V70C26 69 38 71 48 78C58 71 70 69 82 70V24C70 23 58 25 48 32ZM48 32V78"/></svg><dt>Recitation</dt><dd>Anything else you read, and for how long if you want to note it.</dd></div>
+        <div><canvas class="kind" data-tree="new" aria-hidden="true"></canvas><dt>Memorisation</dt><dd>New ayahs</dd></div>
+        <div><canvas class="kind" data-tree="fresh" aria-hidden="true"></canvas><dt>Revision</dt><dd>Ayahs you already know</dd></div>
+        <div><svg class="kind" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 32C38 25 26 23 14 24V70C26 69 38 71 48 78C58 71 70 69 82 70V24C70 23 58 25 48 32ZM48 32V78"/></svg><dt>Recitation</dt><dd>Anything else you read</dd></div>
       </dl>
     </div>
   </section>
 
   <section class="row" id="garden">
     <div>
-      <h2>Al‑Mulk has 30 ayahs, so it gets 30 <span data-word="all">trees</span></h2>
-      <p>Every surah you know has its own bed. The colour is strongest when you’ve just revised it, and it fades over the next month or so.</p>
+      <h2>A <span data-word="one">tree</span> for every ayah</h2>
       <ul class="facts">
-        <li>A <span data-word="one">tree</span> grows on each day you revise its ayah, and it never shrinks.</li>
-        <li>An outline means that surah is due.</li>
-        <li>Open a bed to see when you last went over it, and record it from there.</li>
-        <li>Some of yours stand on Today, Progress and You as well, so you’ll see their colour come back when you save.</li>
+        <li>It grows on each day you revise, and never shrinks.</li>
+        <li>Its colour fades over about five weeks and comes back when you revise.</li>
+        <li>An outline marks a surah that’s due.</li>
       </ul>
-      <h3 id="look">Pick what grows in yours</h3>
-      <div class="skins" role="radiogroup" aria-label="Skin"><button type="button" role="radio" data-look="qiyam" data-about="Midnight blue and lamp gold for the night hours, with orange trees in the garden." aria-checked="true" aria-label="Qiyam, orange trees"><canvas></canvas><span>Qiyam</span></button><button type="button" role="radio" data-look="ward" data-about="Dusty rose and plum, soft as a pressed flower, with roses in the garden." aria-checked="false" aria-label="Ward, roses"><canvas></canvas><span>Ward</span></button><button type="button" role="radio" data-look="riwaya" data-about="Sand, ink and terracotta like a well-kept notebook, with olive trees in the garden." aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas><span>Riwaya</span></button><button type="button" role="radio" data-look="hajar" data-about="Graphite and brass cut clean like stone, with cypresses in the garden." aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas><span>Hajar</span></button><button type="button" role="radio" data-look="bahr" data-about="Sea glass and deep teal, calm as still water, with palms in the garden." aria-checked="false" aria-label="Bahr, palms"><canvas></canvas><span>Bahr</span></button></div>
-      <p class="about" data-skin-about aria-live="polite">Midnight blue and lamp gold for the night hours, with orange trees in the garden.</p>
+      <h3 id="look">Skins</h3>
+      <div class="skins" role="radiogroup" aria-label="Skin"><button type="button" role="radio" data-look="qiyam" aria-checked="true" aria-label="Qiyam, orange trees"><canvas></canvas><span>Qiyam</span></button><button type="button" role="radio" data-look="ward" aria-checked="false" aria-label="Ward, roses"><canvas></canvas><span>Ward</span></button><button type="button" role="radio" data-look="riwaya" aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas><span>Riwaya</span></button><button type="button" role="radio" data-look="hajar" aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas><span>Hajar</span></button><button type="button" role="radio" data-look="bahr" aria-checked="false" aria-label="Bahr, palms"><canvas></canvas><span>Bahr</span></button></div>
     </div>
     <canvas class="beds" data-garden="mine" role="img" aria-label="The garden in Surūr: a bed for each surah of Juz 28 to 30 and three others. Beds revised lately are strong in colour, others are pale, and three are outlined as due."></canvas>
   </section>
 
   <section class="row is-pair">
     <div id="patterns">
-      <h2>The juz you keep skipping</h2>
-      <p>You probably know which one it is already, but Patterns will show you how many times you’ve been through each juz and which has waited longest.</p>
+      <h2>Patterns</h2>
+      <p>How often you’ve been through each juz, and which has waited longest.</p>
     </div>
     <div id="report">
-      <h2>Something to give your teacher</h2>
-      <p>Printable report turns your records into a PDF, so you’re not scrolling through your phone trying to remember what you did last week.</p>
+      <h2>Printable report</h2>
+      <p>A PDF of your own records, for your teacher.</p>
     </div>
   </section>
 
   <section class="row" id="people">
     <div>
-      <h2>Do it with a friend</h2>
-      <p>Add them by username, and you each choose what the other can see. If you’d rather keep things to yourself for now, that’s fine too.</p>
-      <details class="more"><summary>What you can share</summary><ul class="facts"><li>Progress: nothing, your totals, or each session by day as well.</li><li>Activity: which surahs you each memorised or revised, by day, for up to 14 days. It never shows times, amounts, notes or what’s due.</li><li>Garden: go and look round theirs, and let them look round yours.</li><li>Activity and gardens only show while you’ve both turned them on.</li></ul></details>
+      <h2>Buddies</h2>
+      <p>Add someone by username. You each choose what the other sees.</p>
+      <details class="more"><summary>What you can share</summary><ul class="facts"><li>Progress: nothing, your totals, or each session by day as well.</li><li>Activity: which surahs you each memorised or revised, by day, for up to 14 days. It never shows times, amounts, notes or what’s due.</li><li>Garden: visit theirs, and let them visit yours.</li><li>Activity and gardens only show while you’ve both turned them on.</li></ul></details>
       <details class="more"><summary>Checking each other’s work</summary><ul class="facts"><li>Ask one buddy to check your new memorisation, and one your revision.</li><li>Record a session for each other. The other person accepts it or turns it down.</li><li>Your notes stay with you, and you can end or block a connection whenever you like.</li></ul></details>
     </div>
     <div class="panel is-share">
@@ -117,13 +105,13 @@
 
   <section class="row is-pair">
     <div id="classes">
-      <h2>Teach a class?</h2>
-      <p>Invite your students and you can see what each of them did this week, day by day, across every class you teach. They read what you’ll see and agree to it before anything is shared, and they never see each other’s.</p>
-      <details class="more"><summary>For teachers</summary><ul class="facts"><li>Ask to approve records before they count for the class, and everything waiting for you is on one page.</li><li>Open a report for the last 7, 30 or 90 days or the year, and export it to a spreadsheet.</li><li>Post a note to the whole class.</li><li>A student can leave whenever they like, and their records stay theirs.</li></ul></details>
+      <h2>Classes</h2>
+      <p>Each student’s week, across every class you teach. Students agree before anything is shared, and never see each other’s records.</p>
+      <details class="more"><summary>For teachers</summary><ul class="facts"><li>You can choose to approve records before they count for the class.</li><li>Reports for 7, 30 or 90 days or a year, with a spreadsheet export.</li><li>Notes to the whole class.</li><li>Students can leave at any time and keep their records.</li></ul></details>
     </div>
     <div id="offline">
-      <h2>No signal in the masjid?</h2>
-      <p>There’s never any downstairs, so Surūr lets you record anyway. It uploads once you’re back online, with the time you actually did it.</p>
+      <h2>Offline</h2>
+      <p>Record without a signal. It uploads later, with the right time.</p>
       <details class="more"><summary>Your data</summary><ul class="facts"><li>Sync once while signed in, and everyday use works offline after that.</li><li>What’s on your phone is encrypted, and removed when you sign out unless you keep work that hasn’t uploaded.</li><li>Export all of it whenever you want.</li></ul></details>
     </div>
   </section>

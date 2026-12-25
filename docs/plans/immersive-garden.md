@@ -230,3 +230,12 @@ The owner asked for every main feature, without a long line of screens before th
 - Held behind `NEXT` until the next build: the logo, and the garden seen near or whole. Home gets a screen, "Now step back": it opens on the surahs picked, then the same trees travel to their places among all 114. A switch turns it round at any moment, and a tap on a part goes closer. The sample phone's garden and the buddy's garden have the app's middle button.
 - `assets/garden.js` draws both views when it is made with `four: true`. The layout and travel rules come from the app through `tools/garden-from-app.cjs`.
 - `tools/look-from-app.mjs` reads the panel patterns from `src/components/texture-tiles.ts`, where the app moved them.
+
+## v109: show, don't tell (25 December 2026)
+
+The owner asked for copy that shows and doesn't explain. The rule is at the top of `docs/VOICE.md`.
+
+- The opening has only "Keep your hifdh alive" and the App Store line. Around the phone, up to four pale surahs get their colour back one after another (`revive()` in `assets/home.js`), 2.4 seconds apart as on the app's welcome page. On a wide screen each is named in turn. It plays once and doesn't run under Reduce Motion.
+- Headings are plain names, and lines that explained, reassured, joked or described the screen are gone from every page except privacy and account deletion, whose wording is unchanged.
+- Skin descriptions are gone: the garden changes as you tap.
+- Hidden text for screen readers, page titles and search descriptions still say what Surūr is.
