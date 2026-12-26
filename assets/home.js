@@ -166,12 +166,12 @@
   function leave() {
     if (!sky) { sky = document.createElement('div'); sky.className = 'sky'; cv.parentNode.insertBefore(sky, cv); sky.appendChild(cv); for (var n = 0; n < 3; n++) { shots.push(document.createElement('canvas')); shots[n].className = 'shot-of'; shots[n].setAttribute('aria-hidden', 'true'); sky.appendChild(shots[n]); } veil = document.createElement('div'); veil.className = 'veil'; sky.appendChild(veil); }
     var from = pose(name), moving = !!flight; if (moving) { var p = Math.min(1, (performance.now() - flight.start) / flight.ms); from = w.between(flight.from, flight.to, flight.curve(p)); land(); }
-    w.shot(from, shots[0]); left = { view: from, moving: moving, name: name };
+    w.shot(from, shots[0]); left = { view: from, moving: moving, name: name, way: w.spread() };
   }
   function fly() {
     var from = left.view, moving = left.moving, to = pose(name), top = headroom();
     var far = Math.abs(Math.log(to.scale / from.scale)); if (far < 0.01 && Math.hypot(to.x - from.x, to.y - from.y) < 4) { w.look(to, 0); w.roof(top, true); return; }
-    var brisk = name === 'spot' || left.name === 'spot', glide = brisk ? 1300 : 2100 + 350 * far; if (far < 0.6) { w.look(to, glide); w.roof(top); flight = { from: from, to: to, start: performance.now(), ms: glide, curve: ease, moves: [], end: setTimeout(land, glide + 30) }; return; }
+    var brisk = name === 'spot' || left.name === 'spot', glide = brisk ? 1300 : 2100 + 350 * far; if (far < 0.6) { if (moving) w.shot(from); if (left.way !== w.way()) w.glide(w.way(), glide, left.way); /* the beds travel to their new places, instead of being there at once */ w.look(to, glide); w.roof(top); flight = { from: from, to: to, start: performance.now(), ms: glide, curve: ease, moves: [], end: setTimeout(land, glide + 30) }; return; }
     var list = [{ el: shots[0], view: from }], closing = to.scale > from.scale; if (far > 1.7) { list.push({ el: shots[1], view: w.between(from, to, 0.5) }); w.shot(list[1].view, shots[1]); } shots[1].style.display = far > 1.7 ? '' : 'none';
     w.look(to, 0); w.roof(top, true); w.shot(to, closing ? shots[2] : null); if (!closing) { var g = shots[2]; g.width = shots[0].width; g.height = shots[0].height; g.getContext('2d').drawImage(shots[0], 0, 0); }
     list.push({ el: closing ? shots[2] : cv, view: to }); list.sort(function (a, b) { return a.view.scale - b.view.scale; });

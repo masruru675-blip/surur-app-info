@@ -53,11 +53,28 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); show(); });
     others.forEach(function (o) { io.observe(o); }); document.addEventListener('scene', show);
   }
+  // What folds open, and a card whose tabs hold more or less, grows and shrinks to its new height instead of jumping there.
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  function stretch(e, from, to, then) {
+    if (e.stretching) e.stretching.cancel(); if (!e.animate || still.matches || from === to) { if (then) then(); return; }
+    e.style.overflow = 'hidden'; var a = e.stretching = e.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 340, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+    a.onfinish = function () { e.stretching = null; e.style.overflow = ''; if (then) then(); }; a.oncancel = function () { e.style.overflow = ''; };
+  }
+  [].forEach.call(document.querySelectorAll('details'), function (d) {
+    var group = d.getAttribute('name'), head = d.querySelector('summary'); d.removeAttribute('name'); if (group) d.dataset.group = group; // one open at a time, folded here so the last one can close gently
+    function fold() { d.folding = true; d.classList.add('is-folding'); stretch(d, d.offsetHeight, head.offsetHeight + d.offsetHeight - d.clientHeight, function () { d.open = d.folding = false; d.classList.remove('is-folding'); }); }
+    d.fold = fold;
+    head.addEventListener('click', function (e) {
+      e.preventDefault(); if (d.open && !d.folding) return fold();
+      if (group) [].forEach.call(document.querySelectorAll('details[data-group="' + group + '"]'), function (o) { if (o !== d && o.open && !o.folding) o.fold(); });
+      var from = d.offsetHeight; if (d.stretching) { d.stretching.cancel(); d.stretching = null; } d.folding = false; d.classList.remove('is-folding'); d.open = true; stretch(d, from, d.offsetHeight);
+    });
+  });
   [].forEach.call(document.querySelectorAll('[data-seg]:not([data-seg="tour"])'), function (seg) {
     var all = [].slice.call(seg.querySelectorAll('button'));
     all.forEach(function (b) { b.addEventListener('click', function () {
       all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      if (seg.dataset.seg === 'share') seg.nextElementSibling.dataset.share = b.dataset.v;
+      if (seg.dataset.seg === 'share') { var card = seg.nextElementSibling, from = card.offsetHeight; if (card.stretching) { card.stretching.cancel(); card.stretching = null; } card.dataset.share = b.dataset.v; stretch(card, from, card.offsetHeight); }
     }); });
   });
   [].forEach.call(document.querySelectorAll('[data-today]'), function (e) { e.textContent = ' \u00b7 ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); });

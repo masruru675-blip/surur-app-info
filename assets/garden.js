@@ -153,8 +153,10 @@
     /** The room each view is laid out for, where it is not the garden's own. */
     me.rooms = function (a, b) { function same(x, y) { return x === y || (x && y && Math.abs(x.w - y.w) < 1 && Math.abs(x.h - y.h) < 1); } if (same(a, nearIn) && same(b, farIn)) return; nearIn = a; farIn = b; if (area) { layout(); kick(); } };
     /** Goes to one view or the other: 0 for what is known, 1 for the whole Qur'an. It can be turned back at any moment. */
-    me.glide = function (to, ms) { if (!opts.four) return; if (!ms || calm()) { var same = way.at === to; way = { at: to, from: to, to: to, start: 0, ms: 0 }; if (area && !same) { arrange(); place(); } } else if (way.to !== to) { var part = Math.abs(to - way.at); way = { at: way.at, from: way.at, to: to, start: clock(), ms: ms * Math.sqrt(part), whole: part > 0.99 }; } kick(); };
+    me.glide = function (to, ms, from) { if (!opts.four) return; if (from !== undefined && ms && !calm()) { way = { at: from, from: from, to: from, start: 0, ms: 0 }; if (area) { arrange(); place(); } } if (!ms || calm()) { var same = way.at === to; way = { at: to, from: to, to: to, start: 0, ms: 0 }; if (area && !same) { arrange(); place(); } } else if (way.to !== to) { var part = Math.abs(to - way.at); way = { at: way.at, from: way.at, to: to, start: clock(), ms: ms * Math.sqrt(part), whole: part > 0.99 }; } kick(); };
     me.way = function () { return way.to; };
+    /** How far the beds have got between the two arrangements. */
+    me.spread = function () { return way.at; };
     /** Either view, filling a room it was laid out for. */
     me.full = function (box) { return { scale: 1 / zoomed, x: box.x, y: box.y }; };
     /** One of the four parts, and the one under a point. */
