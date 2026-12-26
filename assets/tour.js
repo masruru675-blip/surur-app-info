@@ -51,6 +51,7 @@
     var s = shots.progress, all = ranges(function (i) { return known[i]; }), whole = []; for (var j = 1; j <= 30; j++) { var z = Q.juzRange(j), n = 0; for (var i = z[0]; i <= z[1]; i++) n += known[i]; if (n === z[1] - z[0] + 1) whole.push(j); }
     var fig = s.querySelector('.fig'), lines = s.querySelectorAll('.is-sum > p'), tiles = s.querySelectorAll('.tiles > div'), now = left(RECENT.concat(OLDER, extra, open())), day = open().length;
     fig.dataset.count = parseFloat(C.pages(all).replace(/,/g, '')); fig.textContent = C.pages(all); lines[2].textContent = Math.round(count(all) / N * 100) + '% of the Qur’an, ' + whole.length + ' whole juz'; spine(s.querySelector('.spine')); if (T) { var ends = T.along(all); T.stand(s.querySelector('[data-trees]'), ends.map(function (x) { return tree(x[0]); }), { at: ends.map(function (x) { return x[1]; }) }); }
+    if (T) T.picture(s.querySelector('[data-still]'), function (i) { return known[i]; }, tree);
     tiles[0].querySelector('b').textContent = sum(now); tiles[0].querySelector('small').textContent = day ? 'pages, 1 open day included' : 'pages';
     tiles[1].querySelector('b').textContent = (8.6 + fresh).toFixed(1); tiles[3].querySelector('b').textContent = whole.length;
     [].forEach.call(tiles[3].querySelectorAll('.cells i'), function (c, k) { c.className = whole.indexOf(k + 1) >= 0 ? 'is-on' : ''; });
@@ -245,8 +246,8 @@
     days = T.tree(a, false).g; var stage = 'Seedling'; if (!list.some(function (t) { return t.born; })) STAGES.forEach(function (s) { if (days >= S.growth(s[1]) - 1e-6) stage = s[0]; }); put('saved', 'grown', Q.NAMES[n - 1]); put('saved', 'stage', stage); return function () { T.bed(shots.saved.querySelector('[data-trees]'), n, list); };
   }
   function goOn() { var i = stopped[rec.kind], p = place(i); pick({ kind: 'surah', number: p[0], a: i, b: Q.START[Math.min(114, p[0] + 1)] - 1 }, [i, i], true); }
-  // Today is longer than the phone, so it scrolls under its tabs, as in the app.
-  shots.today.firstElementChild.classList.add('rolls', 'has-tabs'); shots.today.appendChild(shots.today.querySelector('.tabs'));
+  // Today and Progress are longer than the phone, so they scroll under their tabs, as in the app.
+  [shots.today, shots.progress].forEach(function (s) { s.firstElementChild.classList.add('rolls', 'has-tabs'); s.appendChild(s.querySelector('.tabs')); });
   // Existing memorisation's Exact ayahs has copies of recording's two pickers.
   var CROSS = shots.type.querySelector('[data-f="close"]').innerHTML;
   ['kinds', 'found'].forEach(function (n) { f('known', 'browse').appendChild(f('place', n).cloneNode(true)); });

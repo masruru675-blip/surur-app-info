@@ -254,3 +254,7 @@ The app's build 59 (0.20.0) is on TestFlight, so everything held is live: the "Y
 - Expected: a swipe moves one screen.
 - What happened: `turn` was already the function that handles swipes, so on phones every swipe failed from v109 to v111. Desktop used other code and kept working.
 - Fix: the counter is `revival`, and `tools/build.py` now stops if a script declares a name twice. Before publishing a change to `assets/home.js`, swipe through the page by touch; jumping with `__home.at()` skips the swipe code.
+
+## v113: the way into the garden, as in build 60 (26 December 2026)
+
+Checked against the app's build 60 (0.21.0). On Today and You the leaf is now a button named Garden. Progress has a picture of the garden that opens it (`picture()` in `assets/app.js`) in place of its leaf, and in the tour that page now scrolls under its tabs. The Goals row on You is still in the app, so it stays; what the app removed was the one on its Your plan page.
