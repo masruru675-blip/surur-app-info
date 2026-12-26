@@ -279,3 +279,5 @@ The owner asked for a critique of every page against a set of professional desig
 - Expected: the garden and the phone.
 - What happened: Safari took the WebGL context away as the page opened. Setting up the garden threw an error, so the page showed only words, for good.
 - Fix: the garden waits, and sets itself up when Safari gives the context back (`setup()` and `built` in `assets/garden.js`). Checked by dropping the context at the start and again mid-page with `WEBGL_lose_context`.
+
+**v116, 26 Dec 2026.** Swiped the live site through in iPhone Safari, both ways, with the app tour and every page. Two faults fixed: on Look round, the bottom of the Progress screen sat behind the Back and Garden buttons, so the phone now shrinks just enough (`--fit`) to end above them, on small phones too; and on Pricing, Free sat lower than Premium. The simulator can't show how smooth the site is on a real iPhone.

@@ -216,7 +216,9 @@
   function spotUnder(k) { var e = spots[k]; return e.offsetTop + e.offsetHeight + 14; }
   function headroom() { return spot < 0 ? unders[cur] || under(cur) : spotUnder(spot); }
   // Beds stop at the words: above them on a phone, to their right on a wide screen.
+  var ENDS = { progress: 506, classes: 460 }; // where these screens' content ends inside the phone
   function edge(first) {
+    var ends = !wide && spot >= 0 && ENDS[spots[spot].dataset.spot]; device.style.setProperty('--fit', ends ? Math.max(0.72, Math.min(1, (VH - 74 - headroom() - 12) / ends)).toFixed(3) : 1); // small enough to end above the buttons
     if (!scrub) w.roof(wide ? 62 : headroom(), first); w.wall(!wide ? (name === 'end' ? VW * 0.45 - 14 : -999) : PHONE[name] ? device.offsetLeft + device.offsetWidth : VW * (name === 'end' ? 0.39 : 0.42), first || scrub, !wide ? 50 : PHONE[name] ? device.offsetWidth + VW * 0.06 : 100);
     if (wide) { device.style.setProperty('--y', '0px'); device.style.setProperty('--cut', '0px'); } else if (PHONE[name]) { var y = headroom() + 12; device.style.setProperty('--y', y - 180 + 'px'); device.style.setProperty('--cut', Math.max(0, y + device.offsetHeight - VH + (name === 'spot' ? 66 : 0)) + 'px'); } // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
   }
