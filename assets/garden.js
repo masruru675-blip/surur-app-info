@@ -103,7 +103,10 @@
     // The same, one plant at a time, so it never holds up a frame.
     function later(day) { if (made[day] === true || skinTo !== skin) return; if (performance.now() - busyAt < 900) { setTimeout(function () { later(day); }, 300); return; } var i = made[day] || 0; part(day, i); made[day] = i === 8 ? true : i + 1; if (i < 8) setTimeout(function () { later(day); }, 90); }
     function tile() { gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, latticeTile(SKINS[skin].plant)); gl.generateMipmap(gl.TEXTURE_2D); }
-    function setup() {
+    // The browser can take the drawing context away at any moment, even while the page opens, and give it back later. Until then nothing is drawn.
+    var built = false;
+    function setup() { built = false; if (gl.isContextLost()) return; try { build(); built = true; } catch (e) { if (!gl.isContextLost()) throw e; } }
+    function build() {
       made = {}; kept = { ground: program(GROUND), beds: program(BEDS), trees: program(TREES), bits: program(BITS) };
       tex = layers(0, 18, SIZE); layers(2, 9, 128); for (var i = 0; i < 8; i++) put(2, i, birdFrame(i)); put(2, 8, star()); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); tile();
@@ -234,6 +237,7 @@
     // ---------- Each frame ----------
     var bits = new Float32Array(11 * 90), drift = Array.from({ length: 20 }, function (_, i) { var r = P.seededRandom(i * 99 + 5); return { x: r(), y: r(), turn: r() * 6.283, size: 0.7 + r() * 0.6 }; }), born = clock();
     function paint(now) {
+      if (!built || gl.isContextLost()) return;
       var t = calm() ? 0 : (now - born) / 1000, q = night, S = SKINS[skin], blend = function (k) { return mix(hue(0, k), hue(1, k), q); }, fresh1 = blend('fresh'), far = calm() ? 1 : 0;
       if (q < 0.999) draw(0); if (q > 0.001) draw(1);
       function use(k) {
@@ -296,8 +300,8 @@
     me.step = function (ms) { for (var t = 0; t < ms; t += 32) { skew += 32; cancelAnimationFrame(raf); raf = 0; tick(); } };
     me.ready = function (tones) { tones.forEach(function (d) { later(d); }); };
     me.state = function () { var on = 0, deepest = 0, tall = 0; for (var i = 0; i < total; i++) if (live[i * 3] > 0.5) { on++; deepest += deep[i]; tall += grow[i]; } return { on: on, fresh: +(deepest / Math.max(1, on)).toFixed(2), grow: +(tall / Math.max(1, on)).toFixed(2), scale: +cam.scale.toFixed(2), day: +night.toFixed(2), px: cv.width }; };
-    me.ok = true; setup();
-    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; }); cv.addEventListener('webglcontextrestored', function () { raf = 0; setup(); place(); kick(); });
+    me.ok = true;
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); built = false; cancelAnimationFrame(raf); raf = 1; }); cv.addEventListener('webglcontextrestored', function () { raf = 0; setup(); place(); kick(); }); setup();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { last = 0; kick(); } }); reduced.addEventListener && reduced.addEventListener('change', kick);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting || !!cv.closest('.is-flying'); if (seen) { last = 0; kick(); } }).observe(cv);
     window.addEventListener('pointerdown', function (e) { if (!seen || (e.target.closest && e.target.closest('a, button, summary'))) return; var r = cv.getBoundingClientRect(); touch = [e.clientX - r.left, e.clientY - r.top, clock()]; }, { passive: true });

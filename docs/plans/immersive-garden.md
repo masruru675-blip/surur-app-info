@@ -272,3 +272,10 @@ The owner asked for a critique of every page against a set of professional desig
 - Fonts are `.woff2`, about a quarter smaller. `tools/lib/brotli.py` lets fontTools write them with Node's brotli, so nothing needs installing.
 - Keyboard: focusing "Skip to content" no longer scrolls the page to the top, and the six beds can be focused only while they are on screen.
 - If a scene fails, the page falls back to ordinary scrolling (`plainly()` in `assets/home.js`).
+
+## v115: the garden comes back if Safari drops it (26 December 2026)
+
+- What was done: opened the site in Safari on the iPhone 17 simulator while the Mac was overloaded.
+- Expected: the garden and the phone.
+- What happened: Safari took the WebGL context away as the page opened. Setting up the garden threw an error, so the page showed only words, for good.
+- Fix: the garden waits, and sets itself up when Safari gives the context back (`setup()` and `built` in `assets/garden.js`). Checked by dropping the context at the start and again mid-page with `WEBGL_lose_context`.
