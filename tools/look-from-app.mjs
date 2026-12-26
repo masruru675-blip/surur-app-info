@@ -51,8 +51,8 @@ import sys
 from fontTools import subset
 app, codes = sys.argv[1], sys.argv[2]
 latin = "U+20-7E,U+A0-FF,U+100-17F,U+1E24,U+1E25,U+1E62,U+1E63,U+1E6C,U+1E6D,U+2010-2015,U+2018-201D,U+2022,U+2026,U+2032,U+203A,U+2192"
-for src, out, uni in [("node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf", "icons.woff", codes), ("node_modules/@expo-google-fonts/newsreader/400Regular/Newsreader_400Regular.ttf", "newsreader-400.woff", latin), ("assets/fonts/SourceSans3-Medium.ttf", "source-sans-3-500.woff", latin)]:
-    subset.main([app + "/" + src, "--unicodes=" + uni, "--flavor=woff", "--layout-features=kern,liga,lnum,pnum,tnum,ccmp,locl,mark", "--output-file=assets/fonts/" + out])
-`, app, ICONS.map((n) => 'U+' + glyphs[n].toString(16)).join(',')], { stdio: 'inherit' });
+for src, out, uni in [("node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf", "icons.woff2", codes), ("node_modules/@expo-google-fonts/newsreader/400Regular/Newsreader_400Regular.ttf", "newsreader-400.woff2", latin), ("assets/fonts/SourceSans3-Medium.ttf", "source-sans-3-500.woff2", latin)]:
+    subset.main([app + "/" + src, "--unicodes=" + uni, "--flavor=woff2", "--layout-features=kern,liga,lnum,pnum,tnum,ccmp,locl,mark", "--output-file=assets/fonts/" + out])
+`, app, ICONS.map((n) => 'U+' + glyphs[n].toString(16)).join(',')], { stdio: 'inherit', env: { ...process.env, PYTHONPATH: 'tools/lib' } });
 fs.copyFileSync(path.join(app, 'assets/fonts/Newsreader-OFL.txt'), 'assets/fonts/Newsreader-OFL.txt');
 console.log('assets/skins.css', fs.statSync('assets/skins.css').size, 'bytes', sky);

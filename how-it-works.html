@@ -13,26 +13,26 @@
 <meta property="og:title" content="How Surūr works: track hifdh and plan Qur’an revision">
 <meta property="og:description" content="Tell Surūr what you’ve memorised and it plans your Qur’an revision day by day. Record hifdh, see each juz, and share with a buddy, teacher or class.">
 <meta property="og:url" content="https://surur.app/how-it-works.html">
-<meta property="og:image" content="https://surur.app/assets/img/link-preview.jpg?v=113">
+<meta property="og:image" content="https://surur.app/assets/img/link-preview.jpg?v=114">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Surūr. Keep your hifdh alive. The app’s Today screen in a garden at night.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/img/favicon-32.png?v=113" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=113">
-<link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/skins.css?v=113">
-<link rel="stylesheet" href="assets/site.css?v=113">
-<link rel="stylesheet" href="assets/app.css?v=113">
-<script src="assets/site.js?v=113" defer></script>
-<script src="assets/quran-data.js?v=113" defer></script>
-<script src="assets/garden-plan.js?v=113" defer></script>
-<script src="assets/garden.js?v=113" defer></script>
-<script src="assets/cycle-data.js?v=113" defer></script>
-<script src="assets/cycle.js?v=113" defer></script>
-<script src="assets/app.js?v=113" defer></script>
-<script src="assets/tour.js?v=113" defer></script>
+<link rel="icon" href="assets/img/favicon-32.png?v=114" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=114">
+<link rel="preload" href="assets/fonts/literata-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/skins.css?v=114">
+<link rel="stylesheet" href="assets/site.css?v=114">
+<link rel="stylesheet" href="assets/app.css?v=114">
+<script src="assets/site.js?v=114" defer></script>
+<script src="assets/quran-data.js?v=114" defer></script>
+<script src="assets/garden-plan.js?v=114" defer></script>
+<script src="assets/garden.js?v=114" defer></script>
+<script src="assets/cycle-data.js?v=114" defer></script>
+<script src="assets/cycle.js?v=114" defer></script>
+<script src="assets/app.js?v=114" defer></script>
+<script src="assets/tour.js?v=114" defer></script>
 </head>
 <body class="sub">
 <a class="skip" href="#main">Skip to content</a>
@@ -197,15 +197,13 @@
 </figure>
   </section>
 
-  <section class="row is-wide" id="kinds">
-    <div>
-      <h2>Three kinds of record</h2>
-      <dl class="kinds">
-        <div><canvas class="kind" data-tree="new" aria-hidden="true"></canvas><dt>Memorisation</dt><dd>New ayahs</dd></div>
-        <div><canvas class="kind" data-tree="fresh" aria-hidden="true"></canvas><dt>Revision</dt><dd>Ayahs you already know</dd></div>
-        <div><svg class="kind" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 32C38 25 26 23 14 24V70C26 69 38 71 48 78C58 71 70 69 82 70V24C70 23 58 25 48 32ZM48 32V78"/></svg><dt>Recitation</dt><dd>Anything else you read</dd></div>
-      </dl>
-    </div>
+  <section class="ledger" id="kinds">
+    <h2>Three kinds of record</h2>
+    <dl>
+      <div><dt><canvas class="kind" data-tree="new" aria-hidden="true"></canvas>Memorisation</dt><dd>New ayahs</dd></div>
+      <div><dt><canvas class="kind" data-tree="fresh" aria-hidden="true"></canvas>Revision</dt><dd>Ayahs you already know</dd></div>
+      <div><dt><svg class="kind" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 32C38 25 26 23 14 24V70C26 69 38 71 48 78C58 71 70 69 82 70V24C70 23 58 25 48 32ZM48 32V78"/></svg>Recitation</dt><dd>Anything else you read</dd></div>
+    </dl>
   </section>
 
   <section class="row" id="garden">
@@ -222,18 +220,34 @@
     <canvas class="beds" data-garden="mine" role="img" aria-label="The garden in Surūr: a bed for each surah of Juz 28 to 30 and three others. Beds revised lately are strong in colour, others are pale, and three are outlined as due."></canvas>
   </section>
 
-  <section class="row is-pair">
-    <div id="patterns">
+  <section class="row is-turned" id="patterns">
+    <div>
       <h2>Patterns</h2>
       <p>How often you’ve been through each juz, and which has waited longest.</p>
     </div>
-    <div id="report">
+    <div class="glimpse" aria-hidden="true"><div class="phone"><div class="clock" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 78 14"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4.500h3V13h-3zM15 2h3v11h-3zM35 2.500c3.200 0 6.200 1.200 8.400 3.300l-1.600 1.700A9.800 9.800 0 0035 4.800c-2.600 0-5 1-6.800 2.700l-1.600-1.700A12.100 12.100 0 0135 2.500zm0 4.300c2 0 3.900.8 5.300 2.100l-1.700 1.700a5.200 5.200 0 00-7.200 0l-1.700-1.700A7.700 7.700 0 0135 6.800zm0 4.200c.8 0 1.500.3 2 .8l-2 2-2-2c.5-.5 1.200-.8 2-.8z"/><rect x="52.500" y="1.500" width="22" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".45"/><rect x="54.300" y="3.300" width="18.400" height="7.900" rx="2.100"/><path d="M76 5.200v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2z" opacity=".5"/></svg></div><div class="shot is-shown is-progress" aria-hidden="true">
+  <div class="step is-on" data-step="1"><p class="back"><i class="i">&#xf229;</i>Progress</p><h3>Patterns</h3><div class="seg-a" style="margin-top:1.2em"><span>3 months</span><span>Year</span><span>All</span></div>
+    <h4 class="sec">Times through</h4><ul class="box-a times"><li style="--k:0">1<span><i style="width:70%"></i></span><em>2.4×</em></li><li style="--k:1" class="is-least">15<span><i style="width:18%"></i></span><em>0.6×</em></li><li style="--k:2">28<span><i style="width:53%"></i></span><em>1.8×</em></li><li style="--k:3">29<span><i style="width:62%"></i></span><em>2.1×</em></li><li style="--k:4">30<span><i style="width:100%"></i></span><em>3.4×</em></li></ul>
+    <h4 class="sec">Last revised</h4><div class="box-a lasts"><i style="--k:1" class="t3">1</i><i style="--k:2">2</i><i style="--k:3">3</i><i style="--k:4">4</i><i style="--k:5">5</i><i style="--k:6">6</i><i style="--k:7">7</i><i style="--k:8">8</i><i style="--k:9">9</i><i style="--k:10">10</i><i style="--k:11">11</i><i style="--k:12">12</i><i style="--k:13">13</i><i style="--k:14">14</i><i style="--k:15" class="t2">15</i><i style="--k:16">16</i><i style="--k:17">17</i><i style="--k:18">18</i><i style="--k:19">19</i><i style="--k:20">20</i><i style="--k:21">21</i><i style="--k:22" class="t2">22</i><i style="--k:23" class="t2">23</i><i style="--k:24">24</i><i style="--k:25">25</i><i style="--k:26">26</i><i style="--k:27">27</i><i style="--k:28" class="t3">28</i><i style="--k:29" class="t3">29</i><i style="--k:30" class="t2">30</i></div></div>
+</div></div></div>
+  </section>
+
+  <section class="row" id="report">
+    <div>
       <h2>Printable report</h2>
-      <p>A PDF of your own records, for your teacher.</p>
+      <p>A PDF of your own records, for your teacher. You can export every record too, whenever you want.</p>
+    </div>
+    <div class="paper" aria-hidden="true">
+      <p class="paper-name">Your progress</p>
+      <p>Surūr progress report<span data-today></span></p>
+      <p>From your records. Corrected records are not counted.</p>
+      <div class="figures"><p><b>72.6 pages</b>Memorised</p><p><b>8.6 pages</b>New in the last 30 days</p><p><b>62.4 pages</b>Revised, counted once</p></div>
+      <h3 role="presentation">By juz</h3>
+      <table role="presentation"><tr><th>Juz</th><th>Memorised</th></tr><tr><td>Juz 1</td><td>1 page</td></tr><tr><td>Juz 2</td><td>0 pages</td></tr><tr><td>Juz 3</td><td>0 pages</td></tr><tr><td>Juz 4</td><td>0 pages</td></tr><tr><td>Juz 5</td><td>0 pages</td></tr></table>
     </div>
   </section>
 
-  <section class="row" id="people">
+  <section class="row is-turned" id="people">
     <div>
       <h2>Buddies</h2>
       <p>Add someone by username. You each choose what the other sees.</p>
@@ -250,17 +264,29 @@
     </div>
   </section>
 
-  <section class="row is-pair">
-    <div id="classes">
+  <section class="row" id="classes">
+    <div>
       <h2>Classes</h2>
       <p>Each student’s week, across every class you teach. Students agree before anything is shared, and never see each other’s records.</p>
       <details class="more"><summary>For teachers</summary><ul class="facts"><li>You can choose to approve records before they count for the class.</li><li>Reports for 7, 30 or 90 days or a year, with a spreadsheet export.</li><li>Notes to the whole class.</li><li>Students can leave at any time and keep their records.</li></ul></details>
     </div>
-    <div id="offline">
-      <h2>Offline</h2>
-      <p>Record without a signal. It uploads later, with the right time.</p>
-      <details class="more"><summary>Your data</summary><ul class="facts"><li>Sync once while signed in, and everyday use works offline after that.</li><li>What’s on your phone is encrypted, and removed when you sign out unless you keep work that hasn’t uploaded.</li><li>Export all of it whenever you want.</li></ul></details>
-    </div>
+    <div class="glimpse" aria-hidden="true"><div class="phone"><div class="clock" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 78 14"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4.500h3V13h-3zM15 2h3v11h-3zM35 2.500c3.200 0 6.200 1.200 8.400 3.300l-1.600 1.700A9.800 9.800 0 0035 4.800c-2.600 0-5 1-6.800 2.700l-1.600-1.700A12.100 12.100 0 0135 2.500zm0 4.300c2 0 3.900.8 5.300 2.100l-1.700 1.700a5.200 5.200 0 00-7.200 0l-1.700-1.700A7.700 7.700 0 0135 6.800zm0 4.200c.8 0 1.500.3 2 .8l-2 2-2-2c.5-.5 1.200-.8 2-.8z"/><rect x="52.500" y="1.500" width="22" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".45"/><rect x="54.300" y="3.300" width="18.400" height="7.900" rx="2.100"/><path d="M76 5.200v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2z" opacity=".5"/></svg></div><div class="shot is-shown is-classes" aria-hidden="true">
+  <p class="back"><i class="i">&#xf229;</i>Back</p><h3>This week</h3>
+  <p class="key-a"><i class="d1"></i>Revision<i class="d2"></i>Memorisation<i class="d3"></i>Both</p>
+  <h4 class="class">Saturday class</h4><p class="cap">Approved records only.</p>
+  <div class="week"><p class="heads"><b></b><span class="days"><small>M</small><small>T</small><small>W</small><small>T</small><small>F</small><small>S</small><small>S</small></span></p><p style="--r:0" data-who="yusuf"><b>Yusuf</b><span class="days"><i class="d1" style="--k:0"></i><i class="d3" style="--k:1"></i><i class="d1" style="--k:2"></i><i class="d0" style="--k:3"></i><i class="d1" style="--k:4"></i><i class="d2" style="--k:5"></i><i class="d1" style="--k:6"></i></span></p><p style="--r:1" data-who="aisha"><b>Aisha</b><span class="days"><i class="d3" style="--k:0"></i><i class="d1" style="--k:1"></i><i class="d1" style="--k:2"></i><i class="d1" style="--k:3"></i><i class="d0" style="--k:4"></i><i class="d3" style="--k:5"></i><i class="d1" style="--k:6"></i></span></p><p style="--r:2" data-who="ibrahim"><b>Ibrahim</b><span class="days"><i class="d0" style="--k:0"></i><i class="d1" style="--k:1"></i><i class="d0" style="--k:2"></i><i class="d2" style="--k:3"></i><i class="d1" style="--k:4"></i><i class="d1" style="--k:5"></i><i class="d0" style="--k:6"></i></span></p></div>
+  <h4 class="class">Evening class</h4>
+  <div class="week"><p class="heads"><b></b><span class="days"><small>M</small><small>T</small><small>W</small><small>T</small><small>F</small><small>S</small><small>S</small></span></p><p style="--r:3" data-who="khadija"><b>Khadija</b><span class="days"><i class="d1" style="--k:0"></i><i class="d1" style="--k:1"></i><i class="d3" style="--k:2"></i><i class="d1" style="--k:3"></i><i class="d1" style="--k:4"></i><i class="d0" style="--k:5"></i><i class="d1" style="--k:6"></i></span></p><p style="--r:4" data-who="bilal"><b>Bilal</b><span class="days"><i class="d2" style="--k:0"></i><i class="d0" style="--k:1"></i><i class="d1" style="--k:2"></i><i class="d1" style="--k:3"></i><i class="d3" style="--k:4"></i><i class="d1" style="--k:5"></i><i class="d0" style="--k:6"></i></span></p><p style="--r:5" data-who="zaynab"><b>Zaynab</b><span class="days"><i class="d1" style="--k:0"></i><i class="d3" style="--k:1"></i><i class="d0" style="--k:2"></i><i class="d1" style="--k:3"></i><i class="d1" style="--k:4"></i><i class="d1" style="--k:5"></i><i class="d2" style="--k:6"></i></span></p></div>
+</div></div></div>
+  </section>
+
+  <section class="ledger" id="offline">
+    <h2>Offline</h2>
+    <dl>
+      <div><dt>Recording</dt><dd>Record without a signal. It uploads later, with the right time.</dd></div>
+      <div><dt>Signing in</dt><dd>Sync once while signed in, and everyday use works offline after that.</dd></div>
+      <div><dt>On your phone</dt><dd>What’s stored is encrypted, and removed when you sign out unless you keep work that hasn’t uploaded.</dd></div>
+    </dl>
   </section>
 
   <section class="end">

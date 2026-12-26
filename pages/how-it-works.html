@@ -50,15 +50,13 @@
     {{TOUR}}
   </section>
 
-  <section class="row is-wide" id="kinds">
-    <div>
-      <h2>Three kinds of record</h2>
-      <dl class="kinds">
-        <div><canvas class="kind" data-tree="new" aria-hidden="true"></canvas><dt>Memorisation</dt><dd>New ayahs</dd></div>
-        <div><canvas class="kind" data-tree="fresh" aria-hidden="true"></canvas><dt>Revision</dt><dd>Ayahs you already know</dd></div>
-        <div><svg class="kind" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 32C38 25 26 23 14 24V70C26 69 38 71 48 78C58 71 70 69 82 70V24C70 23 58 25 48 32ZM48 32V78"/></svg><dt>Recitation</dt><dd>Anything else you read</dd></div>
-      </dl>
-    </div>
+  <section class="ledger" id="kinds">
+    <h2>Three kinds of record</h2>
+    <dl>
+      <div><dt><canvas class="kind" data-tree="new" aria-hidden="true"></canvas>Memorisation</dt><dd>New ayahs</dd></div>
+      <div><dt><canvas class="kind" data-tree="fresh" aria-hidden="true"></canvas>Revision</dt><dd>Ayahs you already know</dd></div>
+      <div><dt><svg class="kind" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 32C38 25 26 23 14 24V70C26 69 38 71 48 78C58 71 70 69 82 70V24C70 23 58 25 48 32ZM48 32V78"/></svg>Recitation</dt><dd>Anything else you read</dd></div>
+    </dl>
   </section>
 
   <section class="row" id="garden">
@@ -75,18 +73,30 @@
     <canvas class="beds" data-garden="mine" role="img" aria-label="The garden in Surūr: a bed for each surah of Juz 28 to 30 and three others. Beds revised lately are strong in colour, others are pale, and three are outlined as due."></canvas>
   </section>
 
-  <section class="row is-pair">
-    <div id="patterns">
+  <section class="row is-turned" id="patterns">
+    <div>
       <h2>Patterns</h2>
       <p>How often you’ve been through each juz, and which has waited longest.</p>
     </div>
-    <div id="report">
+    {{GLIMPSE:progress}}
+  </section>
+
+  <section class="row" id="report">
+    <div>
       <h2>Printable report</h2>
-      <p>A PDF of your own records, for your teacher.</p>
+      <p>A PDF of your own records, for your teacher. You can export every record too, whenever you want.</p>
+    </div>
+    <div class="paper" aria-hidden="true">
+      <p class="paper-name">Your progress</p>
+      <p>Surūr progress report<span data-today></span></p>
+      <p>From your records. Corrected records are not counted.</p>
+      <div class="figures"><p><b>72.6 pages</b>Memorised</p><p><b>8.6 pages</b>New in the last 30 days</p><p><b>62.4 pages</b>Revised, counted once</p></div>
+      <h3 role="presentation">By juz</h3>
+      <table role="presentation"><tr><th>Juz</th><th>Memorised</th></tr><tr><td>Juz 1</td><td>1 page</td></tr><tr><td>Juz 2</td><td>0 pages</td></tr><tr><td>Juz 3</td><td>0 pages</td></tr><tr><td>Juz 4</td><td>0 pages</td></tr><tr><td>Juz 5</td><td>0 pages</td></tr></table>
     </div>
   </section>
 
-  <section class="row" id="people">
+  <section class="row is-turned" id="people">
     <div>
       <h2>Buddies</h2>
       <p>Add someone by username. You each choose what the other sees.</p>
@@ -103,17 +113,22 @@
     </div>
   </section>
 
-  <section class="row is-pair">
-    <div id="classes">
+  <section class="row" id="classes">
+    <div>
       <h2>Classes</h2>
       <p>Each student’s week, across every class you teach. Students agree before anything is shared, and never see each other’s records.</p>
       <details class="more"><summary>For teachers</summary><ul class="facts"><li>You can choose to approve records before they count for the class.</li><li>Reports for 7, 30 or 90 days or a year, with a spreadsheet export.</li><li>Notes to the whole class.</li><li>Students can leave at any time and keep their records.</li></ul></details>
     </div>
-    <div id="offline">
-      <h2>Offline</h2>
-      <p>Record without a signal. It uploads later, with the right time.</p>
-      <details class="more"><summary>Your data</summary><ul class="facts"><li>Sync once while signed in, and everyday use works offline after that.</li><li>What’s on your phone is encrypted, and removed when you sign out unless you keep work that hasn’t uploaded.</li><li>Export all of it whenever you want.</li></ul></details>
-    </div>
+    {{GLIMPSE:classes}}
+  </section>
+
+  <section class="ledger" id="offline">
+    <h2>Offline</h2>
+    <dl>
+      <div><dt>Recording</dt><dd>Record without a signal. It uploads later, with the right time.</dd></div>
+      <div><dt>Signing in</dt><dd>Sync once while signed in, and everyday use works offline after that.</dd></div>
+      <div><dt>On your phone</dt><dd>What’s stored is encrypted, and removed when you sign out unless you keep work that hasn’t uploaded.</dd></div>
+    </dl>
   </section>
 
   <section class="end">

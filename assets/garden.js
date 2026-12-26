@@ -46,23 +46,15 @@
 
   // ---------- On the graphics chip ----------
   var HEAD = '#version 300 es\nprecision highp float; precision highp sampler2DArray;\n';
-  var AIR = 'uniform vec2 res; uniform float t, q, roof, wall, still, web; uniform vec3 fresh1, shade, sun, white; uniform sampler2D lines, fog;\n' +
-    'float fade(vec2 p) { return smoothstep(roof - 30.0, roof + 4.0, p.y) * smoothstep(wall - 90.0, wall + 10.0, p.x); }\n' +
-    // Light from the top left, light through the lattice, and mist over the ground.
-    'vec3 lit(vec3 c, vec2 p) { float d = length(p - vec2(res.x * 0.12, -40.0)) / (max(res.x, res.y) * 1.15); c = mix(c, sun, mix(0.14 * max(0.0, 1.0 - d / 0.45), 0.2 * max(0.0, 1.0 - d / 0.5), q)); c = mix(c, shade, mix(0.31 * clamp((d - 0.45) / 0.55, 0.0, 1.0), 0.06 * clamp((d - 0.62) / 0.38, 0.0, 1.0), q));\n' +
-    '  float band = 0.5 + 0.5 * sin(p.x * 0.012 + p.y * 0.009 - t * 0.42), l = texture(lines, (p + vec2(t * 2.6, t * 1.7)) / 62.0).a * (0.3 + 0.7 * band * band * band) * mix(0.3, 0.8, fade(p)) * web; c = mix(c + fresh1 * l * 0.2, mix(c, fresh1, l * 0.3), q);\n' +
-    '  float m = texture(fog, vec2(p.x / res.x, 1.0 - p.y / res.y)).r; return mix(c + fresh1 * m * (1.0 - c), mix(c, white, m), q); }\n';
+  var AIR = 'uniform vec2 res; uniform float t, q, roof, wall, rim, still, web; uniform vec3 fresh1, shade, sun, white; uniform sampler2D lines;\n' +
+    'float fade(vec2 p) { return smoothstep(roof - 30.0, roof + 4.0, p.y) * smoothstep(wall - rim, wall + 10.0, p.x); }\n' +
+    // One still pool of light over the garden, with the lattice drawn in it. The rest falls away into the dark. A grain too fine to see keeps the fall smooth.
+    'vec3 lit(vec3 c, vec2 p) { vec2 e = (p - vec2(res.x * (res.x > 820.0 ? 0.76 : 0.5), res.y * 0.34)) / (vec2(0.5, 0.62) * max(res.x, res.y)); float m = exp(-dot(e, e) * 1.5), grain = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;\n' +
+    '  c = mix(c, shade, mix(0.3, 0.05, q) * (1.0 - m)); c = mix(c + (fresh1 * 0.075 + sun * 0.02) * m, mix(c, white, 0.72 * m), q);\n' +
+    '  float band = 0.5 + 0.5 * sin(p.x * 0.006 + p.y * 0.0045 - t * 0.3), l = texture(lines, p / 62.0).a * (0.35 + 0.65 * band * band) * m * m * web; return mix(c + fresh1 * l * 0.17, mix(c, fresh1, l * 0.26), q) + grain / 255.0; }\n';
   var QUAD = 'const vec2 Z[4] = vec2[4](vec2(0, 0), vec2(1, 0), vec2(0, 1), vec2(1, 1));\nvec4 at(vec2 p, vec2 r) { return vec4(p.x / r.x * 2.0 - 1.0, 1.0 - p.y / r.y * 2.0, 0, 1); }\n';
-  // The mist is soft, so it is worked out on a picture an eighth of the size and stretched. Working it out for every dot is what made phones stutter.
-  var MIST = [HEAD + 'uniform vec2 res; out vec2 p;\n' + QUAD + 'void main() { p = Z[gl_VertexID] * res; gl_Position = at(p, res); }',
-    HEAD + 'uniform vec2 res; uniform float t, q; in vec2 p; out vec4 o;\n' +
-    'float dice(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' +
-    'float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dice(i), dice(i + vec2(1, 0)), f.x), mix(dice(i + vec2(0, 1)), dice(i + vec2(1, 1)), f.x), f.y); }\n' +
-    'float mist(vec2 p) { vec2 u = p * 0.009 * min(1.0, 620.0 / res.x + 0.25) + 40.0; mat2 turn = mat2(0.8, 0.6, -0.6, 0.8); float fold = soft(turn * u * 1.3 + vec2(-t * 0.05, t * 0.03)); float n = soft(u + vec2(t * 0.07, 0) + fold) * 0.55 + soft(turn * u * 2.3 + vec2(t * 0.11, -t * 0.04) + fold) * 0.3 + soft(turn * turn * u * 4.6 + fold) * 0.15;\n' +
-    '  float s = p.x * 0.9 - p.y * 0.5 + sin(t * 0.09) * 70.0, ray = (0.5 + 0.5 * sin(s * 0.021)) * (0.5 + 0.5 * sin(s * 0.047 + t * 0.16));\n' +
-    '  return smoothstep(0.25, 0.9, n) * mix(0.2, 0.6, q) * mix(0.55, 1.0, smoothstep(0.0, res.y * 0.3, p.y)) + ray * ray * mix(0.1, 0.45, q) * max(0.0, 1.0 - p.y / (res.y * 0.8)); }\n' + 'void main() { o = vec4(clamp(mist(p), 0.0, 1.0), 0, 0, 1); }'];
   var GROUND = [HEAD + 'uniform vec2 res; out vec2 p;\n' + QUAD + 'void main() { p = Z[gl_VertexID] * res; gl_Position = at(p, res); }',
-    HEAD + AIR + 'uniform vec3 path; in vec2 p; out vec4 o; void main() { o = vec4(mix(path, lit(path, p), smoothstep(0.0, 90.0, p.y)), 1); }'];
+    HEAD + AIR + 'uniform vec3 path; in vec2 p; out vec4 o; void main() { o = vec4(mix(path, lit(path, p), smoothstep(0.0, res.y * 0.55, p.y)), 1); }'];
   var BEDS = [HEAD + 'layout(location=0) in vec4 B; layout(location=1) in vec4 I; uniform vec2 res; uniform vec3 cam; uniform float opened, dim; out vec2 p, l, size; out float due, seen, bare;\n' + QUAD +
     'void main() { bare = I.y; size = B.zw * cam.x; vec2 a = B.xy * cam.x + cam.yz; l = mix(vec2(-14), size + 14.0, Z[gl_VertexID]); p = a + l; due = I.x; seen = (float(gl_InstanceID) == opened ? 1.0 : 1.0 - dim) * I.z; gl_Position = at(p, res); }',
     HEAD + AIR + 'uniform vec3 soil, path, dueLine; uniform float corner; in vec2 p, l, size; in float due, seen, bare; out vec4 o;\n' +
@@ -79,9 +71,9 @@
     '  if (halo > 0.5) { p = foot - vec2(0, q < 0.5 ? R * crown * s : 0.0) + (c * 2.0 - 1.0) * R * 2.6 * s; if (bare) p = vec2(-99); }\n' +
     '  else { vec2 l = vec2(-1.75, -3.55) + c * vec2(3.85, 3.95); float h = max(0.0, -l.y) / 3.5; p = foot + l * R * (bare ? 1.0 : s); p.x += pow(h, 1.4) * (g + push * 2.0 * f.x / max(far, 1.0) + lean * 1.9 * away.x / (abs(away.x) + 24.0)) * min(R * 0.24, 13.0) * s; }\n' +
     '  if (bare && marks < 0.004) p = vec2(-99); gl_Position = at(p, res); }',
-    HEAD + 'uniform sampler2DArray art; uniform float q, roof, wall, halo, marks, soft; uniform vec3 glow; in vec2 u, p; flat in float leaf; in float strong, seen, glint; out vec4 o;\n' +
+    HEAD + 'uniform sampler2DArray art; uniform float q, roof, wall, rim, halo, marks, soft; uniform vec3 glow; in vec2 u, p; flat in float leaf; in float strong, seen, glint; out vec4 o;\n' +
     'vec4 one(float k) { return leaf < 0.0 ? texture(art, vec3(u, 16.0 + k)) * marks : mix(texture(art, vec3(u, k * 8.0 + leaf), -0.6), texture(art, vec3(u, k * 8.0 + 4.0 + leaf), -0.6), strong); }\n' +
-    'void main() { float f = smoothstep(roof - 30.0, roof + 4.0, p.y) * smoothstep(wall - 90.0, wall + 10.0, p.x) * seen; if (halo > 0.5) { float d = length(u * 2.0 - 1.0), a = d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55); a *= strong * f * soft; o = q < 0.5 ? vec4(glow * a * 0.15 * (1.0 - q * 2.0), 0) : vec4(glow, 1) * a * 0.6 * (q * 2.0 - 1.0); return; }\n' +
+    'void main() { float f = smoothstep(roof - 30.0, roof + 4.0, p.y) * smoothstep(wall - rim, wall + 10.0, p.x) * seen; if (halo > 0.5) { float d = length(u * 2.0 - 1.0), a = d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55); a *= strong * f * soft; o = q < 0.5 ? vec4(glow * a * 0.15 * (1.0 - q * 2.0), 0) : vec4(glow, 1) * a * 0.6 * (q * 2.0 - 1.0); return; }\n' +
     '  vec4 c = q < 0.004 ? one(0.0) : q > 0.996 ? one(1.0) : mix(one(0.0), one(1.0), q); o = vec4(min(c.rgb * glint, vec3(c.a)), c.a) * f; }'];
   var BITS = [HEAD + 'layout(location=0) in vec4 S; layout(location=1) in vec4 K; layout(location=2) in vec3 C; uniform vec2 res; out vec2 u; out vec4 k; out vec3 c;\n' + QUAD + 'void main() { u = Z[gl_VertexID]; k = K; c = C; vec2 l = (u * 2.0 - 1.0) * S.zw; float a = cos(K.z), b = sin(K.z); gl_Position = at(S.xy + vec2(l.x * a - l.y * b, l.x * b + l.y * a), res); }',
     HEAD + 'uniform sampler2DArray birds; in vec2 u; in vec4 k; in vec3 c; out vec4 o; void main() { float d = length(u * 2.0 - 1.0), a = k.x >= 0.0 ? texture(birds, vec3(u, k.x)).a : k.x > -1.5 ? (d < 0.45 ? mix(1.0, 0.4, d / 0.45) : 0.4 * max(0.0, 1.0 - (d - 0.45) / 0.55)) : smoothstep(1.0, 0.8, d); a *= k.y; o = vec4(c * a, a * (1.0 - k.w)); }'];
@@ -95,7 +87,7 @@
     var AY = Q.AYAHS.concat(opts.extra || []), surahs = opts.surahs || AY.map(function (_, i) { return i + 1; }), main = surahs.length - (opts.extra || []).length, from = [], total = 0; surahs.forEach(function (n) { from.push(total); total += AY[n - 1]; });
     var beds = [], trees = new Float32Array(total * 4), live = new Float32Array(total * 3), whose = new Float32Array(total), due = {}, seq = null;
     var onTo = new Float32Array(total), onAt = new Float64Array(total), grow = new Float32Array(total), growTo = new Float32Array(total).fill(0.4), deep = new Float32Array(total), deepTo = new Float32Array(total), deepAt = new Float64Array(total), stale = true;
-    var cam = { scale: 1, x: 0, y: 0 }, was = cam, aim = null, aimAt = 0, aimFor = 0, roof = -99, roofTo = -99, wall = -999, wallTo = -999, hand = [0, 0, 0], handTo = [0, 0, 0], dim = 0, dimTo = 0, opened = -1, marks = 0, marksTo = 0, made = {}, tex = null, kept = {}, swell = 1, web = 1, corner = SKINS[skin].corner, tints = null, tintAt = 0, next = [];
+    var cam = { scale: 1, x: 0, y: 0 }, was = cam, aim = null, aimAt = 0, aimFor = 0, roof = -99, roofTo = -99, wall = -999, wallTo = -999, rim = 100, rimTo = 100, hand = [0, 0, 0], handTo = [0, 0, 0], dim = 0, dimTo = 0, opened = -1, marks = 0, marksTo = 0, made = {}, tex = null, kept = {}, swell = 1, web = 1, corner = SKINS[skin].corner, tints = null, tintAt = 0, next = [];
     surahs.forEach(function (n, b) { for (var i = 0; i < AY[n - 1]; i++) whose[from[b] + i] = b; });
 
     function program(src) {
@@ -104,7 +96,7 @@
     }
     function layers(unit, list, size) { var id = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.floor(Math.log2(size)) + 1, gl.RGBA8, size, size, list); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D_ARRAY, w, gl.CLAMP_TO_EDGE); }); return id; }
     function put(unit, i, c) { gl.activeTexture(gl.TEXTURE0 + unit); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, c.width, c.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, c); }
-    var SIZE = opts.size || 384, buffers = {}, vao = {}, fog = null, veil = null, fogW = 0, fogH = 0;
+    var SIZE = opts.size || 384, buffers = {}, vao = {};
     // The plants for night or day, drawn when first needed.
     function part(day, i) { if (i < 8) put(0, day * 8 + i, plant(SIZE, skin, !day, i > 3, i % 4)); else { put(0, 16 + day, plant(SIZE, skin, !day, false, -1)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); } }
     function draw(day) { if (made[day] === true) return; for (var i = made[day] || 0; i < 9; i++) part(day, i); made[day] = true; }
@@ -112,9 +104,8 @@
     function later(day) { if (made[day] === true || skinTo !== skin) return; if (performance.now() - busyAt < 900) { setTimeout(function () { later(day); }, 300); return; } var i = made[day] || 0; part(day, i); made[day] = i === 8 ? true : i + 1; if (i < 8) setTimeout(function () { later(day); }, 90); }
     function tile() { gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, latticeTile(SKINS[skin].plant)); gl.generateMipmap(gl.TEXTURE_2D); }
     function setup() {
-      made = {}; kept = { mist: program(MIST), ground: program(GROUND), beds: program(BEDS), trees: program(TREES), bits: program(BITS) };
+      made = {}; kept = { ground: program(GROUND), beds: program(BEDS), trees: program(TREES), bits: program(BITS) };
       tex = layers(0, 18, SIZE); layers(2, 9, 128); for (var i = 0; i < 8; i++) put(2, i, birdFrame(i)); put(2, 8, star()); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
-      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, fog = gl.createTexture()); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); }); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE); }); veil = gl.createFramebuffer(); fogW = 0;
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); tile();
       function lay(name, parts) { vao[name] = gl.createVertexArray(); gl.bindVertexArray(vao[name]); parts.forEach(function (p) { if (!buffers[p[0]]) buffers[p[0]] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[p[0]]); gl.enableVertexAttribArray(p[1]); gl.vertexAttribPointer(p[1], p[2], gl.FLOAT, false, p[3] || 0, p[4] || 0); gl.vertexAttribDivisor(p[1], 1); }); }
       buffers = {}; vao.none = gl.createVertexArray(); lay('beds', [['bed', 0, 4, 32, 0], ['bed', 1, 4, 32, 16]]); lay('trees', [['tree', 0, 4], ['live', 1, 3], ['whose', 2, 1]]); lay('bits', [['bits', 0, 4, 44, 0], ['bits', 1, 4, 44, 16], ['bits', 2, 3, 44, 32]]);
@@ -232,8 +223,8 @@
       var x = (W / 2 - cam.x) / cam.scale, y = (H / 2 - cam.y) / cam.scale, now = clock(), k = cam.scale / Math.max(W, H) * 2300; if (!still) for (i = 0; i < total; i++) if (live[i * 3] > 0) { live[i * 3] = 0; onAt[i] = Math.max(onAt[i], now + Math.min(1300, Math.hypot(trees[i * 4] - x, trees[i * 4 + 1] - y) * k)); } stale = pending = true; setTimeout(function () { later(1 - day); }, 1600);
     }
     me.roof = function (y, now) { roofTo = y; if (now) roof = y; kick(); };
-    /** How far in from the left the garden begins, on a wide screen. */
-    me.wall = function (x, now) { wallTo = x; if (now) wall = x; kick(); };
+    /** How far in from the left the garden begins, on a wide screen, and over how many dots it comes out of the dark. */
+    me.wall = function (x, now, soft) { wallTo = x; rimTo = soft || 100; if (now) { wall = x; rim = rimTo; } kick(); };
     /** Where the mouse is. Trees lean away from it. */
     me.hand = function (x, y, on) { if (on) { handTo = [x, y, 1]; } else handTo = [handTo[0], handTo[1], 0]; kick(); };
     /** The surah whose bed is here, and where that bed is on screen. */
@@ -247,13 +238,10 @@
       if (q < 0.999) draw(0); if (q > 0.001) draw(1);
       function use(k) {
         var p = kept[k], u = p.u; gl.useProgram(p.p); function f1(n, v) { if (u[n]) gl.uniform1f(u[n], v); } function f3(n, v) { if (u[n]) gl.uniform3f(u[n], v[0], v[1], v[2]); }
-        if (u.res) gl.uniform2f(u.res, W, H); f1('t', t); f1('q', q); f1('roof', roof); f1('wall', wall); f1('still', far); f1('opened', opened); f1('dim', dim); f1('marks', marks); f1('soft', Math.min(1, 5 / cam.scale)); f1('corner', corner * (cam.scale > 1.5 ? 1.7 : 1)); f1('swell', swell); f1('web', web); f1('crown', { orange: 1.8, olive: 1.75, cypress: 2, rose: 0.85, palm: 2.35 }[S.plant]);
+        if (u.res) gl.uniform2f(u.res, W, H); f1('t', t); f1('q', q); f1('roof', roof); f1('wall', wall); f1('rim', rim); f1('still', far); f1('opened', opened); f1('dim', dim); f1('marks', marks); f1('soft', Math.min(1, 5 / cam.scale)); f1('corner', corner * (cam.scale > 1.5 ? 1.7 : 1)); f1('swell', swell); f1('web', web); f1('crown', { orange: 1.8, olive: 1.75, cypress: 2, rose: 0.85, palm: 2.35 }[S.plant]);
         f3('cam', [cam.scale, cam.x, cam.y]); f3('touch', touch[2] < 0 ? touch : [touch[0], touch[1], (now - touch[2]) / 1000]); f3('hand', hand); f3('fresh1', fresh1); f3('path', blend('path')); f3('soil', blend('soil')); f3('dueLine', blend('due')); f3('shade', mix([0, 0, 0], hue(1, 'shadow'), q)); f3('sun', mix(rgb('#AFC3FF'), rgb('#FFF6D6'), q)); f3('white', [1, 1, 1]); f3('glow', q < 0.5 ? fresh1 : mix(hue(1, 'light'), [1, 1, 1], 0.88));
-        if (u.art) gl.uniform1i(u.art, 0); if (u.lines) gl.uniform1i(u.lines, 1); if (u.fog) gl.uniform1i(u.fog, 3); if (u.birds) gl.uniform1i(u.birds, 2); return f1;
+        if (u.art) gl.uniform1i(u.art, 0); if (u.lines) gl.uniform1i(u.lines, 1); if (u.birds) gl.uniform1i(u.birds, 2); return f1;
       }
-      var fw = Math.max(8, Math.ceil(W / 8)), fh = Math.max(8, Math.ceil(H / 8)); gl.bindFramebuffer(gl.FRAMEBUFFER, veil);
-      if (fw !== fogW || fh !== fogH) { fogW = fw; fogH = fh; gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fog, 0); }
-      gl.viewport(0, 0, fw, fh); use('mist'); gl.bindVertexArray(vao.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
       if (opts.ground) { use('ground'); gl.bindVertexArray(vao.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       use('beds'); gl.bindVertexArray(vao.beds); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, beds.length);
@@ -270,7 +258,7 @@
     }
     // Fireflies at night, motes and petals by day, and a few birds now and then.
     function air(t, q, S, use) {
-      var n = 0, lamp = rgb(S.night.lamp), fall = S.day.falling && rgb(S.day.falling); function add(x, y, w, h, kind, alpha, turn, plus, c) { if (alpha > 0.01 && n < 90) bits.set([x, y, w, h, kind, alpha, turn, plus, c[0], c[1], c[2]], 11 * n++); } function wrap(v, m) { return ((v % m) + m) % m; }
+      var n = 0, lamp = rgb(S.night.lamp), fall = S.day.falling && rgb(S.day.falling); function add(x, y, w, h, kind, alpha, turn, plus, c) { alpha *= clamp((x - wall) / 90) * clamp((y - roof - 10) / 50); if (alpha > 0.01 && n < 90) bits.set([x, y, w, h, kind, alpha, turn, plus, c[0], c[1], c[2]], 11 * n++); } function wrap(v, m) { return ((v % m) + m) % m; }
       drift.forEach(function (d, i) {
         if (q < 1) { var a = (0.15 + 0.75 * Math.max(0, Math.sin(t * 1.1 + d.turn))) * (1 - q); add(wrap(d.x * W + Math.sin(t * 0.4 + d.turn) * 26, W), d.y * H + Math.sin(t * 0.6 + d.turn) * 14, 10, 10, -1, a * 0.7, 0, 1, lamp); }
         if (q > 0 && i >= 9) add(wrap(d.x * W + Math.sin(t * 0.3 + d.turn) * 30, W), wrap(d.y * H - t * (3 + d.size * 4), H), 5 + d.size * 4, 5 + d.size * 4, -1, 0.9 * q * Math.max(0, Math.sin(t * 0.7 + d.turn)), 0, 0, [1, 1, 1]);
@@ -292,7 +280,7 @@
       if (me.ontick) me.ontick(now);
       var slow = still ? 1 : 1 - Math.exp(-dt / 420), quick = still ? 1 : 1 - Math.exp(-dt / 240), busy = false;
       if (skinTo !== skin) turn(dt, still); else if (swell < 1) swell = Math.min(1, swell + dt / 260); else if (made[nightTo] === true || still) night = near(night, nightTo, still ? 1 : 1 - Math.exp(-dt / 420)); else { var i = made[nightTo] || 0; part(nightTo, i); made[nightTo] = i === 8 ? true : i + 1; }
-      web = near(web, skinTo === skin ? 1 : 0, still ? 1 : 1 - Math.exp(-dt / 160)); corner = near(corner, SKINS[skinTo].corner, still ? 1 : 1 - Math.exp(-dt / 200)); roof = near(roof, roofTo, quick); wall = near(wall, wallTo, slow); hand = [0, 1, 2].map(function (i) { return near(hand[i], handTo[i], i < 2 && hand[2] < 0.02 ? 1 : 1 - Math.exp(-dt / 110)); }); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
+      web = near(web, skinTo === skin ? 1 : 0, still ? 1 : 1 - Math.exp(-dt / 160)); corner = near(corner, SKINS[skinTo].corner, still ? 1 : 1 - Math.exp(-dt / 200)); roof = near(roof, roofTo, quick); wall = near(wall, wallTo, slow); rim = near(rim, rimTo, slow); hand = [0, 1, 2].map(function (i) { return near(hand[i], handTo[i], i < 2 && hand[2] < 0.02 ? 1 : 1 - Math.exp(-dt / 110)); }); dim = near(dim, dimTo, slow); marks = near(marks, marksTo, slow);
       if (aim) { var k = aimFor ? ease((now - aimAt) / aimFor) : 1; cam = me.between(was, aim, k); }
       if (way.at !== way.to) { var u = clamp((now - way.start) / way.ms); way.at = u >= 1 ? way.to : way.from + (way.to - way.from) * (way.whole ? u : 1 - Math.pow(1 - u, 3)); arrange(); place(); }
       if (opts.four) { var soils = false; for (var b = 0; b < main; b++) { var is = known[surahs[b]] ? 0 : 1; if (bare[b] !== is) { bare[b] = near(bare[b], is, quick); soils = true; } } if (soils) place(); }
@@ -321,12 +309,8 @@
   function range(t) { var e = t.split('-'), l = []; for (var n = +e[0]; n <= +(e[1] || e[0]); n++) l.push(n); return l; }
   function varied(i) { var v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); }
   function onsize(cv, run) { function fn() { if (cv.clientWidth > 40) run(); } fn(); if (window.ResizeObserver) new ResizeObserver(fn).observe(cv); window.addEventListener('resize', fn); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fn); }
-  // The same night sky as the home page, behind the whole page. It is a garden seen from where there are no beds.
-  if (document.body.classList.contains('sub')) (function () {
-    var cv = document.createElement('canvas'); cv.className = 'heaven'; cv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(cv, document.body.firstChild);
-    var w = new Garden(cv, { surahs: [108], ground: true, size: 128 }); if (!w.ok) { cv.remove(); return; } all.push(w);
-    onsize(cv, function () { if (w.resize(function (W, H) { w.roof(H + 60, true); return { x: 0, y: 0, w: 200, h: 200 }; })) w.look({ scale: 1, x: -9000, y: -9000 }, 0); });
-  })();
+  // The other pages carry the same lattice behind them. It is drawn once, and the light on it is in site.css.
+  function web() { root.style.setProperty('--web', 'url(' + latticeTile(SKINS[root.dataset.skin].plant).toDataURL() + ')'); } if (document.body.classList.contains('sub')) { web(); document.addEventListener('worn', web); }
   [].forEach.call(document.querySelectorAll('canvas[data-garden]'), function (cv) {
     var d = cv.dataset, buddy = d.garden === 'buddy', mine = buddy || d.garden === 'mine', list = mine ? [1, 18, 36].concat(AY.map(function (_, i) { return i + 1; }).slice(57)) : range(d.garden), w = new Garden(cv, { surahs: list, size: mine ? 128 : 384, air: false }); if (!w.ok) return; all.push(w);
     // `data-fill` runs past the edges of the screen, below the words.

@@ -1,4 +1,4 @@
-icons.woff is a subset of Ionicons (https://ionic.io/ionicons), the icon set the Surūr app uses.
+icons.woff2 is a subset of Ionicons (https://ionic.io/ionicons), the icon set the Surūr app uses.
 
 The MIT License (MIT)
 

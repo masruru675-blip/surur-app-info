@@ -35,7 +35,7 @@
       var held = join(juz.map(Q.juzRange)), total = 0;
       held.forEach(function (r) { for (var i = r[0]; i <= r[1]; i++) total += lines(i, i === r[0]); });
       var days = [7, 10, 14, 30].filter(function (d) { return total / d <= 150; })[0] || Math.ceil(total / 150), parts = split(held, days);
-      return { days: days, held: held, name: names(held), pages: pages(held), next: [1, 2].map(function (d) { return { name: names(parts[d]), pages: pages(parts[d]) }; }), today: { ranges: parts[0], name: names(parts[0]), pages: pages(parts[0]), from: place(parts[0][0][0])[0] + 1, to: place(parts[0][parts[0].length - 1][1])[0] + 1 } };
+      return { days: days, held: held, name: names(held), pages: pages(held), next: [1, 2, 3].map(function (d) { return { name: names(parts[d]), pages: pages(parts[d]) }; }), today: { ranges: parts[0], name: names(parts[0]), pages: pages(parts[0]), from: place(parts[0][0][0])[0] + 1, to: place(parts[0][parts[0].length - 1][1])[0] + 1 } };
     }
   };
 })();

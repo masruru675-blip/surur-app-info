@@ -10,7 +10,7 @@ import math, pathlib, re, html, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 113
+V = 114
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -71,6 +71,17 @@ def screen(name):
         html = html.replace('class="step" data-step="0"', 'class="step is-on" data-step="0"')
         html = html[: html.index('\n  <div class="step" data-step="1"')] + "\n</div>"
     return html
+
+
+def glimpse(name):
+    """The upper part of one of the app's screens, standing still on a page. Its bars and squares play once, when it is reached (site.js)."""
+    html = re.search(rf'<div class="shot[^>]*data-screen="{name}".*?\n</div>', SCREENS, re.S)[0].replace(' data-screen="' + name + '"', "")
+    if name == "progress":  # Patterns is its second step
+        html = html[: html.index('\n  <div class="step" data-step="0"')] + "\n  " + html[html.index('<div class="step" data-step="1"'):].replace('class="step"', 'class="step is-on"', 1)
+        seen = {1: 3, 15: 2, 22: 2, 23: 2, 28: 3, 29: 3, 30: 2}
+        html = html.replace(' data-lasts></div>', ">" + "".join(f'<i style="--k:{j}"{f" class={chr(34)}t{seen[j]}{chr(34)}" if j in seen else ""}>{j}</i>' for j in range(1, 31)) + "</div>")
+    html = html.replace('class="shot', 'class="shot is-shown', 1)
+    return f'<div class="glimpse" aria-hidden="true"><div class="phone">{screen("clock")}{html}</div></div>'
 
 
 def ring():
@@ -173,6 +184,7 @@ def page(name, meta, body):
     url = BASE + ("" if home else name)
     tour = "{{TOUR}}" in body
     body = body.replace("{{TOUR}}", TOUR)
+    body = re.sub(r"\{\{GLIMPSE:(\w+)\}\}", lambda m: glimpse(m[1]), body)
     for token, value in store().items():
         body = body.replace(token, value)
     schema = "".join('<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False).replace("{{STORE_URL}}", STORE_URL).replace("{{BASE}}", BASE) + "</script>\n"
@@ -210,8 +222,8 @@ def page(name, meta, body):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon-32.png?v={V}" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v={V}">
-<link rel="preload" href="assets/fonts/literata-600.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="assets/fonts/source-sans-3-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/literata-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/skins.css?v={V}">
 <link rel="stylesheet" href="assets/site.css?v={V}">
 {f'<link rel="stylesheet" href="assets/app.css?v={V}">{chr(10)}' if home or "class=\"shot" in body else ""}{schema}<script src="assets/site.js?v={V}" defer></script>

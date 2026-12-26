@@ -76,18 +76,18 @@
   function index(n) { return secs.findIndex(function (s) { return s.dataset.scene === n; }); }
   // Where a scene's garden goes: below its words, or beside them on a wide screen.
   function room(n) {
-    if (wide) { var x = PHONE[n] ? device.offsetLeft + device.offsetWidth + 26 : Math.round(VW * 0.43); return { x: x, y: 84, w: VW - x - 26, h: VH - 112 }; }
-    var y = (n === 'spot' ? spotUnder(spot) : under(index(n))) + 8; return { x: 12, y: y, w: VW - 24, h: VH - y - (n === 'end' ? 76 : 70) };
+    if (wide) { if (n === 'end') return { x: Math.round(VW * 0.4), y: 84, w: Math.round(VW * 0.95) - Math.round(VW * 0.4), h: VH - 174 }; var x = PHONE[n] ? device.offsetLeft + device.offsetWidth + 26 : Math.round(VW * 0.43); return { x: x, y: 84, w: VW - x - 26, h: VH - 112 }; }
+    var y = (n === 'spot' ? spotUnder(spot) : under(index(n))) + 8; if (n === 'end') return { x: Math.round(VW * 0.45), y: y + 8, w: Math.round(VW * 0.55) - 20, h: VH - y - 84 }; return { x: 12, y: y, w: VW - 24, h: VH - y - 70 };
   }
   function grown() { return S.growth(DAYS[Math.min(DAYS.length - 1, times)]); }
   function age(now) { return S.calm() ? (times ? 0 : 30) : 30 * clamp((now - revised - HOLD) / MONTH); } // days since the last revision
   function days(n) { n = Math.floor(n); return n < 1 ? 'Revised today' : 'Revised ' + n + (n === 1 ? ' day ago' : ' days ago'); }
   function about(v, b, s) { var k = s / v.scale, x = b.x + b.w / 2, y = b.y + b.h / 2; return { scale: s, x: x - (x - v.x) * k, y: y - (y - v.y) * k }; }
   // The beds of today's part: near them at first, then right up to them.
-  function near(close) { var b = room('today'), v = w.beds(plan.today.from, plan.today.to, b), most = wide ? 2.6 : 3.2; return about(v, b, Math.min(most, v.scale * 0.94) * (close ? 1 : 0.7)); }
-  function crop(n) { var b = room(n), a = 58, many; if (TWO) return w.beds(kept[Math.max(0, kept.length - 56)], kept[kept.length - 1], { x: b.x, y: b.y, w: b.w, h: b.h + 60 }, true); many = 56; if (!held[Q.START[57]]) { many = 22; for (var k = 1, best = -1; k <= 92; k++) { var full = 0; for (var s = k; s < k + many; s++) if (held[Q.START[s] - 1] || held[Q.START[s - 1]]) full++; if (full > best) { best = full; a = k; } } } return w.beds(a, a + many, { x: b.x, y: b.y, w: b.w, h: b.h + 60 }, true); }
+  function near(close) { var b = room('today'), v = w.beds(plan.today.from, plan.today.to, b), most = wide ? 2.6 : 3.2; v = about(v, b, Math.min(most, v.scale * 0.94) * (close ? 1 : 0.7)); if (wide && kept.length) { var gap = w.box(kept[0], v).y - b.y; if (gap > 0) v.y -= gap; gap = kept.reduce(function (x, n) { return Math.min(x, w.box(n, v).x); }, 1e9) - b.x; if (gap > 0) v.x -= gap; } return v; }
+  function crop(n) { var b = room(n), a = 58, many; if (wide) b = { x: Math.round(VW * 0.33), y: b.y, w: VW * 0.67, h: b.h }; /* it goes on behind the phone, and out of the dark beside the words */ if (TWO) return w.beds(kept[Math.max(0, kept.length - 56)], kept[kept.length - 1], { x: b.x, y: b.y, w: b.w, h: b.h + 60 }, true); many = 56; if (!held[Q.START[57]]) { many = 22; for (var k = 1, best = -1; k <= 92; k++) { var full = 0; for (var s = k; s < k + many; s++) if (held[Q.START[s] - 1] || held[Q.START[s - 1]]) full++; if (full > best) { best = full; a = k; } } } return w.beds(a, a + many, { x: b.x, y: b.y, w: b.w, h: b.h + 60 }, true); }
   function whole(n) { return w.beds(1, 114, room(n)); }
-  // The six beds of the last scene, as large as its room allows. Each one's trees are pale until it has been visited.
+  // The six beds of the last scene: a row of tall ones on a wide screen, a list on a phone, each with its name beside it. Each one's trees are pale until it has been visited.
   function plots() { return w.beds(PLOT, PLOT + 5, room('end')); }
   var visited = [];
   function tend() { for (var i = 0; i < 6; i++) w.set(PLOT + i, { count: 12, grow: wide ? 0.55 : 0.9, fresh: visited[i] ? 1 : 0.42 }); }
@@ -114,7 +114,7 @@
   var view = {
     hero: function () { return crop('hero'); }, skin: function () { var b = room('skin'); if (wide) return w.beds(75, 76, b, true); var v = TWO ? w.full(room('views')) : w.whole(), best = 76, far = 1e9; for (var n = 68; n < 78; n++) { var r = w.box(n, v), d = Math.abs(r.x + r.w / 2 - VW / 2); if (d < far) { far = d; best = n; } } return w.bed(best, b); /* one with a neighbour on each side */ }, know: function () { return whole('know'); }, today: function () { return wide || done ? near(done) : crop('today'); },
     garden: function (q) { var b = room('garden'), tall = Math.min(b.h * 0.7, 330); return w.between(w.tree(MULK, 0, { x: b.x, y: b.y + (b.h - tall) / 2, w: b.w, h: tall }), w.bed(MULK, b), ease((q || 0) * 1.1)); },
-    views: function () { var b = room('views'); return zone < 0 ? w.full(b) : w.part(zone, b); }, end: plots, spot: function () { var b = room('spot'); return wide ? w.bed(PLOT + spot, b) : w.bed(PLOT + spot, { x: -VW * 0.16, y: b.y - 24, w: VW * 1.32, h: b.h + 60 }); }
+    views: function () { var b = room('views'); return zone < 0 ? w.full(b) : w.part(zone, b); }, end: plots, spot: function () { var b = room('spot'); return wide ? w.bed(PLOT + spot, { x: b.x, y: b.y - b.h, w: b.w, h: b.h * 3 }) : w.bed(PLOT + spot, { x: -VW * 0.4, y: b.y - 24, w: VW * 1.8, h: b.h + 60 }); }
   };
   // ---------- The two views ----------
   // One garden: what is known, filling the screen, and the whole Qur'an with the same trees in their places. It opens on the first, as in the app,
@@ -145,7 +145,7 @@
   // On a phone each swipe is one slow flight through the garden. In Low Power Mode an iPhone lets a page draw only 30 times a second, but moves finished
   // pictures at full speed. So the garden is drawn where the flight starts and ends (and halfway, on a long one) and the browser moves those pictures.
   // The closest picture lies on top with soft edges, and shows once it is large enough. `flight` is the one under way.
-  // The mist and the pattern are in those pictures too, so the first and last moments blend from and into the live garden. A short move has no zoom
+  // The light and the pattern are in those pictures too, so the first and last moments blend from and into the live garden. A short move has no zoom
   // to hide a sliding background, so there the garden itself is drawn moving and the background stays where it is.
   var sky = null, veil = null, shots = [], flight = null;
   // Once, if someone stays on the first screen: it rises a little, the way it would under a thumb, and sinks back. Moving on or touching it first means it is not needed.
@@ -217,7 +217,7 @@
   function headroom() { return spot < 0 ? unders[cur] || under(cur) : spotUnder(spot); }
   // Beds stop at the words: above them on a phone, to their right on a wide screen.
   function edge(first) {
-    if (!scrub) w.roof(wide ? 62 : headroom(), first); w.wall(!wide ? -999 : PHONE[name] ? device.offsetLeft + device.offsetWidth * 0.5 : VW * 0.42, first);
+    if (!scrub) w.roof(wide ? 62 : headroom(), first); w.wall(!wide ? (name === 'end' ? VW * 0.45 - 14 : -999) : PHONE[name] ? device.offsetLeft + device.offsetWidth : VW * (name === 'end' ? 0.39 : 0.42), first || scrub, !wide ? 50 : PHONE[name] ? device.offsetWidth + VW * 0.06 : 100);
     if (wide) { device.style.setProperty('--y', '0px'); device.style.setProperty('--cut', '0px'); } else if (PHONE[name]) { var y = headroom() + 12; device.style.setProperty('--y', y - 180 + 'px'); device.style.setProperty('--cut', Math.max(0, y + device.offsetHeight - VH + (name === 'spot' ? 66 : 0)) + 'px'); } // 180 is its place in site.css: Safari colours the clock's strip from anything fixed at the very top
   }
   /** Moves to a scene, or within the last one to one of its beds. */
@@ -227,7 +227,7 @@
     cur = k; spot = s; name = s < 0 ? secs[k].dataset.scene : 'spot'; if (name === 'garden') grownTo = back || S.calm() ? 1 : 0; hush(); lay2(first, back || was >= 0);
     words.forEach(function (d, i) { d.classList.toggle('is-on', i === k && s < 0); d.classList.toggle('is-past', i < k || (i === k && s >= 0)); d.style.opacity = d.style.transform = ''; d.inert = i !== k || s >= 0; });
     spots.forEach(function (d, i) { d.classList.toggle('is-on', i === s); d.inert = i !== s; }); root.classList.toggle('is-spot', s >= 0); root.classList.toggle('is-last', name === 'end'); nav.inert = s < 0; root.classList.remove('is-plots');
-    device.classList.toggle('is-cut', !up); device.classList.toggle('is-brisk', s >= 0 || was >= 0); screen(s >= 0 ? spots[s].dataset.spot : PHONE[name]); root.classList.toggle('is-bare', !PHONE[name]); cycle.inert = name !== 'today'; w.open(s < 0 ? 0 : PLOT + s, 0.5); edge(first);
+    device.classList.toggle('is-cut', !up); device.classList.toggle('is-brisk', s >= 0 || was >= 0); screen(s >= 0 ? spots[s].dataset.spot : PHONE[name]); root.classList.toggle('is-bare', !PHONE[name]); cycle.inert = name !== 'today'; holder.inert = name !== 'end' || s >= 0; w.open(s < 0 ? 0 : PLOT + s, 0.5); edge(first);
     if (name === 'today' && done && !wide) { done = 0; mark(); }
     began = S.clock(); if (scrub && !first) began += name === 'garden' ? (back ? 1300 : 2300) : name === 'spot' ? 700 : 1700; /* a scene plays once the garden is nearly there */
     if (name === 'spot') { if (!visited[s]) { visited[s] = true; w.set(PLOT + s, { fresh: 1, wait: 700, ms: 900 }); } } else if (was < 0 || name !== 'end') enter[name]();
@@ -239,7 +239,7 @@
   // ---------- The beds to explore ----------
   var spots = [].slice.call(document.querySelectorAll('.spot')), nav = el('.spot-nav'), holder = el('.plots'), signs = 0;
   spots.forEach(function (e, i) { var b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; t.textContent = e.querySelector('h2').textContent; b.appendChild(t); b.addEventListener('click', function () { open(i); }); holder.appendChild(b); e.inert = true; });
-  function label6() { var v = view.end(); [].forEach.call(holder.children, function (b, i) { var r = w.box(PLOT + i, v); b.style.width = r.w + 'px'; b.style.height = r.h + 'px'; b.style.transform = 'translate(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px)'; }); root.classList.add('is-plots'); }
+  function label6() { var v = view.end(); [].forEach.call(holder.children, function (b, i) { var r = w.box(PLOT + i, v); var left = wide ? r.x : 20; b.style.width = r.x + r.w - left + 'px'; b.style.height = r.h + (wide ? 46 : 0) + 'px'; b.style.transform = 'translate(' + left.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px)'; }); root.classList.add('is-plots'); }
   function open(i) { go(secs.length - 1, i); el('[data-spot-go="next"]').textContent = i < 5 ? spots[i + 1].querySelector('h2').textContent : 'Done'; spots[i].querySelector('h2').focus({ preventScroll: true }); }
   function shut() { var i = spot; if (i < 0) return; go(secs.length - 1, -1); holder.children[i].focus({ preventScroll: true }); }
   function next() { if (spot < 5) open(spot + 1); else shut(); }
@@ -247,18 +247,20 @@
   // The words follow the finger and fade towards the halfway point, where the next words take over.
   function scroll() {
     if (!staged) return; var y = window.scrollY, k = 0;
-    if (scrub) { go(Math.max(0, Math.min(secs.length - 1, Math.round(y / VH)))); return; }
+    if (scrub) { try { go(Math.max(0, Math.min(secs.length - 1, Math.round(y / VH)))); } catch (e) { plainly(e); } return; }
     while (k < secs.length - 1 && y + VH * 0.5 >= tops[k + 1]) k++;
-    go(k); if (spot >= 0) return; var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
+    try { go(k); } catch (e) { return plainly(e); } if (spot >= 0) return; var off = k === secs.length - 1 ? Math.min(0, y - tops[k]) : y - tops[k], d = words[k].style; d.opacity = clamp(1.05 - Math.abs(off) / (VH * 0.3)).toFixed(3); d.transform = S.calm() || !off ? '' : 'translateY(' + (-off * 0.12).toFixed(1) + 'px)';
   }
   w.ontick = function (now) { play(now); lift(now); if (scrub && cur >= 0) follow(); };
   // On a phone one swipe is one scene, and the next waits until this one has had time to arrive. Left to itself, an iPhone scrolls on to the next
   // screen in half a second and every movement is cut short. A swipe made while waiting is kept, so it is never lost.
-  var finger = null, ready = 0, asked = 0, later = 0;
+  var broken = false, finger = null, ready = 0, asked = 0, later = 0;
+  // If a scene ever fails, the page goes back to ordinary scrolling and stays usable.
+  function plainly(e) { broken = true; staged = scrub = false; root.classList.remove('is-staged', 'is-scrub', 'is-wide-view', 'is-spot', 'is-last'); console.error(e); }
   function turn(by) {
     var wait = ready - performance.now(); if (wait > 0) { asked = by; clearTimeout(later); later = setTimeout(function () { if (scrub && asked) { var b = asked; asked = 0; turn(b); } }, wait); return; }
     asked = 0; if (spot >= 0) { if (by > 0) next(); else shut(); ready = performance.now() + 900; return; } var last = secs.length - 1, k = cur + by; if (k < 0 || k > last) return;
-    go(k); window.scrollTo(0, tops[k]); ready = performance.now() + (flight ? flight.ms * 0.85 : 1500);
+    try { go(k); } catch (e) { return plainly(e); } window.scrollTo(0, tops[k]); ready = performance.now() + (flight ? flight.ms * 0.85 : 1500);
   }
   window.addEventListener('touchstart', function (e) { finger = scrub && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   window.addEventListener('touchmove', function (e) {
@@ -287,13 +289,13 @@
     var by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!by || (cur === secs.length - 1 && by > 0)) return; var k = Math.max(0, cur + by); if (k !== cur) { e.preventDefault(); to(k); }
   });
   function measure() {
-    land(); root.classList.remove('is-still'); root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 820 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide); PHONE.skin = wide ? 'today' : ''; // on a phone the trees have the room
+    if (broken) return; land(); root.classList.remove('is-still'); root.classList.add('is-staged'); VH = el('#svh').offsetHeight; VW = cv.clientWidth; wide = VW >= 820 && VW > VH * 1.15; root.classList.toggle('is-wide-view', wide); PHONE.skin = wide ? 'today' : ''; // on a phone the trees have the room
     staged = VH >= 480 && words.every(function (d, i) { return wide ? d.offsetHeight < VH - 130 : d.offsetTop + d.offsetHeight < VH * (i ? 0.62 : 0.72); }); // beside the garden the words are centred, so only their height counts
    
     root.classList.toggle('is-staged', staged); if (!staged) root.classList.remove('is-wide-view'); tops = secs.map(function (s) { return s.offsetTop; });
     // One size of garden for both full views, between the room each leaves.
-    w.resize(function (W, H) { if (!staged) { var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; } var a = room('know'), b = room('end'); if (TWO) { var v = room('views'); w.rooms(v, name === 'know' || cur < 0 ? null : v); } return { x: a.x, y: a.y, w: a.w, h: a.h, plots: { w: b.w, h: b.h, across: wide ? 3 : 2, gap: wide ? 16 : 10 } }; });
-    if (!staged) { scrub = false; root.classList.remove('is-scrub'); cur = -1; name = ''; if (TWO) { w.rooms(null, null); w.glide(1, 0); keep(); } cycle.inert = true; w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
+    w.resize(function (W, H) { if (!staged) { var y = low(); return { x: 12, y: y, w: W - 24, h: Math.max(120, H - y - 14) }; } var a = room('know'), b = room('end'); if (TWO) { var v = room('views'); w.rooms(v, name === 'know' || cur < 0 ? null : v); } return { x: a.x, y: a.y, w: a.w, h: a.h, plots: { w: b.w, h: b.h, across: wide ? 6 : 1, gap: wide ? 14 : 9 } }; });
+    if (!staged) { holder.inert = false; scrub = false; root.classList.remove('is-scrub'); cur = -1; name = ''; if (TWO) { w.rooms(null, null); w.glide(1, 0); keep(); } cycle.inert = true; w.open(0); w.wall(-999, true); w.roof(low(), true); plant(); w.crowd(Q.TOTAL, function (i) { return held[i]; }); w.look(w.whole(), 0); words.forEach(function (d) { d.style.opacity = d.style.transform = ''; d.inert = false; }); return; }
     scrub = !wide && !S.calm(); root.classList.toggle('is-scrub', scrub); poses = {}; unders = words.map(function (_, i) { return under(i); });
     if (cur >= 0) { edge(false); if (scrub) { land(); w.look(pose(name), 0); w.roof(headroom(), true); } else w.look(view[name](name === 'garden' ? grownTo : undefined), 0); if (name === 'end') label6(); } scroll();
   }

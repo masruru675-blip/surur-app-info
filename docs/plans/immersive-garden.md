@@ -258,3 +258,17 @@ The app's build 59 (0.20.0) is on TestFlight, so everything held is live: the "Y
 ## v113: the way into the garden, as in build 60 (26 December 2026)
 
 Checked against the app's build 60 (0.21.0). On Today and You the leaf is now a button named Garden. Progress has a picture of the garden that opens it (`picture()` in `assets/app.js`) in place of its leaf, and in the tour that page now scrolls under its tabs. The Goals row on You is still in the app, so it stays; what the app removed was the one on its Your plan page.
+
+## v114: a design review of the whole site (26 December 2026)
+
+The owner asked for a critique of every page against a set of professional design prompts, and for all of the fixes.
+
+- Background: the drifting smoke is gone. One still pool of light lies over the garden, and beds come out of the dark beside the words. Sparks and birds stay inside the garden.
+- Type: headings are much larger and share one left edge with the header and footer on every page.
+- "Look round": six tall beds side by side (a list on a phone), each with its name, in place of six identical cards.
+- How it works shows Patterns, the printable report and the class week, which had only words. The report's figures are the app's own sums for the sample account, and its wording is from the app's `progress-report.ts`.
+- Pricing is one table. Questions and Support are ruled lists. Privacy and account deletion have new layout and the same words.
+- Upright iPads have their own type size.
+- Fonts are `.woff2`, about a quarter smaller. `tools/lib/brotli.py` lets fontTools write them with Node's brotli, so nothing needs installing.
+- Keyboard: focusing "Skip to content" no longer scrolls the page to the top, and the six beds can be focused only while they are on screen.
+- If a scene fails, the page falls back to ordinary scrolling (`plainly()` in `assets/home.js`).
