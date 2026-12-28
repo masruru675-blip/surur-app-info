@@ -10,7 +10,7 @@ import math, pathlib, re, html, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 120
+V = 121
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -188,8 +188,9 @@ def page(name, meta, body):
     title, desc = meta["title"], meta["description"]
     if not RELEASED:
         desc = desc.replace(" Free to download.", " Coming soon to the App Store.")
-    home = name == "index.html"
-    url = BASE + ("" if home else name)
+    trial = name == "preview.html"  # a new home page for the owner to try: not in the sitemap or linked
+    home = name == "index.html" or trial
+    url = BASE + ("" if name == "index.html" else name)
     tour = "{{TOUR" in body
     planner = 'id="planner"' in body
     body = body.replace("{{TOUR}}", TOUR)
@@ -210,6 +211,7 @@ def page(name, meta, body):
     else:
         bar = '<nav aria-label="Main">' + "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if h in BAR) + "</nav>"
     foot = "".join(f'<a href="{h}"{here(h)}>{"Planner" if home and l == "Revision planner" else l}</a>' for h, l in LINKS if not (home and h in ("index.html", "how-it-works.html", "support.html", "delete-account.html")))  # one line on a phone: How it works is in the bar, and Support is on Questions
+    stage = STAGE.replace('dir="rtl"></span></p>', 'dir="rtl"></span><em></em></p>') if trial else STAGE  # it also says which day a surah is on
     return f"""<!doctype html>
 <html lang="en-GB" data-skin="qiyam" data-tone="night"{" class=\"is-home\"" if home else ""}>
 <head>
@@ -236,14 +238,14 @@ def page(name, meta, body):
 <link rel="preload" href="assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/skins.css?v={V}">
 <link rel="stylesheet" href="assets/site.css?v={V}">
-{f'<link rel="stylesheet" href="assets/app.css?v={V}">{chr(10)}' if home or "class=\"shot" in body else ""}{schema}<script src="assets/site.js?v={V}" defer></script>
+{f'<link rel="stylesheet" href="assets/app.css?v={V}">{chr(10)}' if home or "class=\"shot" in body else ""}{f'<link rel="stylesheet" href="assets/home-next.css?v={V}">{chr(10)}' if trial else ""}{schema}<script src="assets/site.js?v={V}" defer></script>
 <script src="assets/quran-data.js?v={V}" defer></script>
 <script src="assets/garden-plan.js?v={V}" defer></script>
-<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/tour.js?v={V}" defer></script>' if tour else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/planner.js?v={V}" defer></script>' if planner else ''}
+<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}{f"""<script src="assets/planner.js?v={V}" defer></script>{chr(10)}<script src="assets/home-next.js?v={V}" defer></script>""" if trial else f"""<script src="assets/home.js?v={V}" defer></script>"""}' if home else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/tour.js?v={V}" defer></script>' if tour else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/planner.js?v={V}" defer></script>' if planner else ''}
 </head>
 <body class="{'home' if home else 'sub'}">
 <a class="skip" href="#main">Skip to content</a>
-{re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', STAGE) if home else ''}
+{re.sub(r'(src="assets/img/[^"?]+)"', rf'\1?v={V}"', stage) if home else ''}
 <header class="bar" data-bar>
   <a class="mark" href="{'#top' if home else 'index.html'}">{MARK}Surūr</a>
   <span class="top">{WEARING}{TONE}{bar}{store()["{{STORE_BAR}}"]}</span>

@@ -1,11 +1,34 @@
 // The revision planner. The sums are the app's own (cycle.js). What is chosen lives in this page only: it is never saved, sent or put in the address.
 (function () {
   'use strict';
-  var box = document.getElementById('planner'), Q = window.SururQuran, C = window.SururCycle; if (!box || !C) return;
+  var Q = window.SururQuran, C = window.SururCycle; if (!C) return;
+  function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function sheets(n) { return n + (n === '1' || n === 'less than 0.1' ? ' page' : ' pages'); }
+  function count(n) { return n + (n === 1 ? ' day' : ' days'); }
+  function where(r) { var a = C.from(r), b = C.to(r); return a === b ? 'page ' + a : 'pages ' + a + '\u2013' + b; }
+  /** Shows each day in a list, keeping the rows that are already there. */
+  function rows(list, days) {
+    var had = list.children.length; while (list.children.length > days.length) list.lastChild.remove();
+    days.forEach(function (d, i) {
+      var li = list.children[i]; if (!li) { li = make('li'); if (i >= had) li.style.animationDelay = Math.min(i - had, 12) * 35 + 'ms'; li.appendChild(make('b', '', 'Day ' + (i + 1))); li.appendChild(make('div')); li.appendChild(make('em')); list.appendChild(li); }
+      var div = li.children[1]; div.textContent = ''; d.forEach(function (r) { var p = make('p', '', C.name([r])); p.appendChild(make('small', '', where(r).replace('p', 'P'))); div.appendChild(p); }); li.children[2].textContent = sheets(C.pages(d));
+    });
+  }
+  function text(plan, empty) {
+    return ['Revision plan', plan.name, sheets(plan.size) + ' in ' + count(plan.length), ''].concat(plan.days.map(function (d, i) { return 'Day ' + (i + 1) + ': ' + d.map(function (r) { return C.name([r]) + ' (' + where(r) + ')'; }).join('; ') + ', ' + sheets(C.pages(d)); }), empty ? [empty] : [], ['', 'Pages: 15-line Madani mu\u1e63\u1e25af', 'surur.app/revision-planner']).join('\n');
+  }
+  /** Copies what `words` gives when the button is pressed, and says so on it. */
+  function copier(copy, words, said) {
+    var again = 0; function told(ok) { copy.textContent = ok ? 'Copied' : 'Couldn\u2019t copy'; said(copy.textContent); clearTimeout(again); again = setTimeout(function () { copy.textContent = 'Copy as text'; }, 2200); }
+    function byHand(t) { var a = make('textarea'), ok = false; a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0'; (copy.closest('dialog') || document.body).appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) { ok = false; } a.remove(); copy.focus({ preventScroll: true }); return ok; }
+    copy.addEventListener('click', function () { var t = words(); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { told(true); }, function () { told(byHand(t)); }); else told(byHand(t)); });
+  }
+  window.SururPlanner = { sheets: sheets, count: count, rows: rows, text: text, copier: copier };
+
+  var box = document.getElementById('planner'); if (!box) return;
   var N = Q.TOTAL, know = new Uint8Array(N), by = 'days', days = 7, pages = 3, plan = null;
   function $(s) { return box.querySelector(s); }
   function out(n) { return $('[data-out="' + n + '"]'); }
-  function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 
   // ---------- What is known: one set of ayahs, chosen by whole juz or whole surahs ----------
   function range(b) { return b.dataset.juz ? Q.juzRange(+b.dataset.juz) : [Q.START[b.dataset.surah - 1], Q.START[b.dataset.surah] - 1]; }
@@ -38,28 +61,18 @@
   });
 
   // ---------- The plan ----------
-  function sheets(n) { return n + (n === '1' || n === 'less than 0.1' ? ' page' : ' pages'); }
-  function count(n) { return n + (n === 1 ? ' day' : ' days'); }
-  function where(r) { var a = C.from(r), b = C.to(r); return a === b ? 'page ' + a : 'pages ' + a + '\u2013' + b; }
   function work() {
     var h = held(); if (!h.length) return null; var n = by === 'days' ? days : C.length(h, pages);
     return { held: h, name: C.name(h, 999), size: C.pages(h), length: n, capped: by === 'pages' && n === 120 && parseFloat(C.pages(h)) > 120 * pages, ayahs: h.reduce(function (s, r) { return s + r[1] - r[0] + 1; }, 0), days: C.split(h, n).filter(function (d) { return d.length; }) }; // only the last days can be empty
   }
   function draw() {
-    plan = work(); var list = out('days'), had = list.children.length;
+    plan = work();
     all.forEach(function (b) { b.setAttribute('aria-pressed', state(range(b))); });
     out('picked').textContent = plan ? plan.name : 'Nothing chosen'; $('[data-act="clear"]').hidden = !plan; box.classList.toggle('is-empty', !plan);
     out('sum').textContent = plan ? sheets(plan.size) + ' in ' + count(plan.length) + (plan.capped ? '. 120 days is the longest pass, so each day is about ' + Math.round(parseFloat(plan.size) / 120) + ' pages.' : '') : 'Choose a juz or a surah.'; out('known').textContent = plan ? plan.name : '';
-    var rows = plan ? plan.days : []; while (list.children.length > rows.length) list.lastChild.remove();
-    rows.forEach(function (d, i) {
-      var li = list.children[i]; if (!li) { li = make('li'); if (i >= had) li.style.animationDelay = Math.min(i - had, 12) * 35 + 'ms'; li.appendChild(make('b', '', 'Day ' + (i + 1))); li.appendChild(make('div')); li.appendChild(make('em')); list.appendChild(li); }
-      var div = li.children[1]; div.textContent = ''; d.forEach(function (r) { var p = make('p', '', C.name([r])); p.appendChild(make('small', '', where(r).replace('p', 'P'))); div.appendChild(p); }); li.children[2].textContent = sheets(C.pages(d));
-    });
-    var left = plan ? plan.length - rows.length : 0; out('empty').hidden = !left; if (left) out('empty').textContent = (left === 1 ? 'Day ' + plan.length + ' is' : 'Days ' + (rows.length + 1) + ' to ' + plan.length + ' are') + ' empty.' + (plan.ayahs === rows.length ? ' There ' + (plan.ayahs === 1 ? 'is 1 ayah.' : 'are ' + plan.ayahs + ' ayahs.') : '');
+    rows(out('days'), plan ? plan.days : []);
+    var left = plan ? plan.length - plan.days.length : 0; out('empty').hidden = !left; if (left) out('empty').textContent = (left === 1 ? 'Day ' + plan.length + ' is' : 'Days ' + (plan.days.length + 1) + ' to ' + plan.length + ' are') + ' empty.' + (plan.ayahs === plan.days.length ? ' There ' + (plan.ayahs === 1 ? 'is 1 ayah.' : 'are ' + plan.ayahs + ' ayahs.') : '');
     out('said').textContent = plan ? sheets(plan.size) + ' in ' + count(plan.length) : 'Nothing chosen';
-  }
-  function text() {
-    return ['Revision plan', plan.name, sheets(plan.size) + ' in ' + count(plan.length), ''].concat(plan.days.map(function (d, i) { return 'Day ' + (i + 1) + ': ' + d.map(function (r) { return C.name([r]) + ' (' + where(r) + ')'; }).join('; ') + ', ' + sheets(C.pages(d)); }), out('empty').hidden ? [] : [out('empty').textContent], ['', 'Pages: 15-line Madani mu\u1e63\u1e25af', 'surur.app/revision-planner']).join('\n');
   }
 
   // ---------- Choices ----------
@@ -72,10 +85,7 @@
   }); });
   $('[data-act="clear"]').addEventListener('click', function () { know.fill(0); draw(); var list = juz.parentNode.hidden ? surahs : juz; if (shown(list).length) list.querySelector('[tabindex="0"]').focus({ preventScroll: true }); });
   $('[data-act="print"]').addEventListener('click', function () { window.print(); });
-  var copy = $('[data-act="copy"]'), again = 0;
-  function told(ok) { copy.textContent = ok ? 'Copied' : 'Couldn\u2019t copy'; out('said').textContent = copy.textContent; clearTimeout(again); again = setTimeout(function () { copy.textContent = 'Copy as text'; }, 2200); }
-  function byHand(t) { var a = make('textarea'), ok = false; a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) { ok = false; } a.remove(); copy.focus({ preventScroll: true }); return ok; }
-  copy.addEventListener('click', function () { var t = text(); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { told(true); }, function () { told(byHand(t)); }); else told(byHand(t)); });
+  copier($('[data-act="copy"]'), function () { return text(plan, out('empty').hidden ? '' : out('empty').textContent); }, function (t) { out('said').textContent = t; });
 
   var last = Q.juzRange(30); for (var k = last[0]; k <= last[1]; k++) know[k] = 1; // it opens on Juz 30
   box.hidden = false; draw();

@@ -32,11 +32,11 @@
     length: function (held, pagesADay) { return Math.max(1, Math.min(120, Math.ceil(weigh(held) / (pagesADay * 15)))); },
     place: function (r) { var a = at[first(r[0])], b = at[upTo[r[1] + 1] - 1]; return a[0] !== b[0] ? 'page ' + a[0] + ', line ' + a[1] + ' \u2013 page ' + b[0] + ', line ' + b[1] : a[1] === b[1] ? 'page ' + a[0] + ', line ' + a[1] : 'page ' + a[0] + ', lines ' + a[1] + '\u2013' + b[1]; },
     page: function (p) { var a = -1, b = 0; for (var i = 0; i < N; i++) if (at[upTo[i + 1] - 1][0] >= p && at[first(i)][0] <= p) { if (a < 0) a = i; b = i; } return [a, b]; },
-    /** `juz`: numbers from 1 to 30, in order. Ayahs count from 0. */
-    plan: function (juz) {
+    /** `juz`: numbers from 1 to 30, in order. Ayahs count from 0. `length` is how many days the pass takes, when it is one of `choices`: those with half a juz a day at most. */
+    plan: function (juz, length) {
       var held = join(juz.map(Q.juzRange)), total = weigh(held);
-      var days = [7, 10, 14, 30].filter(function (d) { return total / d <= 150; })[0] || Math.ceil(total / 150), parts = split(held, days);
-      return { days: days, held: held, name: names(held), pages: pages(held), next: [1, 2, 3].map(function (d) { return { name: names(parts[d]), pages: pages(parts[d]) }; }), today: { ranges: parts[0], name: names(parts[0]), pages: pages(parts[0]), from: place(parts[0][0][0])[0] + 1, to: place(parts[0][parts[0].length - 1][1])[0] + 1 } };
+      var days = [7, 10, 14, 30].filter(function (d) { return total / d <= 150; })[0] || Math.ceil(total / 150), choices = [7, 10, 14, 30, 60, 90, 120].filter(function (d) { return total / d <= 150; }).slice(0, 4); if (choices.indexOf(length) >= 0) days = length; var parts = split(held, days);
+      return { days: days, choices: choices, parts: parts, held: held, name: names(held), pages: pages(held), next: [1, 2, 3].map(function (d) { return { name: names(parts[d]), pages: pages(parts[d]) }; }), today: { ranges: parts[0], name: names(parts[0]), pages: pages(parts[0]), from: place(parts[0][0][0])[0] + 1, to: place(parts[0][parts[0].length - 1][1])[0] + 1 } };
     }
   };
 })();

@@ -293,3 +293,10 @@ The owner asked for a critique of every page against a set of professional desig
 - The home page's footer has Planner and Teachers in place of How it works (it is in the bar) and Support (it is on Questions), so it stays on one line on a phone.
 
 **v120, 28 Dec 2026.** Tried with `RELEASED = True` on a copy: every page builds with the button. The planner's button touched the link above it; spaced.
+
+**v121, 28 Dec 2026: a preview, waiting for the owner.** `surur.app/preview` is the home page built round the revision planner. It is `noindex`, out of the sitemap and linked from nowhere; `index.html` is unchanged.
+
+- New scene, One pass, between What you know and Today's revision: 7, 10, 14 or 30 days (longer for more juz, so a day is half a juz at most), and the garden is revised day by day. By the app's rule a tree pales over the month after its day, so in a long pass the first juz are already fading by the end.
+- See the plan opens the whole list, to print or copy, drawn by the same code as the planner page (`window.SururPlanner`). Pointing at a bed also gives its day.
+- "Your garden" is left out, so there are still seven screens. How it works still has it.
+- Files: `pages/preview.html`, `assets/home-next.js`, `assets/home-next.css`, and the `trial` lines in `tools/build.py`. If chosen: these replace `pages/index.html` (keep its title and search data) and `home.js`, and the CSS joins `site.css`. If not: delete them.
