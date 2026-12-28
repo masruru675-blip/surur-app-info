@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import path from 'node:path';
 const APP = path.resolve(process.env.SURUR_APP ?? '../surur');
 const { mushafLayout, ayahNewLines, formatRangePosition } = await import(APP + '/src/domain/mushaf.ts');
-const { splitIntoCycle, lengthForPages } = await import(APP + '/src/domain/revision-cycle.ts');
+const { splitIntoCycle, lengthForPages, CYCLE_LENGTHS, PAGES_A_DAY } = await import(APP + '/src/domain/revision-cycle.ts');
 const { amountIn } = await import(APP + '/src/domain/progress-units.ts');
 const { describeSelection } = await import(APP + '/src/domain/quran-labels.ts');
 const { pagePlace } = await import(APP + '/src/domain/range-pick.ts');
@@ -40,4 +40,18 @@ for (const juz of sets) {
   const t = theirs[0].ranges; same(mine.today.name, describeSelection(t, surahs)); same(mine.today.pages, amountIn('pages', t, M).text);
   most = Math.max(most, amountIn('pages', t, M).value);
 }
+// What the revision planner shows (assets/planner.js), for every length the app offers.
+let plans = 0;
+const surah = (n) => [Q.START[n - 1], Q.START[n] - 1], weight = (id, prev) => ayahNewLines(id, prev, M);
+const chosen = { 'Juz 30': [Q.juzRange(30)], 'Several surahs': [18, 36, 55, 56, 67].map(surah), 'Al-Kawthar': [surah(108)], 'Al-Baqara': [surah(2)], 'Juz 30 and Al-Mulk': [surah(67), Q.juzRange(30)], 'Every other surah': Array.from({ length: 57 }, (_, i) => surah(i * 2 + 1)), 'The whole Qur\u2019an': [[0, 6235]] };
+for (const [what, picked] of Object.entries(chosen)) {
+  const held = C.join(picked), ids = held.map(([a, b]) => ({ startAyahId: a + 1, endAyahId: b + 1 })); let total = 0; for (const x of ids) for (let id = x.startAyahId; id <= x.endAyahId; id++) total += weight(id, id === x.startAyahId ? null : id - 1);
+  for (const n of PAGES_A_DAY) same(C.length(held, n), lengthForPages(total, n, per), `${what}, ${n} pages a day`);
+  for (const days of [...CYCLE_LENGTHS, ...PAGES_A_DAY.map((n) => lengthForPages(total, n, per))]) {
+    const mine = C.split(held, days), theirs = splitIntoCycle(ids, days, weight); same(mine.length, theirs.length, what); plans++;
+    theirs.forEach((d, i) => { const at = `${what}, day ${i + 1} of ${days}`; same(JSON.stringify(mine[i].map(([a, b]) => [a + 1, b + 1])), JSON.stringify(d.ranges.map((x) => [x.startAyahId, x.endAyahId])), at); same(C.name(mine[i], 999), d.ranges.length ? describeSelection(d.ranges, surahs, 999) : '', at); if (d.ranges.length) same(C.pages(mine[i]), amountIn('pages', d.ranges, M).text, at); });
+    for (const r of mine.flat()) { const l = L.ayahGlobalLines; same(C.from(r), Math.floor((l[r[0]][0] - 1) / per) + 1, 'First page'); same(C.to(r), Math.floor((l[r[1]].at(-1) - 1) / per) + 1, 'Last page'); }
+  }
+}
+console.log(`${plans} plans of the revision planner match the app, day by day.`);
 console.log(`${sets.length} choices of juz match the app. The longest day shown is ${most} pages.`);

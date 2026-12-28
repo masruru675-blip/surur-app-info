@@ -10,7 +10,7 @@ import math, pathlib, re, html, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Raise this after changing anything in assets/, so browsers fetch the new files.
-V = 118
+V = 119
 BASE = "https://surur.app/"
 
 # Surūr on the App Store. The number is the app's Apple ID, the same one the app's release settings use.
@@ -38,7 +38,7 @@ def held(text):
 MARK = (ROOT / "tools/mark.svg").read_text(encoding="utf-8").strip()
 
 LINKS = [("index.html", "Home"), ("how-it-works.html", "How it works"), ("pricing.html", "Pricing"), ("faq.html", "Questions"),
-         ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
+         ("revision-planner.html", "Revision planner"), ("teachers.html", "Teachers"), ("support.html", "Support"), ("privacy.html", "Privacy"), ("delete-account.html", "Delete account")]
 BAR = ["how-it-works.html", "pricing.html", "faq.html"]
 
 LOOK = json.loads((ROOT / "tools/look.json").read_text(encoding="utf-8"))  # the app's icons, emblems and ground colours, from tools/look-from-app.mjs
@@ -75,6 +75,8 @@ def screen(name):
 
 def glimpse(name):
     """The upper part of one of the app's screens, standing still on a page. Its bars and squares play once, when it is reached (site.js)."""
+    if name == "today":  # as it stands part of the way through a day
+        return f'<div class="glimpse" aria-hidden="true"><div class="phone">{screen("clock")}{screen("today")}</div></div>'
     html = re.search(rf'<div class="shot[^>]*data-screen="{name}".*?\n</div>', SCREENS, re.S)[0].replace(' data-screen="' + name + '"', "")
     if name == "progress":  # Patterns is its second step
         html = html[: html.index('\n  <div class="step" data-step="0"')] + "\n  " + html[html.index('<div class="step" data-step="1"'):].replace('class="step"', 'class="step is-on"', 1)
@@ -126,6 +128,12 @@ TOUR = held((ROOT / "tools/tour.html").read_text(encoding="utf-8")).replace("{{H
 TOUR = icons(re.sub(r"\{\{TABS:(\w+)\}\}", lambda m: tabs(m[1]), TOUR)).strip().replace("{{RING}}", ring())
 TOUR = re.sub(r"\{\{SCREEN:(\w+)\}\}", lambda m: screen(m[1]).replace(f'data-screen="{m[1]}" aria-hidden="true"', f'data-screen="{m[1]}"'), TOUR)
 TOUR = re.sub(r"<(h[34])", r'<\1 role="presentation"', TOUR)  # the page has its own headings
+
+
+def tour_at(shot):
+    return TOUR.replace('<figure class="phone"', f'<figure class="phone" data-start="{shot}"', 1).replace('data-shot="today" class="is-on"', 'data-shot="today"').replace(f'data-shot="{shot}"', f'data-shot="{shot}" class="is-on"')
+
+
 # The home page's scene: the garden, and a phone with the app's own screens, rebuilt so they can move, answer to the visitor and change with the skin.
 STAGE = f"""<canvas id="grove" aria-hidden="true"></canvas>
 <div class="device">
@@ -182,8 +190,10 @@ def page(name, meta, body):
         desc = desc.replace(" Free to download.", " Coming soon to the App Store.")
     home = name == "index.html"
     url = BASE + ("" if home else name)
-    tour = "{{TOUR}}" in body
+    tour = "{{TOUR" in body
+    planner = 'id="planner"' in body
     body = body.replace("{{TOUR}}", TOUR)
+    body = re.sub(r"\{\{TOUR:(\w+)\}\}", lambda m: tour_at(m[1]), body)  # the same phone, opened on another screen
     body = re.sub(r"\{\{GLIMPSE:(\w+)\}\}", lambda m: glimpse(m[1]), body)
     for token, value in store().items():
         body = body.replace(token, value)
@@ -199,7 +209,7 @@ def page(name, meta, body):
         bar = '<a class="how" href="how-it-works.html">How it works</a>'
     else:
         bar = '<nav aria-label="Main">' + "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if h in BAR) + "</nav>"
-    foot = "".join(f'<a href="{h}"{here(h)}>{l}</a>' for h, l in LINKS if not (home and h in ("index.html", "delete-account.html")))
+    foot = "".join(f'<a href="{h}"{here(h)}>{"Planner" if home and l == "Revision planner" else l}</a>' for h, l in LINKS if not (home and h in ("index.html", "how-it-works.html", "support.html", "delete-account.html")))  # one line on a phone: How it works is in the bar, and Support is on Questions
     return f"""<!doctype html>
 <html lang="en-GB" data-skin="qiyam" data-tone="night"{" class=\"is-home\"" if home else ""}>
 <head>
@@ -229,7 +239,7 @@ def page(name, meta, body):
 {f'<link rel="stylesheet" href="assets/app.css?v={V}">{chr(10)}' if home or "class=\"shot" in body else ""}{schema}<script src="assets/site.js?v={V}" defer></script>
 <script src="assets/quran-data.js?v={V}" defer></script>
 <script src="assets/garden-plan.js?v={V}" defer></script>
-<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/tour.js?v={V}" defer></script>' if tour else ''}
+<script src="assets/garden.js?v={V}" defer></script>{f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/home.js?v={V}" defer></script>' if home else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/app.js?v={V}" defer></script>{chr(10)}<script src="assets/tour.js?v={V}" defer></script>' if tour else f'{chr(10)}<script src="assets/cycle-data.js?v={V}" defer></script>{chr(10)}<script src="assets/cycle.js?v={V}" defer></script>{chr(10)}<script src="assets/planner.js?v={V}" defer></script>' if planner else ''}
 </head>
 <body class="{'home' if home else 'sub'}">
 <a class="skip" href="#main">Skip to content</a>

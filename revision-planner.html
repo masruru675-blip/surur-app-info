@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-GB" data-skin="qiyam" data-tone="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hifdh revision planner: a hifz schedule from what you know</title>
+<meta name="description" content="Choose the surahs or juz you’ve memorised and how long one pass should take, and see each day’s hifz revision with its pages. Print it or copy it. No account.">
+<link rel="canonical" href="https://surur.app/revision-planner.html">
+<meta name="theme-color" content="#1A2036">
+<script>(function(d,s,m){m=/~(\w+)\.(night|day)$/.exec(location.hash);if(m&&s[m[1]]){d.skin=m[1];d.tone=m[2]}window.SururSky=s;document.querySelector('meta[name=theme-color]').content=s[d.skin][d.tone]})(document.documentElement.dataset,{"qiyam":{"night":"#1A2036","day":"#E0E5F0"},"riwaya":{"night":"#1B1511","day":"#EADFCB"},"hajar":{"night":"#131518","day":"#DBDBD6"},"ward":{"night":"#1A1116","day":"#EFDDE3"},"bahr":{"night":"#0B1417","day":"#D6E6E7"}})</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surūr">
+<meta property="og:title" content="Revision planner">
+<meta property="og:description" content="Choose the surahs or juz you’ve memorised and how long one pass should take, and see each day’s hifz revision with its pages. Print it or copy it. No account.">
+<meta property="og:url" content="https://surur.app/revision-planner.html">
+<meta property="og:image" content="https://surur.app/assets/img/link-preview.jpg?v=119">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Surūr. Keep your hifdh alive. The app’s Today screen in a garden at night.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon-32.png?v=119" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=119">
+<link rel="preload" href="assets/fonts/literata-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/skins.css?v=119">
+<link rel="stylesheet" href="assets/site.css?v=119">
+<link rel="stylesheet" href="assets/app.css?v=119">
+<script src="assets/site.js?v=119" defer></script>
+<script src="assets/quran-data.js?v=119" defer></script>
+<script src="assets/garden-plan.js?v=119" defer></script>
+<script src="assets/garden.js?v=119" defer></script>
+<script src="assets/cycle-data.js?v=119" defer></script>
+<script src="assets/cycle.js?v=119" defer></script>
+<script src="assets/planner.js?v=119" defer></script>
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar" data-bar>
+  <a class="mark" href="index.html"><svg class="petals" viewBox="13 13 74 74" aria-hidden="true"><path d="M58.5 41.5C56.9 28.6 62.5 22.9 76.2 23.8C77.1 37.5 71.4 43.1 58.5 41.5Z" opacity="0.35"/><path d="M62.0 50.0C70.0 39.7 78.0 39.7 87.0 50.0C78.0 60.3 70.0 60.3 62.0 50.0Z" opacity="0.44"/><path d="M58.5 58.5C71.4 56.9 77.1 62.5 76.2 76.2C62.5 77.1 56.9 71.4 58.5 58.5Z" opacity="0.54"/><path d="M50.0 62.0C60.3 70.0 60.3 78.0 50.0 87.0C39.7 78.0 39.7 70.0 50.0 62.0Z" opacity="0.63"/><path d="M41.5 58.5C43.1 71.4 37.5 77.1 23.8 76.2C22.9 62.5 28.6 56.9 41.5 58.5Z" opacity="0.72"/><path d="M38.0 50.0C30.0 60.3 22.0 60.3 13.0 50.0C22.0 39.7 30.0 39.7 38.0 50.0Z" opacity="0.81"/><path d="M41.5 41.5C28.6 43.1 22.9 37.5 23.8 23.8C37.5 22.9 43.1 28.6 41.5 41.5Z" opacity="0.91"/><path d="M50.0 38.0C39.7 30.0 39.7 22.0 50.0 13.0C60.3 22.0 60.3 30.0 50.0 38.0Z" opacity="1.00"/></svg>Surūr</a>
+  <span class="top"><button type="button" class="wearing" data-skins-open aria-expanded="false" aria-controls="skins" aria-label="Skin" hidden><canvas></canvas></button><span class="wardrobe" id="skins" hidden><span class="skins" role="radiogroup" aria-label="Skin"><button type="button" role="radio" data-look="qiyam" aria-checked="false" aria-label="Qiyam, orange trees"><canvas></canvas><span>Qiyam</span></button><button type="button" role="radio" data-look="ward" aria-checked="false" aria-label="Ward, roses"><canvas></canvas><span>Ward</span></button><button type="button" role="radio" data-look="riwaya" aria-checked="false" aria-label="Riwaya, olive trees"><canvas></canvas><span>Riwaya</span></button><button type="button" role="radio" data-look="hajar" aria-checked="false" aria-label="Hajar, cypresses"><canvas></canvas><span>Hajar</span></button><button type="button" role="radio" data-look="bahr" aria-checked="false" aria-label="Bahr, palms"><canvas></canvas><span>Bahr</span></button></span></span><button type="button" class="tone" data-tone-switch aria-pressed="false" aria-label="Daytime" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="bite"><rect width="24" height="24" fill="#fff"/><circle cx="17.5" cy="7" r="7.500" fill="#000"/></mask><circle class="orb" cx="12" cy="12" r="9" mask="url(#bite)"/><g><path d="M12 1.500v2.600M12 19.900v2.600M1.500 12h2.600M19.900 12h2.600M4.600 4.600l1.800 1.800M17.600 17.600l1.800 1.800M4.600 19.400l1.800-1.800M17.600 6.400l1.800-1.800"/></g></svg></button><nav aria-label="Main"><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a></nav></span>
+</header>
+
+<main id="main">
+<section class="top-scene is-short" id="top">
+    <canvas data-garden="78-93" data-days="60" data-fill aria-hidden="true"></canvas>
+    <div>
+      <h1>Revision planner</h1>
+    </div>
+  </section>
+
+  <noscript><p class="need-js">Turn on JavaScript to make a plan.</p></noscript>
+  <section class="planner" id="planner" hidden>
+    <div class="pick">
+      <h2 id="know-h">What you know</h2>
+      <div class="seg" role="group" aria-label="Choose by" data-seg="know"><button type="button" data-v="juz" aria-pressed="true">Juz</button><button type="button" data-v="surahs" aria-pressed="false">Surahs</button></div>
+      <div data-by="juz"><div class="cells" role="group" aria-label="Juz" data-list="juz"></div></div>
+      <div data-by="surahs" hidden>
+        <label class="find" for="find">Find a surah</label>
+        <input id="find" type="text" placeholder="Name or number" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <div class="names" role="group" aria-label="Surahs" data-list="surahs"></div>
+        <p class="small" data-out="none" hidden>No surah by that name.</p>
+      </div>
+      <p class="picked"><span data-out="picked"></span> <button type="button" class="plain" data-act="clear">Clear</button></p>
+
+      <h2>One pass</h2>
+      <div class="seg" role="group" aria-label="Set by" data-seg="by"><button type="button" data-v="days" aria-pressed="true">Days</button><button type="button" data-v="pages" aria-pressed="false">Pages a day</button></div>
+      <div class="seg" role="group" aria-label="Days" data-seg="days"><button type="button" data-v="7" aria-pressed="true">7</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="14" aria-pressed="false">14</button><button type="button" data-v="30" aria-pressed="false">30</button></div>
+      <div class="seg" role="group" aria-label="Pages a day" data-seg="pages" hidden><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="true">3</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="10" aria-pressed="false" aria-label="10, half a juz">10</button></div>
+    </div>
+    <div class="plan-out" id="plan">
+      <h2>Your plan</h2>
+      <p class="sum" data-out="sum"></p>
+      <p class="for-print" data-out="known"></p>
+      <ol class="days-out" data-out="days"></ol>
+      <p class="small" data-out="empty" hidden></p>
+      <div class="acts"><button type="button" class="act" data-act="print">Print</button><button type="button" class="act is-quiet" data-act="copy">Copy as text</button></div>
+      <p class="small">Pages are from the 15-line Madani muṣḥaf (604 pages).</p>
+      <p class="small no-print">What you choose stays on this page. It isn’t saved or sent.</p>
+      <p class="for-print">surur.app/revision-planner</p>
+      <p class="sr-only" data-out="said" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="row no-print" id="app">
+    <div>
+      <h2>In the app</h2>
+      <p>Surūr ticks off each day from what you record. A missed day stays open: revise it late, spread it over the days left, or add it to today.</p>
+      <p class="links"><a href="how-it-works.html#cycle">The revision cycle</a></p>
+      <p class="soon">Coming soon to the App Store</p>
+    </div>
+    <div class="glimpse" aria-hidden="true"><div class="phone"><div class="clock" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 78 14"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4.500h3V13h-3zM15 2h3v11h-3zM35 2.500c3.200 0 6.200 1.200 8.400 3.300l-1.600 1.700A9.800 9.800 0 0035 4.800c-2.600 0-5 1-6.800 2.700l-1.600-1.700A12.100 12.100 0 0135 2.500zm0 4.300c2 0 3.900.8 5.300 2.100l-1.700 1.700a5.200 5.200 0 00-7.200 0l-1.700-1.700A7.700 7.700 0 0135 6.800zm0 4.200c.8 0 1.500.3 2 .8l-2 2-2-2c.5-.5 1.200-.8 2-.8z"/><rect x="52.500" y="1.500" width="22" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".45"/><rect x="54.300" y="3.300" width="18.400" height="7.900" rx="2.100"/><path d="M76 5.200v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2z" opacity=".5"/></svg></div><div class="shot is-shown is-today" data-screen="today" aria-hidden="true">
+  <div class="head-row"><h3>Today</h3><span class="rnd"><i class="i">&#xf47f;</i></span></div>
+  <p class="cap" data-date>Wednesday 23 December<br>14 Rajab 1448</p>
+  <div class="panel-a"><span class="tex"></span><canvas class="trees-a is-today-row" data-trees="today"></canvas><span class="leaf" data-do="garden" data-say="Your garden"><i class="i">&#xf3b3;</i>Garden</span>
+    <div class="part is-done" data-part="new"><p class="lab">New</p><p class="what">Yaseen 25–41</p><div class="fold det"><p class="cap">1.2 pages · from page 441</p></div><div class="fold more-a"><div><p class="fab" data-do="part:new" data-say="Record New">Record</p></div></div><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on" data-do="part:new" data-say="Record New"><i class="i">&#xf23b;</i></span></div>
+    <div class="part is-open" data-part="recent"><p class="lab">Recent</p><p class="what">Al-Kahf 22–49, Yaseen 1–24</p><div class="fold det"><p class="cap">4.9 pages · from page 296</p></div><div class="fold more-a"><div><p class="fab" data-do="part:recent" data-say="Record Recent">Record</p></div></div><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on" data-do="part:recent" data-say="Record Recent"><i class="i">&#xf23b;</i></span></div>
+    <div class="part is-done" data-part="weak"><p class="lab">Weak</p><p class="what">Al-Mujaadila (complete)</p><div class="fold det"><p class="cap">3.4 pages · from page 542</p></div><div class="fold more-a"><div><p class="fab" data-do="part:weak" data-say="Record Weak">Record</p></div></div><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on" data-do="part:weak" data-say="Record Weak"><i class="i">&#xf23b;</i></span></div>
+    <div class="part is-later" data-part="older"><p class="lab">Older</p><p class="what">Al-Kahf 1–13, Al-Hashr 3 – Al-Mumtahana 4</p><div class="fold det"><p class="cap">5.1 pages · from page 293 · day 2 of 14</p></div><div class="fold more-a"><div><p class="fab" data-do="part:older" data-say="Record Older">Record</p></div></div><p class="cap under" data-do="cycle" data-say="Day 1 is open">Day 1 is open</p><span class="end-mark tick"><i class="i">&#xf21e;</i></span><span class="go-on" data-do="part:older" data-say="Record Older"><i class="i">&#xf23b;</i></span></div>
+  </div>
+  <div class="row-a" data-do="recite" data-say="Continue reciting"><i class="i">&#xf1a6;</i><p><b>Continue reciting</b></p><i class="i">&#xf23b;</i></div>
+  <div class="tabs"><span class="is-now" data-do="tab:today" data-say="Today"><i class="i">&#xf5ad;</i><small>Today</small></span><span data-do="tab:progress" data-say="Progress"><i class="i">&#xf11c;</i><small>Progress</small></span><span class="plus" data-do="new" data-say="Record"><i class="i">&#xf103;</i></span><span data-do="tab:people" data-say="People"><i class="i">&#xf4a3;</i><small>People</small></span><span data-do="tab:you" data-say="You"><i class="i">&#xf4ac;</i><small>You</small></span></div>
+</div></div></div>
+  </section>
+</main>
+
+<nav class="foot" aria-label="More about Surūr"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="pricing.html">Pricing</a><a href="faq.html">Questions</a><a href="revision-planner.html" aria-current="page">Revision planner</a><a href="teachers.html">Teachers</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="delete-account.html">Delete account</a></nav>
+</body>
+</html>

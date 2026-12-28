@@ -1,0 +1,51 @@
+{"title": "Hifdh revision planner: a hifz schedule from what you know", "card": "Revision planner", "description": "Choose the surahs or juz you’ve memorised and how long one pass should take, and see each day’s hifz revision with its pages. Print it or copy it. No account."}
+---
+  <section class="top-scene is-short" id="top">
+    <canvas data-garden="78-93" data-days="60" data-fill aria-hidden="true"></canvas>
+    <div>
+      <h1>Revision planner</h1>
+    </div>
+  </section>
+
+  <noscript><p class="need-js">Turn on JavaScript to make a plan.</p></noscript>
+  <section class="planner" id="planner" hidden>
+    <div class="pick">
+      <h2 id="know-h">What you know</h2>
+      <div class="seg" role="group" aria-label="Choose by" data-seg="know"><button type="button" data-v="juz" aria-pressed="true">Juz</button><button type="button" data-v="surahs" aria-pressed="false">Surahs</button></div>
+      <div data-by="juz"><div class="cells" role="group" aria-label="Juz" data-list="juz"></div></div>
+      <div data-by="surahs" hidden>
+        <label class="find" for="find">Find a surah</label>
+        <input id="find" type="text" placeholder="Name or number" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <div class="names" role="group" aria-label="Surahs" data-list="surahs"></div>
+        <p class="small" data-out="none" hidden>No surah by that name.</p>
+      </div>
+      <p class="picked"><span data-out="picked"></span> <button type="button" class="plain" data-act="clear">Clear</button></p>
+
+      <h2>One pass</h2>
+      <div class="seg" role="group" aria-label="Set by" data-seg="by"><button type="button" data-v="days" aria-pressed="true">Days</button><button type="button" data-v="pages" aria-pressed="false">Pages a day</button></div>
+      <div class="seg" role="group" aria-label="Days" data-seg="days"><button type="button" data-v="7" aria-pressed="true">7</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="14" aria-pressed="false">14</button><button type="button" data-v="30" aria-pressed="false">30</button></div>
+      <div class="seg" role="group" aria-label="Pages a day" data-seg="pages" hidden><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="true">3</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="10" aria-pressed="false" aria-label="10, half a juz">10</button></div>
+    </div>
+    <div class="plan-out" id="plan">
+      <h2>Your plan</h2>
+      <p class="sum" data-out="sum"></p>
+      <p class="for-print" data-out="known"></p>
+      <ol class="days-out" data-out="days"></ol>
+      <p class="small" data-out="empty" hidden></p>
+      <div class="acts"><button type="button" class="act" data-act="print">Print</button><button type="button" class="act is-quiet" data-act="copy">Copy as text</button></div>
+      <p class="small">Pages are from the 15-line Madani muṣḥaf (604 pages).</p>
+      <p class="small no-print">What you choose stays on this page. It isn’t saved or sent.</p>
+      <p class="for-print">surur.app/revision-planner</p>
+      <p class="sr-only" data-out="said" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="row no-print" id="app">
+    <div>
+      <h2>In the app</h2>
+      <p>Surūr ticks off each day from what you record. A missed day stays open: revise it late, spread it over the days left, or add it to today.</p>
+      <p class="links"><a href="how-it-works.html#cycle">The revision cycle</a></p>
+      {{STORE_JOIN}}
+    </div>
+    {{GLIMPSE:today}}
+  </section>

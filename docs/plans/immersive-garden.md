@@ -285,3 +285,9 @@ The owner asked for a critique of every page against a set of professional desig
 **v117, 26 Dec 2026.** On a phone, What you know ↔ Today's revision changed the garden's arrangement at once: the two views are almost the same size, so the swipe took the short path in `fly()`, which moved the camera but not the beds. The beds now travel (`w.glide(to, ms, from)`), as they already did on a wide screen. It was the only pair of scenes with this fault. Elsewhere, fold-outs, the Buddies card and the words under the app tour now open, close or fade instead of switching at once.
 
 **v118, 28 Dec 2026.** Two things the app's next build needs, not linked from anywhere on the site. `app-version.json` says the oldest version that still works: keep it at 0.0.0 until the app asks, as a higher number locks people out. `join.html` opens class links (`/join#CODE`): the code is read in the browser only. It is `noindex` and not in the sitemap. The App Store button appears on it once `RELEASED` is True.
+
+**v119, 28 Dec 2026.** Two pages from the app's marketing plan.
+
+- `revision-planner.html`: choose whole juz or surahs and 7, 10, 14 or 30 days, or 2, 3, 5 or 10 pages a day. `assets/planner.js` draws it; the sums are the app's, in `cycle.js`. `node tools/cycle-from-app.mjs` compares every day of 56 plans with the app's `splitIntoCycle`. A pass is 120 days at most, as in the app, and the page says so when that makes the days longer. Nothing is saved, sent or put in the address. It opens on Juz 30.
+- `teachers.html`: the working phone, opened on a class (`{{TOUR:invite}}`), with new screens for the class link, people asking to join, the report and notes, from the app's 0.23.0 code. Its QR code opens this page, not a class. Attendance, groups and tasks are left out: the app removed them in 0.19.0.
+- The home page's footer has Planner and Teachers in place of How it works (it is in the bar) and Support (it is on Questions), so it stays on one line on a phone.

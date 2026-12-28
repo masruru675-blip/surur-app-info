@@ -58,8 +58,9 @@
   }
 
   // ---------- Going from page to page ----------
-  var MAIN = { today: 'Today', progress: 'Progress', people: 'People', you: 'You' }, FLOW = { type: 1, place: 1, ayahs: 1, confirm: 1, saved: 1 }, PANE = { type: 'record', place: 'record', ayahs: 'record', confirm: 'record', saved: 'record', person: 'people', class: 'class', check: 'class', week: 'class', visit: 'people', appearance: 'you', known: 'you', added: 'you' };
-  var trail = ['today'], now = 'today', rec = null, leaving = 0;
+  var MAIN = { today: 'Today', progress: 'Progress', people: 'People', you: 'You' }, FLOW = { type: 1, place: 1, ayahs: 1, confirm: 1, saved: 1 }, PANE = { type: 'record', place: 'record', ayahs: 'record', confirm: 'record', saved: 'record', person: 'people', class: 'class', check: 'class', week: 'class', invite: 'class', report: 'class', notes: 'class', visit: 'people', appearance: 'you', known: 'you', added: 'you' };
+  var ROUTE = { record: ['today', 'type'], cycle: ['today', 'cycle'], class: ['people', 'class'], invite: ['people', 'class', 'invite'], check: ['people', 'class', 'check'], week: ['people', 'class', 'week'], report: ['people', 'class', 'report'] };
+  var trail = (ROUTE[phone.dataset.start] || ['today']).slice(), now = trail[trail.length - 1], rec = null, leaving = 0;
   function under() { for (var i = trail.length - 1; i >= 0; i--) if (!FLOW[trail[i]]) return trail[i]; return 'today'; }
   function label(before) { return MAIN[before] || (before === 'garden' ? 'Garden' : 'Back'); }
   function show(back) {
@@ -68,8 +69,8 @@
     phone.classList.toggle('is-back', !!back); clearTimeout(leaving);
     if (to !== now) { [].forEach.call(phone.querySelectorAll('.is-was'), function (e) { e.classList.remove('is-was'); }); was.classList.add('is-was'); leaving = setTimeout(function () { was.classList.remove('is-was'); }, 380); void shots[to].offsetWidth; if (!back) { var roll = shots[to].querySelector('.rolls'); if (roll) roll.scrollTop = 0; } }
     for (var k in shots) { shots[k].classList.toggle('is-on', k === to); shots[k].inert = k !== to; } now = to; if (AFTER[to]) AFTER[to](); if (T) T.go();
-    [].forEach.call(document.querySelectorAll('.panes'), function (e) { if (e.dataset.show !== pane) e.dataset.show = pane; });
-    [].forEach.call(document.querySelectorAll('[data-seg="tour"] button'), function (b) { b.setAttribute('aria-pressed', b.dataset.v === pane); });
+    [].forEach.call(document.querySelectorAll('.panes'), function (e) { var p = e.querySelector('[data-pane="' + to + '"]') ? to : pane; if (e.dataset.show !== p) e.dataset.show = p; }); // a page may have words for one screen, or for all of its kind
+    [].forEach.call(document.querySelectorAll('[data-seg="tour"] button'), function (b) { b.setAttribute('aria-pressed', b.dataset.v === (b.parentNode.querySelector('[data-v="' + to + '"]') ? to : pane)); });
   }
   function push(to) { trail.push(to); show(); }
   function back() { if (trail.length > 1) trail.pop(); show(true); }
@@ -160,14 +161,24 @@
   }
   function shut(ms) { bed = 0; plot.garden.open(0); sight(ms); shots.garden.firstElementChild.classList.remove('is-carded'); }
 
-  var DRAW = { today: drawToday, cycle: drawCycle, progress: drawProgress, place: drawPlace, ayahs: function () { drawAyahs(); }, confirm: drawConfirm, known: drawKnown, you: drawYou, people: drawWaiting, class: drawWaiting, check: drawWaiting, week: drawWeek };
+  var DRAW = { today: drawToday, cycle: drawCycle, progress: drawProgress, place: drawPlace, ayahs: function () { drawAyahs(); }, confirm: drawConfirm, known: drawKnown, you: drawYou, people: drawWaiting, class: drawWaiting, check: drawWaiting, week: drawWeek, invite: function () { put('invite', 'until', shortly(30)); }, report: drawReport, notes: drawWaiting };
   // ---------- The class: what waits to be checked, and the week it goes into ----------
   var waits = { aisha: [2, 1], ibrahim: [1] }, agreed = {}, DAY = (new Date().getDay() + 6) % 7;
   function records(n) { return n + (n === 1 ? ' record' : ' records') + ' to check'; }
   function drawWaiting() {
     var n = 0, day = new Date(); for (var w in waits) { n += waits[w].length; put('class', w, waits[w].length ? records(waits[w].length) : 'Nothing to check'); shots.check.querySelector('[data-who="' + w + '"]').hidden = !waits[w].length; }
     ['people', 'class'].forEach(function (p) { f(p, 'needs').hidden = !n; if (n) put(p, 'waiting', records(n)); }); f('check', 'none').hidden = n > 0; f('check', 'all').hidden = waits.aisha.length < 2;
-    [].forEach.call(shots.check.querySelectorAll('[data-rec]'), function (e) { var v = e.dataset.rec.split(':'); e.hidden = waits[v[0]].indexOf(+v[1]) < 0; e.querySelector('[data-date]').textContent = day.getDate() + ' ' + MONTHS[day.getMonth()]; });
+    [].forEach.call(shots.check.querySelectorAll('[data-rec]'), function (e) { var v = e.dataset.rec.split(':'); e.hidden = waits[v[0]].indexOf(+v[1]) < 0; });
+    [].forEach.call(phone.querySelectorAll('[data-date]'), function (e) { e.textContent = day.getDate() + ' ' + MONTHS[day.getMonth()]; });
+  }
+  function shortly(days) { var d = new Date(); d.setDate(d.getDate() + days); return d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+  // Someone who used the class link, waiting to be let in.
+  function join(v) { f('class', 'asked').hidden = true; if (v !== 'yes') return; [].forEach.call(phone.querySelectorAll('[data-joined]'), function (e) { e.hidden = false; }); put('class', 'many', '4 students'); put('people', 'many', 'You run it \u00b7 4 students'); }
+  // Ayahs memorised, then for each period the new ayahs, sessions of revision and ayahs revised. Example figures.
+  var period = 30, FIGURES = { aisha: [431, { 7: [12, 6, 212], 30: [54, 23, 431], 90: [148, 66, 431], 365: [431, 201, 431] }], ibrahim: [264, { 7: [5, 4, 96], 30: [30, 17, 264], 90: [92, 49, 264], 365: [264, 118, 264] }], yusuf: [564, { 7: [18, 6, 240], 30: [61, 25, 564], 90: [170, 71, 564], 365: [492, 240, 564] }] };
+  function drawReport() {
+    put('report', 'since', shortly(-period)); [].forEach.call(f('report', 'period').children, function (e) { var on = e.dataset.do === 'period:' + period; e.classList.toggle('is-now', on); e.querySelector('button').setAttribute('aria-pressed', on); });
+    for (var w in FIGURES) { var e = shots.report.querySelector('[data-of="' + w + '"]'), v = FIGURES[w][1][period], b = e.querySelectorAll('.figs b'); b[0].textContent = ayahs(FIGURES[w][0]); b[1].textContent = ayahs(v[0]); b[2].textContent = v[1] + ' sessions \u00b7 ' + ayahs(v[2]); e.querySelector('[data-last]').textContent = 'Last recorded ' + shortly(-1); }
   }
   function decide(v, yes) { v = v.split(':'); var w = v[0], k = +v[1], l = k ? [k] : waits[w]; if (yes) agreed[w] = l.reduce(function (a, b) { return a | b; }, agreed[w] || 0); waits[w] = waits[w].filter(function (r) { return l.indexOf(r) < 0; }); drawWaiting(); }
   function drawWeek() {
@@ -193,7 +204,7 @@
     whole: function () { var z = rec.zone; rec.at = rec.at[0] === z.a && rec.at[1] === z.b ? [z.a, z.a] : [z.a, z.b]; drawAyahs(true); }, use: function () { if (rec.host) { listed.push(rec.at.slice()); adding = false; rec.zone = null; relist(); top(); } else passage([rec.at]); }, unlist: function (i) { listed.splice(+i, 1); if (!listed.length) adding = true; relist(); }, another: function () { adding = true; browse(); drawPages(); }, never: function () { adding = false; browse(); drawPages(); },
     narrow: function () { pick(around(rec.list[0]), rec.list[0].slice()); }, swap: function () { push('place'); }, was: function (v) { rec.was = rec.was === v ? '' : v; drawConfirm(); }, mark: function () { fill(known, rec.list); drawConfirm(); }, save: save,
     spread: function () { extra = C.split(left(DAY1), 13)[0]; moved = 'spread'; drawCycle(); }, add: function () { extra = left(DAY1); moved = 'added'; drawCycle(); },
-    half: half, person: function () { push('person'); }, class: function () { push('class'); }, check: function () { push('check'); }, week: function () { push('week'); }, approve: function (v) { decide(v, true); }, refuse: function (v) { decide(v, false); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, known: function () { by = 'juz'; chosen = new Uint8Array(N); strength = 'unknown'; f('known', 'query').value = ''; push('known'); }, 'by-what': function (v) { if (by === v) return; by = v; if (v === 'pages') { listed = ranges(function (i) { return chosen[i]; }); adding = !listed.length; browse(); } f('known', 'query').value = ''; drawKnown(); }, plant: plantUnit, strength: function (v) { strength = v; drawKeep(); }, keep: keep, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
+    half: half, person: function () { push('person'); }, class: function () { push('class'); }, check: function () { push('check'); }, week: function () { push('week'); }, invite: function () { push('invite'); }, report: function () { push('report'); }, notes: function () { push('notes'); }, join: join, period: function (n) { period = +n; drawReport(); }, approve: function (v) { decide(v, true); }, refuse: function (v) { decide(v, false); }, visit: function () { push('visit'); }, appearance: function () { push('appearance'); }, known: function () { by = 'juz'; chosen = new Uint8Array(N); strength = 'unknown'; f('known', 'query').value = ''; push('known'); }, 'by-what': function (v) { if (by === v) return; by = v; if (v === 'pages') { listed = ranges(function (i) { return chosen[i]; }); adding = !listed.length; browse(); } f('known', 'query').value = ''; drawKnown(); }, plant: plantUnit, strength: function (v) { strength = v; drawKeep(); }, keep: keep, skin: function (k) { look({ skin: k }); }, tone: function (t) { look({ tone: t }); },
     bed: function (by) { if (!bed) return; var l = plot.garden.list; openBed(l[(l.indexOf(bed) + +by + l.length) % l.length], 700); }, revise: function () { if (!bed) return; record('revision', within([[Q.START[bed - 1], Q.START[bed] - 1]], function (i) { return known[i]; })); push('confirm'); }
   };
   // ---------- What was known before joining: the app's own picker, where a tap plants a bed ----------
@@ -273,8 +284,8 @@
     if (!b) { b = s.querySelector(now === 'known' && rec && rec.zone && by === 'pages' ? '[data-f="which"]' : now === 'known' && by === 'pages' && v !== 'by-what:pages' ? '[data-f="by"] .is-now button' : 'h3, h4'); if (b && b.tagName !== 'BUTTON') b.tabIndex = -1; } if (b) b.focus({ preventScroll: true });
   }
   function marks() { [].forEach.call(shots.appearance.querySelectorAll('[data-wear], [data-tone-of]'), function (e) { var on = (e.dataset.wear || e.dataset.toneOf) === (e.dataset.wear ? root.dataset.skin : root.dataset.tone); e.classList.toggle('is-on', on); var b = e.querySelector('button'); if (b) b.setAttribute('aria-pressed', on); }); put('you', 'tone', root.dataset.tone === 'day' ? 'Day' : 'Night'); if (now === 'person') plants(); if (now === 'known') planted(); }
-  document.addEventListener('worn', marks); marks(); half('buddies');
-  [].forEach.call(document.querySelectorAll('[data-seg="tour"] button'), function (b) { b.addEventListener('click', function () { var v = b.dataset.v; phone.classList.add('is-used'); if (v === 'record' || v === 'cycle') { trail = ['today', v === 'record' ? 'type' : 'cycle']; show(); } else home(v); }); });
+  document.addEventListener('worn', marks); marks(); half(phone.dataset.start ? 'classes' : 'buddies');
+  [].forEach.call(document.querySelectorAll('[data-seg="tour"] button'), function (b) { b.addEventListener('click', function () { var v = b.dataset.v; phone.classList.add('is-used'); if (ROUTE[v]) { trail = ROUTE[v].slice(); show(); } else home(v); }); });
   drawProgress(); show();
   var asked = location.hash.slice(1).replace(/~.*$/, ''); setTimeout(function () { var b = /^(record|today|cycle|progress)$/.test(asked) && document.querySelector('[data-seg="tour"] [data-v="' + asked + '"]'); if (b) { b.click(); document.getElementById('tour').scrollIntoView(); } }, 0);
 })();
