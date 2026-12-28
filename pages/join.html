@@ -1,0 +1,30 @@
+{"title": "Join a class · Surūr", "card": "Join a class", "description": "Open this link in Surūr to join a class.", "quiet": true, "noindex": true}
+---
+  <section class="top-scene" id="top">
+    <canvas data-garden="105-112" data-fill data-days="60" aria-hidden="true"></canvas>
+    <div>
+      <h1>Join a class</h1>
+      <div id="class-code" hidden>
+        <a class="join" href="surur:///join">Open in Surūr</a>
+        <p>Or type this code in the app:</p>
+        <p class="code" role="img"></p>
+        {{STORE_ONLY}}
+      </div>
+      <p id="class-none" hidden>This link is not complete. Ask your teacher for a new one.</p>
+      <noscript><p>Turn on JavaScript to open this link.</p></noscript>
+    </div>
+  </section>
+  <script>
+  // The class code sits after the #, so it is never sent to a server. It is read here, shown, and passed to the app: nothing is saved, sent or logged.
+  (function () {
+    'use strict';
+    var got = document.getElementById('class-code'), none = document.getElementById('class-none'), text = got.querySelector('.code');
+    function read() {
+      var code = location.hash.slice(1).replace(/~\w+\.\w+$/, '').toLowerCase(), ok = /^[a-hjkmnp-z2-9]{12}$/.test(code); // what follows a ~ is the page's skin
+      got.hidden = !ok; none.hidden = ok; text.textContent = ok ? code.match(/.{4}/g).join(' ') : '';
+      if (ok) text.setAttribute('aria-label', 'Class code: ' + code.split('').join(' ')); else text.removeAttribute('aria-label');
+      got.querySelector('.join').setAttribute('href', 'surur:///join' + (ok ? '?code=' + code : ''));
+    }
+    read(); window.addEventListener('hashchange', read);
+  })();
+  </script>
