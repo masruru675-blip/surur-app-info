@@ -213,7 +213,7 @@ summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right:
 
 /* ---------- The revision planner ---------- */
 .sub .seg { flex-wrap: wrap; } .names small { overflow-wrap: normal; } .acts .act { max-width: 100%; } /* at large text sizes */
-.need-js { padding: 0 var(--edge) 4rem; font-size: 1.25rem; } .links { margin-top: 1rem; } .links + .soon { margin-top: 1.4rem; } .share.is-words { min-height: 0; margin-top: 1.3rem; }
+.need-js { padding: 0 var(--edge) 4rem; font-size: 1.25rem; } .links { margin-top: 1rem; } .sub .links + :is(.soon, .join) { margin-top: 1.4rem; } .share.is-words { min-height: 0; margin-top: 1.3rem; }
 .for-print { display: none; } .planner [hidden], .planner[hidden] { display: none !important; }
 .planner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 5rem; padding: 3rem var(--edge) 6rem; } .planner h2 { font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: 1.05; letter-spacing: -.03em; } .planner .pick h2:not(:first-child) { margin-top: 3rem; } .planner .seg { margin-inline: 0; max-width: none; } .planner .seg + .seg { margin-top: .6rem; }
 .cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem; margin-top: 1rem; }

@@ -291,3 +291,5 @@ The owner asked for a critique of every page against a set of professional desig
 - `revision-planner.html`: choose whole juz or surahs and 7, 10, 14 or 30 days, or 2, 3, 5 or 10 pages a day. `assets/planner.js` draws it; the sums are the app's, in `cycle.js`. `node tools/cycle-from-app.mjs` compares every day of 56 plans with the app's `splitIntoCycle`. A pass is 120 days at most, as in the app, and the page says so when that makes the days longer. Nothing is saved, sent or put in the address. It opens on Juz 30.
 - `teachers.html`: the working phone, opened on a class (`{{TOUR:invite}}`), with new screens for the class link, people asking to join, the report and notes, from the app's 0.23.0 code. Its QR code opens this page, not a class. Attendance, groups and tasks are left out: the app removed them in 0.19.0.
 - The home page's footer has Planner and Teachers in place of How it works (it is in the bar) and Support (it is on Questions), so it stays on one line on a phone.
+
+**v120, 28 Dec 2026.** Tried with `RELEASED = True` on a copy: every page builds with the button. The planner's button touched the link above it; spaced.
