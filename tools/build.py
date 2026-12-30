@@ -157,9 +157,9 @@ def store():
         return f'<a class="{cls}" href="{html.escape(STORE_URL)}"{attrs}>{label}</a>'
     if not RELEASED:
         return {"{{STORE_BAR}}": "", "{{STORE_JOIN}}": '<p class="soon">Coming soon to the App Store</p>', "{{STORE_QR}}": "", "{{STORE_ONLY}}": "",
-                "{{STORE_WHERE}}": "Surūr is coming soon to the App Store, for iPhone and iPad."}
+                "{{STORE_WHERE}}": "Surūr is coming soon to the App Store."}
     return {"{{STORE_ONLY}}": link("join", " data-store"), "{{STORE_QR}}": '<figure class="qr"><img src="assets/img/app-store-qr.svg" width="31" height="31" alt="QR code for Surūr on the App Store"><figcaption>Scan with your iPhone</figcaption></figure>',
-            "{{STORE_WHERE}}": f'<a href="{html.escape(STORE_URL)}">On the App Store</a>, for iPhone and iPad.', "{{STORE_BAR}}": link("join", ' tabindex="-1"', "Download"), "{{STORE_JOIN}}": link("join", " data-store")}
+            "{{STORE_WHERE}}": f'<a href="{html.escape(STORE_URL)}">On the App Store</a>.', "{{STORE_BAR}}": link("join", ' tabindex="-1"', "Download"), "{{STORE_JOIN}}": link("join", " data-store")}
 
 
 def contents(body):
